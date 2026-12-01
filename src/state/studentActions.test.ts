@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mayaProfile } from '../data/student'
 import { planRoute } from '../engine/routeEngine'
-import { beginStudent, chooseProblem, logCheckIn, logRouteAction, requestMentor, toggleBlocker } from './studentActions'
+import { beginStudent, chooseProblem, logCheckIn, logRouteAction, reopenRoute, requestMentor, toggleBlocker } from './studentActions'
 import { useOnRamp } from './store'
 
 const state = useOnRamp.getState
@@ -44,5 +44,23 @@ describe('student studio events', () => {
     expect(state().student.checkIns).toHaveLength(1)
     expect(state().student.mentorRequests).toHaveLength(1)
     expect(state().events.at(-1)).toMatchObject({ type: 'student.mentor.requested', source: 'student', payload: { campusId: 'foothill' } })
+  })
+
+  it('saves and reopens projects without rolling back campus time or losing the other route', () => {
+    state().advance(9)
+    logCheckIn(7, 'Asked a night-shift student to test.')
+    const maya = structuredClone(state().student)
+    beginStudent({ ...mayaProfile, id: 'local-student', provenance: undefined, goal: 'Find low-cost materials' })
+    state().advance(6)
+    chooseProblem({ id: 'reuse', title: 'Share move-out items', category: 'environment', people: 'Neighbors' })
+    const reuse = structuredClone(state().student)
+    expect(state().savedRoutes).toHaveLength(2)
+    expect(reopenRoute(999)).toBe(false)
+    expect(reopenRoute(state().savedRoutes.find(r=>r.student.project.id==='nightshift')!.id)).toBe(true)
+    expect(state().student).toEqual(maya)
+    expect(state().clock.simDay).toBe(15)
+    expect(state().savedRoutes).toHaveLength(2)
+    expect(state().savedRoutes[0].student).toEqual(reuse)
+    expect(state().events.some(e=>e.type==='student.problem.selected')).toBe(true)
   })
 })

@@ -43,10 +43,11 @@ See [the presentation cues](docs/PRESENTING.md), [the model notes](docs/MODELS.m
 - **Local notebook** in a studio footer can export JSON or reset this copy to the sample. A reset requires confirmation. Avoid private browsing for work you intend to keep.
 - Press **Exit** in Demo Mode to leave the rehearsal. Reloading a rehearsal tab pauses it. Closing the tab ends that session; demo edits do not replace the ordinary workspace.
 - The generator produces standalone HTML with its own styles, type and interactions. Prototype form and join actions work inside the exported page; they do not create accounts or sync between visitors.
+- Starting another project keeps your previous brief, versions and feedback under **Student Studio → Route → Saved routes**. Switching back does not rewind the campus or its calendar.
 - Workshop kits, handover records and project briefs are portable documents, not links to a backend. Print or save a PDF from the browser.
 
 ## Checks
 
-`npm run check` runs strict TypeScript, unit tests and a production build. After building, `npm run check:offline` boots that build in Chrome, first from a local file, then over a local service worker with networking switched off. Set `CHROME_BIN` if Chrome is not installed in its usual location.
+`npm run check` runs strict TypeScript, unit tests and a production build. After building, `npm run check:offline` tests file launch and a service-worker reload without networking. `npm run check:demo` exercises all eight chapters and workspace restoration. `npm run check:workspace` takes a new student from onboarding through a working export, a mentor offer and project recovery. Set `CHROME_BIN` if Chrome is not installed in its usual location.
 
 Open-source licenses and asset notices are included in `dist/NOTICES.txt`. Source lives in `src/`; all runtime visual assets are local. Optional links to original records open external sites.

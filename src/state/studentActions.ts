@@ -4,13 +4,30 @@ import { planRoute, projectTemplates } from '../engine/routeEngine'
 import type { RouteAction, RouteProgress, RouteStop } from '../engine/routeEngine'
 import { seed } from '../data/seed'
 import { useOnRamp } from './store'
+import type { AppState } from './store'
 
 type Student = typeof seed.student
 const routeIds = (path: RouteStop[]) => path.map(({ variant }) => variant.id)
 const emptyProgress = (day: number): RouteProgress => ({ completed: {}, steps: {}, lastActiveDay: day })
+type RouteWorkspace = Pick<AppState, 'clock' | 'savedRoutes' | 'student'>
+function stashRoute({ savedRoutes, clock, student }: RouteWorkspace) {
+  return { id: 1 + savedRoutes.reduce((highest, r) => Math.max(highest, r.id), 0), day: clock.simDay, student }
+}
+
+export function reopenRoute(id: number) {
+  const state = useOnRamp.getState()
+  const previous = state.savedRoutes.find((r) => r.id === id)
+  if (!previous) return false
+  state.commit('student.route.reopened', 'student', { projectId: previous.student.project.id }, (s) => ({
+    student: previous.student,
+    savedRoutes: [stashRoute(s), ...s.savedRoutes.filter((r) => r.id !== id)],
+  }))
+  return true
+}
 
 export function beginStudent(profile: StudentProfile, demo = false) {
-  useOnRamp.getState().commit('student.route.started', 'student', { id: profile.id, demo, hasIdea: profile.hasIdea }, ({ clock }) => {
+  useOnRamp.getState().commit('student.route.started', 'student', { id: profile.id, demo, hasIdea: profile.hasIdea }, (s) => {
+    const { clock } = s
     const next = { ...profile, startedDay: clock.simDay }
     const routeProgress = demo ? {
       ...structuredClone(seed.student.routeProgress), lastActiveDay: clock.simDay,
@@ -24,7 +41,7 @@ export function beginStudent(profile: StudentProfile, demo = false) {
       summary: next.goal, provenance: undefined,
     }
     const progress: Student['progress'] = demo ? { Problem: 'done', Audience: 'done' } : {}
-    return { student: {
+    return { savedRoutes: [stashRoute(s), ...s.savedRoutes], student: {
       ...structuredClone(seed.student),
       profile: next, problemId: demo ? 'working-students' : null,
       route: next.hasIdea ? routeIds(planRoute(next, routeProgress, clock).path) : [],
@@ -39,11 +56,12 @@ export function startMayaRoute() {
 }
 
 export function chooseProblem(problem: { id: string; title: string; category: StudentProfile['category']; people: string }) {
-  useOnRamp.getState().commit('student.problem.selected', 'student', { problemId: problem.id }, ({ student, clock }) => {
+  useOnRamp.getState().commit('student.problem.selected', 'student', { problemId: problem.id }, (s) => {
+    const { student, clock } = s
     const profile: StudentProfile = { ...student.profile, category: problem.category, goal: problem.title, hasIdea: true, startedDay: clock.simDay }
     const routeProgress = emptyProgress(clock.simDay)
-    return { student: {
-      ...student, profile, routeProgress, progress: {}, blockers: [], checkIns: [], validation: [], portfolio: [], problemId: problem.id,
+    return { savedRoutes: student.profile.hasIdea ? [stashRoute(s), ...s.savedRoutes] : s.savedRoutes, student: {
+      ...student, studio: undefined, profile, routeProgress, progress: {}, blockers: [], checkIns: [], validation: [], portfolio: [], mentorRequests: [], mentorStatus: 'not-started', problemId: problem.id,
       route: routeIds(planRoute(profile, routeProgress, clock).path),
       project: { id: problem.id, name: projectTemplates[problem.category].name, summary: problem.title, audience: problem.people, provenance: profile.provenance },
     } }

@@ -18,19 +18,19 @@ type Answers = Pick<StudentProfile, 'category' | 'goal' | 'experience' | 'minute
 const initial: Answers = { category: 'campus', goal: '', experience: 'none', minutesPerWeek: 60, device: 'phone', tools: [], hasIdea: false }
 const availableTools = tools.filter(({ id }) => ['lovable', 'replit', 'google-forms', 'google-sheets', 'figma', 'github-pages'].includes(id))
 const questions = [
-  { name: 'Your interests', prompt: 'What do you care about?', detail: 'Choose one topic.', options: interests.map(([value, label]) => ({ value, label })) },
+  { name: 'Your interests', prompt: 'What do you care about?', options: interests.map(([value, label]) => ({ value, label })) },
   { name: 'What to change', prompt: 'What would you change?', detail: 'A problem is enough.' },
-  { name: 'Experience', prompt: 'What have you built before?', detail: 'This helps us pick your first task.', options: [
+  { name: 'Experience', prompt: 'What have you built before?', options: [
     { value: 'none', label: 'Nothing yet' }, { value: 'low', label: 'A form, site, or no-code project' }, { value: 'code', label: 'A project with code' },
   ] },
-  { name: 'Time each week', prompt: 'How much time can you set aside each week?', detail: 'Use a typical week.', options: [
+  { name: 'Time each week', prompt: 'How much time do you have each week?', options: [
     { value: 15, label: '15 minutes' }, { value: 30, label: '30 minutes' }, { value: 60, label: '1 hour' }, { value: 120, label: '2 hours' },
   ] },
-  { name: 'Device access', prompt: 'What can you build on?', detail: 'Choose the device you use most.', options: [
+  { name: 'Device access', prompt: 'What can you build on?', options: [
     { value: 'phone', label: 'My phone' }, { value: 'shared', label: 'A shared computer' }, { value: 'laptop', label: 'My own computer' },
   ] },
-  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select the tools you have access to, or skip this question.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
-  { name: 'First idea', prompt: 'Do you have an idea to try?', detail: 'Radar has ideas to try.', options: [
+  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select any.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
+  { name: 'First idea', prompt: 'Do you have an idea to try?', options: [
     { value: true, label: 'Yes, draw my route' }, { value: false, label: 'Not yet, take me to Radar' },
   ] },
 ]
@@ -134,7 +134,7 @@ export function Onboarding() {
         <motion.div key={step} className="onboard-question"
           initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -8 }}
           transition={{ duration: reduced ? 0 : .24, ease: [.2, .8, .2, 1] }}>
-          <h2>{current.prompt}</h2><p>{current.detail}</p>
+          <h2>{current.prompt}</h2>{current.detail && <p>{current.detail}</p>}
           {current.options ? <div className="onboard-choices">{current.options.map(({ value, label }, index) => (
             <button key={label} type="button" onClick={() => pick(value, label)}
               aria-pressed={step === 5 ? answers.tools.includes(String(value)) : undefined}>

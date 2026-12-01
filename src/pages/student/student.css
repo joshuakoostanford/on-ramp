@@ -17,12 +17,24 @@
 .route-home { padding-top: clamp(1.4rem, 2.5vw, 2.7rem); }
 .dispatch-intro h2 { font-size: clamp(2.05rem, 3.45vw, 4.75rem); max-width: 39ch; }
 .dispatch-intro > a { flex: none; }
+.route-projects {display:flex; align-items:center; gap:.75rem}
+.route-shelf {position:relative; font-size:15px}
+.route-shelf summary,.route-reasons summary {cursor:pointer; font-weight:650; text-underline-offset:4px}
+.route-shelf summary:hover,.route-reasons summary:hover {text-decoration:underline}
+.route-shelf ul {position:absolute; z-index:5; right:0; min-width:300px; max-width:32vw; max-height:40vh; overflow:auto; list-style:none; margin-top:.4rem; padding:0; background:var(--cream); color:var(--ink); border:1px solid}
+.route-shelf li + li {border-top:1px solid var(--rule)}
+.route-shelf button {display:grid; width:100%; gap:.25em; padding:12px 14px; background:none; border:0; text-align:left; cursor:pointer}
+.route-shelf button:is(:hover,:focus-visible) {background:var(--ink); color:var(--cream)}
+.route-shelf strong {font-size:1.1rem}
+.route-reasons details[open] p {margin-top:.5em}
 .route-dispatch { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3.2rem); }
 .dispatch-board { background: #202b22; color: var(--cream); padding: clamp(1rem, 2.3vw, 2.2rem); display: grid; justify-items: start; gap: .9rem; min-width: 0; }
 .dispatch-meta { display: flex; justify-content: space-between; align-items: center; width: 100%; color: #c8d4bf; }
 .dispatch-meta i { display: inline-block; width: .48rem; height: .48rem; border-radius: 50%; background: var(--signal); margin-right: .4rem; }
 .dispatch-board h3 { width: 100%; font-size: clamp(.98rem, 2.3vw, 2.3rem); }
 .dispatch-board .ui-button { --accent: var(--signal); --surface: var(--ink); --content: var(--cream); min-height: 2.55rem; }
+.dispatch-actions {display:flex; align-items:center; flex-wrap:wrap; gap:.65rem}
+.dispatch-actions .ui-button--quiet {border-color:#8e9c8f}
 .dispatch-context { min-width: 0; }
 .time-pick { display: flex; gap: .38rem; border: 0; border-bottom: 1px solid var(--rule); padding: 0 0 .75rem; margin: 0 0 .8rem; }
 .time-pick legend { padding: 0 0 .3rem; color: var(--green); font-weight: 700; }

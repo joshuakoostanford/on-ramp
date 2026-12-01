@@ -1,6 +1,6 @@
 # At the projector
 
-Start in **Demo Mode → Start 90-second run**. The controls stay live. The timing below is for the product demonstration, not the preceding launch film.
+Start in **Demo Mode → Play 90 seconds**. The controls stay live. The timing below is for the product demonstration, not the preceding launch film.
 
 | Clock | Screen | Say |
 | --- | --- | --- |

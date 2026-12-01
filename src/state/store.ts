@@ -7,6 +7,7 @@ import { createMissionSlice } from './slices/mission'
 import { createObservatorySlice } from './slices/observatory'
 import { createSimulatorSlice } from './slices/simulator'
 import { createStudentSlice } from './slices/student'
+import type { StudentSlice } from './slices/student'
 import { withDefaults } from './rehydrate'
 
 export type Environment = 'landing' | 'student' | 'campus' | 'mission' | 'observatory' | 'finance' | 'simulator' | 'present' | 'launch' | 'film' | 'system'
@@ -25,6 +26,7 @@ export type AppState = AppData & {
 function initial() {
   return {
     clock: structuredClone(seed.clock), demo: structuredClone(seed.demo), events: [] as AppEvent[],
+    savedRoutes: [] as { id: number; day: number; student: StudentSlice['student'] }[],
     ...createCampusSlice(),
     ...createFinanceSlice(),
     ...createMissionSlice(),

@@ -89,8 +89,8 @@ export function Radar() {
                 <div><dt>What’s been tried</dt><dd>{brief.tried}</dd></div>
                 <div><dt>First field note</dt><dd>{brief.firstStep}</dd></div>
               </dl>
-              {confirmSwitch && <p className="radar-confirm" role="status">This starts a new route and replaces your current milestone progress.</p>}
-              <Button onClick={start}>{confirmSwitch ? 'Replace my route' : 'Start route from this problem'} <span aria-hidden="true">→</span></Button>
+              {confirmSwitch && <p className="radar-confirm" role="status">Your current project will be in Saved routes.</p>}
+              <Button onClick={start}>{confirmSwitch ? 'Save and switch' : 'Use this problem'} <span aria-hidden="true">→</span></Button>
             </> : <>
               <h3>Choose a point to read the brief</h3>
             </>}

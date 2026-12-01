@@ -67,12 +67,13 @@ describe('evidence-aware completion', () => {
     expect(studio().observations.map(({ version }) => version)).toEqual([1, 2])
   })
 
-  it('publishes one persistent mentor assignment that Campus and Mission can read', () => {
+  it('publishes one persistent mentor offer, separate from delivery, that Campus and Mission can read', () => {
     expect(demoGiveForward()).toBe(true)
     const assignments = mentorAssignments(state(), 'foothill')
-    expect(assignments).toEqual([expect.objectContaining({ mentorId: 'maya', nextStudentId: 'sam', nextStudentName: 'Sam', roleName: 'Peer mentor', workPath: '/student/portfolio' })])
+    expect(assignments).toEqual([expect.objectContaining({ mentorId: 'maya', nextStudentId: 'sam', nextStudentName: 'Sam', roleName: 'Peer mentor', workPath: '/student/portfolio', status: 'offered' })])
     expect(assignments[0].task).toContain('Name the problem')
-    expect(state().cohort.find(({ id }) => id === 'maya')?.stage).toBe('mentoring')
+    expect(state().cohort.find(({ id }) => id === 'maya')?.stage).toBe('attended')
+    expect(state().student.mentorStatus).toBe('ready')
     expect(state().events.filter(({ type }) => type === 'student.mentor.joined')).toHaveLength(1)
     expect(mentorAssignments(state(), 'menlo')).toEqual([])
   })

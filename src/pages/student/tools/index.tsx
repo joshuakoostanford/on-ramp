@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { planRoute } from '../../../engine/routeEngine'
 import type { Phase } from '../../../engine/routeEngine'
 import { toolById } from '../../../data/tools'
@@ -12,6 +13,7 @@ import { Prov } from '../../../ui/Prov'
 import { ServiceNotice } from '../../../ui/ServiceNotice'
 import { RouteMap } from '../RouteMap'
 import { StudioHeading, StudioPanel, useProjectStation } from '../build/studio'
+import { offlineForm, selectTool, studioHtml } from './select'
 import './tools.css'
 
 const method: Record<Phase | 'Recovery', { tool: string; destination: string; steps: string[] }> = {
@@ -24,9 +26,6 @@ const method: Record<Phase | 'Recovery', { tool: string; destination: string; st
   Give: { tool: 'paper', destination: '/student/give', steps: ['Pick a role that fits how you want to help.', 'Point another student to a first task they can try.'] },
   Recovery: { tool: 'paper', destination: '/student/momentum', steps: ['Read the last note you left yourself.', 'Choose the smallest useful action you can finish now.'] },
 }
-const studioHtml: Tool = { id: 'studio-html', name: 'Offline Studio templates', publicFree: true, relationship: 'public', freeAlternative: 'paper', phone: false, termsChecked: null, termsUrl: '',
-  eligibility: 'Built into Student Studio. No account or payment.', limitations: 'The exported site runs locally. It does not share responses or host a public site.' }
-const offlineForm: Tool = { ...studioHtml, id: 'studio-form', name: 'Offline feedback worksheet', phone: true, limitations: 'Keep notes locally. The worksheet does not collect online responses.' }
 const guides: Record<string, string[]> = {
   lovable: ['Open a draft and paste the prompt into your builder.', 'Try the main action with sample data before sharing the preview.'],
   'google-forms': ['Create a blank form and add the prompt as the first task.', 'Add a long-answer feedback question and test it in Preview.'],
@@ -49,7 +48,11 @@ export function Tools() {
   const info = method[phase]
   const planned = next?.variant.id === 'prototype-studio' ? studioHtml : toolById(next?.variant.requires[0] ?? '')
   const freeMethod = phase === 'Prototype' || phase === 'Launch' ? studioHtml : phase === 'Validate' ? offlineForm : toolById('paper')!
-  const picked = planned ?? (zeroDollar ? freeMethod : info.tool === 'studio-html' ? studioHtml : toolById('paper')!)
+  const routePick = planned ?? (zeroDollar ? freeMethod : info.tool === 'studio-html' ? studioHtml : toolById('paper')!)
+  const [params, setParams] = useSearchParams()
+  const selection = selectTool(params.get('tool'), routePick)
+  const picked = selection.tool
+  const clearTool = () => setParams((current) => { current.delete('tool'); return current }, { replace: true })
   const fallback = toolById(picked.freeAlternative ?? '')
   const alternate = picked.id !== freeMethod.id ? freeMethod : fallback?.publicFree ? fallback : toolById('paper')!
   const prototype = plan.path.find((stop) => stop.phase === 'Prototype')
@@ -74,6 +77,8 @@ export function Tools() {
     {notice === 'restored' && !expired && <ServiceNotice key="restored" kind="restored">Simulated credits restored. {stopLabel} <Prov kind="synthetic" /></ServiceNotice>}
     {notice === 'zero' && <ServiceNotice key="zero" kind="change">Zero-Dollar Build on. Paid plans and credits leave the route. {stopLabel}</ServiceNotice>}
     {notice === 'paid' && <ServiceNotice key="paid" kind="restored">Zero-Dollar Build off. {stopLabel}</ServiceNotice>}
+    {selection.fromSearch && <p className="tools-selected"><span className="mono">From search</span>{picked.name}. This stop uses {routePick.name}.{zeroDollar && !picked.publicFree && ' Not on the Zero-Dollar route.'}<button type="button" onClick={clearTool}>Show {routePick.name}</button></p>}
+    {!selection.found && <p className="tools-selected"><span className="mono">From search</span>No tool called “{selection.requested}”. Showing {routePick.name}.<button type="button" onClick={clearTool}>Clear</button></p>}
     {showMap && <div className="tools-reroute"><RouteMap stops={plan.path} minutes={student.minutesAvailable} serial={zeroDollar ? 'Zero-Dollar route' : 'Tool route'} /></div>}
     <div className="studio-split tools-split">
       <StudioPanel title={picked.name} cue={kinds(picked)} dark>

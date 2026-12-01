@@ -31,3 +31,7 @@
 .tools-reroute .planned-map svg{display:block;max-height:none}
 .tool-workspace .service-notice{margin-top:.2rem}
 @media(prefers-reduced-motion:reduce){.tools-switch input::before{transition:none}}
+.tools-selected{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .7rem;margin:-.4rem 0 1rem;padding:.55rem .8rem;border-left:4px solid var(--signal);background:var(--ink);color:var(--cream)}
+.tools-selected .mono{font-size:.8rem;color:#c5d9c2}
+.tools-selected button{margin-left:auto;background:none;border:0;color:inherit;font:650 1rem var(--display);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tools-selected button:active{transform:scale(.97)}

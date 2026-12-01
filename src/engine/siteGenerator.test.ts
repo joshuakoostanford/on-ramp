@@ -50,6 +50,22 @@ describe('standalone site generator', () => {
     expect(parseListings('directory', 'Desk | Help | Library | 9-5 | Ask').errors[0].message).toContain('hours')
   })
 
+  it('shows rows saved in the old three-field format as written, without inventing hours, times or prices', () => {
+    for (const template of ['directory', 'event', 'storefront'] as const) {
+      const old = 'Drop-in help | Peer support | Bring a question.\nStarter guide | Guide | Read the checklist.'
+      expect(parseListings(template, old).entries).toEqual([])
+      const { entries } = parseListings(template, old, { legacy: true })
+      expect(entries).toEqual([
+        { id: 'listing-0', title: 'Drop-in help', category: 'Peer support', detail: 'Bring a question.', legacy: true },
+        { id: 'listing-1', title: 'Starter guide', category: 'Guide', detail: 'Read the checklist.', legacy: true },
+      ])
+      const html = generateSite({ ...draft, template, listings: old })
+      expect(html).toContain('"legacy":true')
+      expect(html).not.toMatch(/"(price|open|start)":/)
+    }
+    expect(parseListings('matching', 'A | B | C', { legacy: true }).errors).toHaveLength(1)
+  })
+
   it('matches groups on a 24-hour service day and lets any-campus groups through a campus filter', () => {
     const midnight = { start: '00:15', subject: 'Writing', campus: 'Any campus', format: 'Online' }
     expect(shipped.waitAfter('00:15', '23:00')).toBe(75)

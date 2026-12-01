@@ -25,7 +25,9 @@ type Group = { id: string; title: string; start: string; subject: string; campus
 type Resource = { id: string; title: string; category: string; where: string; open: string; close: string; detail: string }
 type Session = { id: string; title: string; start: string; minutes: number; seats: number; bring: string }
 type Product = { id: string; title: string; category: string; price: number; stock: number; detail: string }
-export type Listing = Group | Resource | Session | Product
+/** A row saved before templates had their own fields. Shown as written; hours, times and prices stay unlisted. */
+type Legacy = { id: string; title: string; category: string; detail: string; legacy: true }
+export type Listing = Group | Resource | Session | Product | Legacy
 export type ListingError = { line: number; message: string }
 
 export const listingFormats: Record<SiteTemplate, string> = {
@@ -110,12 +112,17 @@ function parseLine(template: SiteTemplate, fields: string[], id: string): Listin
   return { id, title, category: a, price: Math.round(Number(b.replace(/^\$/, '')) * 100), stock: Number(c), detail: d }
 }
 
-export function parseListings(template: SiteTemplate, raw: string): { entries: Listing[]; errors: ListingError[] } {
+export function parseListings(template: SiteTemplate, raw: string, options: { legacy?: boolean } = {}): { entries: Listing[]; errors: ListingError[] } {
   const entries: Listing[] = []
   const errors: ListingError[] = []
   raw.split(/\r?\n/).slice(0, 60).forEach((line, index) => {
     if (!line.trim()) return
-    const result = parseLine(template, line.split('|').map((field) => field.trim()), `listing-${index}`)
+    const fields = line.split('|').map((field) => field.trim())
+    if (options.legacy && template !== 'matching' && fields.length === 3 && fields.every(Boolean)) {
+      entries.push({ id: `listing-${index}`, title: fields[0], category: fields[1], detail: fields[2], legacy: true })
+      return
+    }
+    const result = parseLine(template, fields, `listing-${index}`)
     if (typeof result === 'string') errors.push({ line: index + 1, message: result })
     else entries.push(result)
   })
@@ -151,7 +158,7 @@ export function generateSite(draft: SiteDraft, assemble = false, embedded = fals
   const { template } = draft
   const matching = template === 'matching'
   const label = labels[template]
-  const { entries } = parseListings(template, draft.listings)
+  const { entries } = parseListings(template, draft.listings, { legacy: true })
   const groups = entries as Group[]
   const create = matching ? `<dialog aria-labelledby="create-title"><h2 id="create-title">Start a study group</h2><form>
     <label>Group name<input name="title" required maxlength="72"></label><label>Start time<input type="time" name="start" required></label>

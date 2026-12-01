@@ -12,6 +12,8 @@ import type { AppState } from '../store'
 export type MentorAssignment = {
   id: string; campusId: string; mentorId: string; mentorName: string; role: MentorRole; roleName: string
   nextStudentId: string; nextStudentName: string; projectId: string; projectName: string; task: string; workPath: string; day: number; provenance: 'synthetic' | null
+  /** An offer to help. No session is recorded as delivered here. */
+  status: 'offered'
 }
 export type StudentSlice = { student: typeof seed.student & { studio?: StudioProject }; studentMentors: MentorAssignment[] }
 
@@ -243,15 +245,14 @@ export function joinMentor(role: MentorRole, nextStudentId: string) {
   const nextStudentName = cohort.find(({ id }) => id === nextStudentId)?.name ?? nextStudentId
   const workPath = '/student/portfolio'
   const payload = { studentId: profile.id, projectId: project.id, campusId: profile.campusId, role, nextStudentId, nextStudentName,
-    provenance: profile.provenance ?? null, nextStudentProvenance: 'synthetic', task: firstTask, workPath }
-  commit('student.mentor.joined', 'student', payload, ({ student: current, clock, cohort: rows, studentMentors }) => {
+    provenance: profile.provenance ?? null, nextStudentProvenance: 'synthetic', task: firstTask, workPath, status: 'offered' }
+  commit('student.mentor.joined', 'student', payload, ({ student: current, clock, studentMentors }) => {
     const assignment: MentorAssignment = { id: `${profile.campusId}/${profile.id}/${nextStudentId}`, campusId: profile.campusId, mentorId: profile.id, mentorName: profile.name,
       role, roleName: mentorRoles[role].name, nextStudentId, nextStudentName, projectId: project.id, projectName: project.name, task: firstTask, workPath,
-      day: clock.simDay, provenance: profile.provenance ?? null }
-    const withHandoff = { ...current, mentorStatus: 'mentoring' as const, studio: { ...projectStudio(current), handoff: { role, studentId: profile.id, nextStudentId, campusId: profile.campusId, day: clock.simDay } } }
+      day: clock.simDay, provenance: profile.provenance ?? null, status: 'offered' }
+    const withHandoff = { ...current, mentorStatus: 'ready' as const, studio: { ...projectStudio(current), handoff: { role, studentId: profile.id, nextStudentId, campusId: profile.campusId, day: clock.simDay } } }
     return {
       student: markPhase(withHandoff, 'Give', clock.simDay),
-      cohort: rows.map((row) => row.id === profile.id && row.campusId === profile.campusId ? { ...row, stage: 'mentoring' as const } : row),
       studentMentors: [...(studentMentors ?? []).filter(({ id }) => id !== assignment.id), assignment],
     }
   })

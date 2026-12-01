@@ -53,7 +53,6 @@ export function Forward() {
   const nextName = next?.name ?? 'Rowan'
   const launched = Boolean(student.routeProgress.completed.Launch) && phaseEvidence(student, 'Launch').met
   const assignment = assignments.find((item) => item.mentorId === student.profile.id && item.nextStudentId === handoff?.nextStudentId)
-  const mentorRow = cohort.find((row) => row.id === student.profile.id && row.campusId === student.profile.campusId)
   const joined = [...events].reverse().find((event) => event.type === 'student.mentor.joined')
   useEffect(() => {
     if (!play) return
@@ -64,18 +63,18 @@ export function Forward() {
   }, [play])
   return <section className="student-content studio-workspace forward-workspace">
     <StudioHeading line="Give Forward" title="One becomes many." synthetic={Boolean(student.project.provenance)} />
-    <StudioPanel title={handoff ? 'Routes connected' : 'Route connection'} cue={<>{campus?.name ?? 'Student Studio'} <Prov kind="synthetic" /></>} dark>
+    <StudioPanel title={handoff ? 'Offer made' : 'Route connection'} cue={<>{campus?.name ?? 'Student Studio'} <Prov kind="synthetic" /></>} dark>
       <Connection key={play ? 'play' : 'still'} name={student.profile.name} nextName={nextName} extended={Boolean(handoff)} launched={launched} built={Boolean(student.routeProgress.completed.Prototype)} asked={Boolean(student.routeProgress.completed.Problem)} play={play && !reduced} />
       <div className="handoff-caption">
-        <p role="status">{handoff ? `${student.profile.name} joined as ${mentorRoles[handoff.role].name.toLowerCase()}. Next student: ${nextName}.` : launched ? 'Choose a role below.' : 'Finish launch to help another student.'}</p>
+        <p role="status">{handoff ? `${student.profile.name} offered to help ${nextName} as ${mentorRoles[handoff.role].name.toLowerCase()}. No session yet.` : launched ? 'Choose a role below.' : 'Finish launch to help another student.'}</p>
         {play && !reduced && <Button className="handoff-skip" variant="quiet" onClick={() => setPlay(false)}>Skip</Button>}
       </div>
     </StudioPanel>
     {handoff ? <div className="handoff-lands">
       <div className="handoff-task"><span className="mono">{nextName}’s first task <Prov kind="synthetic" /></span><p>{assignment?.task}</p><Button variant="quiet" to="/student/portfolio">Open {student.profile.name}’s portfolio</Button></div>
       <dl className="handoff-where">
-        <div><dt className="mono">Campus Studio / {campus?.name ?? student.profile.campusId}</dt><dd>{student.profile.name}: {mentorRow?.stage === 'mentoring' ? 'Mentoring' : mentorRow?.stage ?? 'Not in cohort'} / paired with {nextName}</dd></div>
-        <div><dt className="mono">Mission Control</dt><dd>{joined ? `Mentor joined, day ${joined.t}` : 'Not logged'}</dd></div>
+        <div><dt className="mono">Campus Studio / {campus?.name ?? student.profile.campusId}</dt><dd>{assignment ? `${assignment.roleName} offer to ${nextName} / Not delivered` : 'Not logged'}</dd></div>
+        <div><dt className="mono">Mission Control</dt><dd>{joined ? `Mentor offer logged, day ${joined.t}` : 'Not logged'}</dd></div>
       </dl>
     </div> :
       <div className="studio-split handoff-choices">

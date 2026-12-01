@@ -29,15 +29,19 @@
       list = entries.filter((group) => fitsGroup(group, filter))
       if (filter.shift) list = [...list].sort((a, b) => waitAfter(a.start, filter.shift) - waitAfter(b.start, filter.shift))
     } else if (kind === 'event') {
-      list = [...entries].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+      list = [...entries].sort((a, b) => (a.legacy ? 1440 : toMinutes(a.start)) - (b.legacy ? 1440 : toMinutes(b.start)))
     } else {
       if (field('category')) list = list.filter((entry) => entry.category === field('category'))
-      if (kind === 'directory' && field('open')) list = list.filter((entry) => isOpen(entry, field('open')))
+      if (kind === 'directory' && field('open')) list = list.filter((entry) => !entry.legacy && isOpen(entry, field('open')))
     }
     return field('mine') ? list.filter((entry) => count(entry) > 0) : list
   }
 
   function describe(entry) {
+    if (entry.legacy) {
+      const unlisted = { directory: 'Hours not listed', event: 'Time not listed', storefront: 'Price not listed' }[kind]
+      return { stamp: entry.category, title: entry.title, detail: entry.detail, note: unlisted }
+    }
     if (kind === 'matching') {
       const shift = field('shift')
       return { stamp: timeLabel(entry.start), title: entry.title, detail: entry.subject + ' / ' + (entry.campus === 'Any campus' ? 'Open to any campus' : entry.campus) + ' / ' + entry.format,
@@ -48,7 +52,7 @@
     }
     if (kind === 'event') {
       const left = entry.seats - count(entry)
-      const clash = entries.find((other) => count(other) && overlaps(entry, other))
+      const clash = entries.find((other) => count(other) && !other.legacy && overlaps(entry, other))
       return { stamp: timeLabel(entry.start) + ' to ' + end(entry), title: entry.title, detail: 'Bring: ' + entry.bring,
         note: (left ? left + ' of ' + entry.seats + ' seats open' : 'Full') + (clash && !count(entry) ? ' / Overlaps ' + clash.title : ''), full: !left && !count(entry) }
     }
@@ -61,14 +65,14 @@
     const before = count(entry)
     let message
     if (kind === 'storefront') {
-      if (before >= entry.stock) return
+      if (!entry.legacy && before >= entry.stock) return
       picked.set(entry.id, before + 1)
       message = data.labels.added + ' ' + entry.title + '. ' + (before + 1) + ' in basket.'
     } else if (before) {
       picked.delete(entry.id)
       message = data.labels.removed + ' ' + entry.title
     } else {
-      const clash = kind === 'event' && entries.find((other) => count(other) && overlaps(entry, other))
+      const clash = kind === 'event' && !entry.legacy && entries.find((other) => count(other) && !other.legacy && overlaps(entry, other))
       picked.set(entry.id, 1)
       message = data.labels.added + ' ' + entry.title + (clash ? '. It overlaps ' + clash.title + '.' : '')
     }
@@ -89,13 +93,15 @@
     if (!chosen.length) return summary.replaceChildren()
     if (kind === 'storefront') {
       const items = chosen.reduce((total, entry) => total + count(entry), 0)
-      const cost = chosen.reduce((total, entry) => total + count(entry) * entry.price, 0)
-      summary.replaceChildren(document.createTextNode('Basket / ' + items + (items === 1 ? ' item / ' : ' items / ') + money(cost) + ' '), tag('illustrative'))
+      const priced = chosen.filter((entry) => !entry.legacy)
+      const cost = priced.reduce((total, entry) => total + count(entry) * entry.price, 0)
+      const unpriced = chosen.length - priced.length
+      summary.replaceChildren(document.createTextNode('Basket / ' + items + (items === 1 ? ' item' : ' items') + (priced.length ? ' / ' + money(cost) : '') + (unpriced ? ' / ' + unpriced + ' without a listed price' : '') + ' '), tag('illustrative'))
     } else if (kind === 'event') {
-      const sorted = [...chosen].sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
-      summary.textContent = 'Your evening / ' + sorted.map((entry) => timeLabel(entry.start) + ' ' + entry.title).join(' / ')
+      const sorted = [...chosen].sort((a, b) => (a.legacy ? 1440 : toMinutes(a.start)) - (b.legacy ? 1440 : toMinutes(b.start)))
+      summary.textContent = 'Your evening / ' + sorted.map((entry) => (entry.legacy ? '' : timeLabel(entry.start) + ' ') + entry.title).join(' / ')
     } else if (kind === 'directory') {
-      summary.textContent = 'Your list / ' + chosen.map((entry) => entry.title + ', ' + entry.where).join(' / ')
+      summary.textContent = 'Your list / ' + chosen.map((entry) => entry.title + (entry.where ? ', ' + entry.where : '')).join(' / ')
     } else {
       summary.textContent = 'Joined / ' + chosen.map((entry) => entry.title + ' at ' + timeLabel(entry.start)).join(' / ')
     }
@@ -149,8 +155,8 @@
   const checkout = document.getElementById('checkout')
   checkout?.addEventListener('click', () => {
     const chosen = entries.filter((entry) => count(entry))
-    const cost = chosen.reduce((total, entry) => total + count(entry) * entry.price, 0)
-    status.textContent = 'Pickup request saved on this device: ' + money(cost) + '. Nothing was sent.'
+    const cost = chosen.filter((entry) => !entry.legacy).reduce((total, entry) => total + count(entry) * entry.price, 0)
+    status.textContent = 'Pickup request saved on this device' + (cost ? ': ' + money(cost) : '') + '. Nothing was sent.'
   })
   if (kind === 'matching') {
     const dialog = document.querySelector('dialog')

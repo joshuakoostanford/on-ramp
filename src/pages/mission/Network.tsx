@@ -171,7 +171,7 @@ export function Network() {
   }
 
   return <section aria-labelledby="network-title" className="mc-network">
-    <ConsoleHeading title="Living campus network" />
+    <ConsoleHeading title="Campus network" />
     <div className="mc-signal-box">
       <div className="mc-map-head">
         <LensSwitch label="Network view" values={modes} value={mode} onChange={view => {

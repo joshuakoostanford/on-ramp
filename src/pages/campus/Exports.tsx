@@ -113,8 +113,7 @@ export function ExportPreview({ campusId, expansionId }: { campusId?: string; ex
   const back = campusId ? '/campus/succession?campus=' + encodeURIComponent(campusId) : expansionId ? '/campus/replication?plan=' + encodeURIComponent(expansionId) : '/campus'
   return <section className="campus-content campus-export">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">{campusId ? 'Continuity desk / Transfer ticket' : 'Planning desk / Timetable export'}</p>
-        <h2>{campusId ? 'Handover ticket.' : 'Workshop kit.'}</h2><p>Download the standalone file. Open it in a browser to print.</p></div>
+      <div><h2>{campusId ? 'Handover ticket' : 'Workshop kit'}</h2><p>Download the standalone file. Open it in a browser to print.</p></div>
       <div className="campus-inline">
         <Button variant="quiet" to={back}>Back to {campusId ? 'succession' : expansionId ? 'replication plan' : 'composer'}</Button>
         {html && <Button onClick={() => {

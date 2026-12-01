@@ -10,7 +10,7 @@ import { ExportPreview } from './Exports'
 import './campus.css'
 
 const stops = [
-  ['', 'Workshop composer'], ['live', 'Live workshop'], ['cohort', 'Cohort intelligence'],
+  ['', 'Workshop composer'], ['live', 'Live workshop'], ['cohort', 'Student roster'],
   ['succession', 'Succession'], ['replication', 'Replication kit'],
 ]
 

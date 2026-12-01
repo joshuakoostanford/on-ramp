@@ -12,6 +12,6 @@ export function StationClock({ day, term }: { day: number; term: string }) {
         initial={false} animate={{ rotate: day * 30 }} transition={{ duration: reduced ? 0 : .65, ease: [.2, .8, .2, 1] }} />
       <circle cx="88" cy="88" r="6" className="clock-center" />
     </svg>
-    <figcaption><span className="mono">Academic simulation / {term}</span><strong>Day {day}</strong></figcaption>
+    <figcaption><span className="mono">{term}</span><strong>Day {day}</strong></figcaption>
   </figure>
 }

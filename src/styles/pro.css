@@ -397,4 +397,5 @@ dialog.sim-drawer select {font:540 1rem/1.2 var(--poster);letter-spacing:0;borde
 .page-shell .route-stage main .mono {letter-spacing:.05em;font-weight:520}
 .page-shell .route-stage main :is(td,dd,.mc-reading,output) {font-variant-numeric:tabular-nums}
 .page-shell .mc-gauge .mc-reading > span:first-child {letter-spacing:-.04em;font-weight:620}
-@media screen{.page-shell :is(.obs-source,.obs-intro-aside,.mc-bank-note,.sim-metric-caption) {display:none}}
+@media screen{.page-shell :is(.obs-source,.obs-intro-aside,.mc-bank-note:not([role=status]),.sim-metric-caption) {display:none}}
+.validation-source {margin-left:.4rem;padding:.1rem .5rem;border-radius:999px;background:#0000000d;color:#6e6e73;font:560 .72rem/1.4 var(--poster);white-space:nowrap}

@@ -19,8 +19,7 @@ try {
   const button = name => page.getByRole('button', { name })
   const link = name => page.getByRole('link', { name, exact: typeof name === 'string' })
   const station = async name => {
-    await page.locator('.studio-stops summary').click()
-    await page.getByRole('navigation', {name: 'Student Studio stations'}).getByRole('link', {name, exact:true}).click()
+    await page.getByRole('navigation', {name: 'Student Studio views'}).getByRole('link', {name, exact:true}).click()
   }
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('onramp-v1')).state)
   await page.goto(app + '#/student')
@@ -136,7 +135,6 @@ try {
   const title = page.getByLabel('Workshop title')
   await title.fill('Lake Campus repair clinic')
   await title.blur()
-  await page.locator('.studio-stops summary').click()
   await link('Live workshop').click()
   const setup = page.getByRole('form', { name: /New workshop/i })
   assert.equal(await setup.getByLabel('Host campus').locator('option:checked').textContent(), 'Lake Campus')

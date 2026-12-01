@@ -189,3 +189,56 @@
 @media (forced-colors:active) { .lens-switch button[aria-pressed=true] {outline:2px solid Highlight}.studio-bar,.station-index {border:1px solid CanvasText} }
 @media (forced-colors:active) { .month-lens svg {visibility:hidden}.sim-frame .month-lens > input {opacity:1;appearance:auto} }
 @media print { .studio-bar {display:none}.page-shell:has(.studio-bar) {background:none} }
+
+/* Capsule controls: one flat fill for the primary action, clear glass for the rest. */
+.page-shell main :is(.ui-button--primary,.ui-button--quiet),.edition-home .press-foot .press-enter,.director-end button {
+  overflow:hidden;isolation:isolate;border-radius:999px;gap:.5rem;font-weight:560;letter-spacing:-.008em;
+  transition:scale .32s cubic-bezier(.3,1.5,.5,1),box-shadow .25s var(--ease-out),background-color .2s,filter .2s;
+}
+.page-shell .route-stage main .ui-button--primary {
+  color:#fff;background:#1d62ad;border:0;
+  box-shadow:inset 0 .5px 0 #ffffff66,inset 0 0 0 .5px #ffffff26,0 1px 2px #0c233c33,0 6px 16px -6px #1d62ad8c;
+}
+.edition-home .press-foot .press-enter,.page-shell.dark .route-stage main .ui-button--primary,
+.page-shell .route-stage main .student-entry .ui-button--primary,.director-end button:first-child {
+  color:#0d1418;background:#f5f7f8;border:0;
+  box-shadow:inset 0 .5px 0 #fff,0 1px 2px #0006,0 10px 28px -10px #cfe6ff80;
+}
+.page-shell main .ui-button--quiet,.director-end button:not(:first-child) {
+  color:var(--glass-text);background:color-mix(in srgb,currentColor 9%,transparent);border:0;
+  box-shadow:inset 0 .5px 0 color-mix(in srgb,#fff 55%,transparent),inset 0 0 0 .5px color-mix(in srgb,currentColor 28%,transparent),0 1px 2px #0000001a;
+  backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);
+}
+.director-end button:not(:first-child) {color:#eef4f8}
+.director-end button {min-height:3rem;padding:0 1.5rem;font-size:1rem}
+.director-end button:hover {background:#fff;color:#0d1418}
+.student-entry .ui-button--primary,.sample-jacket .ui-button--primary,.edition-home .press-foot .press-enter {min-height:3rem;padding:0 1.6rem;font-size:1.02rem}
+.page-shell main :is(.ui-button--primary,.ui-button--quiet)::after,.edition-home .press-foot .press-enter::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,#ffffff8c 50%,transparent 62%) 130% 0/300% 100% no-repeat;
+}
+.page-shell main .ui-button:not(:disabled):hover {filter:none}
+.page-shell main .ui-button--primary:not(:disabled):hover,.edition-home .press-foot .press-enter:hover {scale:1.035}
+.page-shell main .ui-button--quiet:not(:disabled):hover {background:color-mix(in srgb,currentColor 15%,transparent)}
+.page-shell main .ui-button:not(:disabled):active {transform:none;scale:.96;transition-duration:.08s}
+.edition-home .press-foot .press-enter:active {scale:.96;transition-duration:.08s}
+@media(max-width:700px){.edition-home .press-foot .press-enter {position:relative}}
+.page-shell main :is(.ui-button--primary,.ui-button--quiet) {position:relative}
+@media(prefers-reduced-motion:no-preference) {
+  .page-shell main :is(.ui-button--primary,.ui-button--quiet):not(:disabled):hover::after,.edition-home .press-foot .press-enter:hover::after {animation:capsule-sheen .8s cubic-bezier(.3,0,.2,1)}
+}
+@keyframes capsule-sheen {to{background-position:-30% 0}}
+@media(prefers-reduced-motion:reduce) {
+  .page-shell main :is(.ui-button--primary,.ui-button--quiet),.edition-home .press-foot .press-enter,.director-end button {transition:none}
+}
+
+/* Views sit in the bar as tabs; the dropdown remains for narrow screens. */
+.studio-tabs {display:none;position:relative;isolation:isolate;align-items:center;padding:.18rem;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:inset 0 .5px 1px #0003}
+.studio-tabs a {padding:.5rem .82rem;border-radius:999px;font:540 .9rem/1 var(--poster);letter-spacing:-.01em;white-space:nowrap;opacity:.72;transition:opacity .2s}
+.studio-tabs a:hover,.studio-tabs a[aria-current=page] {opacity:1}
+.studio-tabs a[aria-current=page] {font-weight:640}
+.studio-tabs i {position:absolute;z-index:-1;left:0;top:.18rem;bottom:.18rem;width:var(--lens-w,0);transform:translateX(var(--lens-x,0));border-radius:999px;background:var(--glass-body);box-shadow:var(--glass-rim),0 1px 3px #132c411f;transition:transform .5s cubic-bezier(.22,1.2,.3,1),width .5s cubic-bezier(.22,1.2,.3,1)}
+@media(min-width:1180px) {.studio-tabs {display:flex}.studio-tabs~.studio-stops {display:none}}
+@media(prefers-reduced-motion:reduce) {.studio-tabs i {transition:none}}
+@media(forced-colors:active) {.studio-tabs a[aria-current=page] {outline:2px solid Highlight}}
+.edition-home .press-foot .press-enter {display:inline-flex;align-items:center}

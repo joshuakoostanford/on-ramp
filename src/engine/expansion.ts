@@ -1,0 +1,44 @@
+export const factors = ['need', 'reach', 'relationships', 'leadership', 'travel', 'volunteers', 'recurrence'] as const
+export type Factor = typeof factors[number]
+export type Weights = Record<Factor, number>
+export type Candidate = { id: string; name: string; ratings: Weights; unknown: string[] }
+export const defaultWeights: Weights = { need: 5, reach: 4, relationships: 4, leadership: 3, travel: 2, volunteers: 2, recurrence: 3 }
+
+export function rankCampuses(candidates: Candidate[], weights: Weights) {
+  const total = factors.reduce((sum, key) => sum + Math.max(0, weights[key]), 0)
+  return candidates.map((campus) => {
+    const contributions = factors.map((factor) => ({
+      factor, points: total ? campus.ratings[factor] * Math.max(0, weights[factor]) / total : 0,
+    })).sort((a, b) => b.points - a.points)
+    return { ...campus, score: contributions.reduce((sum, { points }) => sum + points, 0), contributions }
+  }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+}
+
+export function explainMovement(previous: ReturnType<typeof rankCampuses>, current: ReturnType<typeof rankCampuses>, id: string) {
+  const before = previous.findIndex((row) => row.id === id)
+  const after = current.findIndex((row) => row.id === id)
+  const direction = before - after
+  if (before < 0 || after < 0 || direction === 0) return null
+  const crossed = direction > 0 ? previous[after] : current[before]
+  const competitorBefore = previous.find((row) => row.id === crossed.id)
+  const competitorAfter = current.find((row) => row.id === crossed.id)
+  if (!competitorBefore || !competitorAfter) return null
+  const point = (row: typeof previous[number], factor: Factor) => row.contributions.find((entry) => entry.factor === factor)?.points ?? 0
+  const margin = (factor: Factor) =>
+    (point(current[after], factor) - point(competitorAfter, factor)) -
+    (point(previous[before], factor) - point(competitorBefore, factor))
+  const factor = [...factors].sort((a, b) => direction * (margin(b) - margin(a)))[0]
+  return { direction, factor, comparedWith: crossed.name }
+}
+
+function candidate(id: string, name: string, values: number[], unknown: string[]): Candidate {
+  return { id, name, ratings: Object.fromEntries(factors.map((factor, i) => [factor, values[i]])) as Weights, unknown }
+}
+
+export const expansionCandidates = [
+  candidate('de-anza', 'De Anza College', [90, 94, 30, 60, 75, 68, 87], ['Club contact', 'Volunteer availability']),
+  candidate('canada', 'Cañada College', [96, 64, 53, 55, 92, 73, 74], ['Student access barriers', 'Lead availability']),
+  candidate('csm', 'College of San Mateo', [72, 98, 70, 61, 85, 76, 91], ['Club interest', 'Recurring room access']),
+  candidate('skyline', 'Skyline College', [98, 55, 41, 48, 50, 62, 67], ['Travel time', 'Workshop demand']),
+  candidate('west-valley', 'West Valley College', [63, 56, 61, 84, 64, 86, 71], ['Lead availability', 'Volunteer travel']),
+]

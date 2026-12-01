@@ -12,7 +12,8 @@
 .build-design-fields select{padding-inline:.48rem}
 .build-preview{background:var(--forest);border:1px solid #334e3a;color:var(--cream);min-width:0}
 .build-preview-head{background:var(--ink);border-top:4px solid var(--sage);min-height:3.65rem;padding:.45rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem}
-.build-preview-head h3{font-size:1.18rem;line-height:1.1;overflow-wrap:anywhere}
+.build-preview-head>div{min-width:0}
+.build-preview-head h3{font-size:1.18rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .build-preview-head .mono{color:#aac6a7}
 .build-preview-head .ui-button{--surface:var(--ink);--content:var(--cream);min-height:2.15rem;white-space:nowrap}
 .build-viewport{min-height:520px}

@@ -168,7 +168,7 @@ export function generateSite(draft: SiteDraft, assemble = false, embedded = fals
 <title>${title}</title><style>@font-face{font-family:Overpass;src:url('${face}') format('woff2');font-weight:100 900;font-display:swap}:root{${themes[draft.theme]}}${css}</style></head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <header class="site-nav"><div class="wrap"><span class="brand"><b aria-hidden="true">${letter}</b><span>${title}</span></span><a class="micro" href="#board">${matching ? 'Group timetable' : 'Browse ' + label.item} ↓</a></div></header>
-<main><section class="hero"><div class="wrap"><div class="hero-copy"><span class="micro kicker">${kickers[template]}</span><h1>${title}</h1>${promise ? `<p class="seed">${promise}</p>` : ''}</div>
+<main><section class="hero"><div class="wrap"><div class="hero-copy"><span class="micro kicker">${kickers[template]}</span><h1${draft.title.trim().length > 26 ? ' class="long"' : ''}>${title}</h1>${promise ? `<p class="seed">${promise}</p>` : ''}</div>
 <svg class="network" viewBox="0 0 306 232" aria-hidden="true"><path class="branch" pathLength="1" d="${upperPath}"/><path class="branch ignite" pathLength="1" d="${lowerPath}"/><path pathLength="1" d="${mainPath}"/><circle cx="16" cy="152" r="8"/><circle cx="88" cy="152" r="8"/><circle class="live" cx="288" cy="80" r="10"/><circle cx="280" cy="32" r="7"/><circle cx="288" cy="208" r="7"/>
 ${matching ? '<text x="16" y="181">SHIFT ENDS</text><text x="288" y="108" text-anchor="end">STUDY STARTS</text>' : ''}</svg></div></section>
 <section id="board" class="board wrap" aria-labelledby="board-title"><div class="board-head"><h2 id="board-title">${label.heading}</h2><span class="micro">Sample data <span class="tag">${kind}</span></span></div>

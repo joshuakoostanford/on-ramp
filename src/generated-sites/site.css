@@ -28,6 +28,7 @@ a{color:inherit}
 .hero-copy{max-width:min(61%, 42rem);position:relative}
 .hero-copy .micro{color:var(--line);display:block;margin-bottom:12px}
 h1{font-size:clamp(2.65rem,6.6vw,5.7rem);line-height:.89;font-weight:870;letter-spacing:-.075em;overflow-wrap:anywhere}
+h1.long{font-size:clamp(1.9rem,3.8vw,3.3rem);line-height:.95;letter-spacing:-.05em}
 .hero-copy p{font-size:clamp(1rem,1.7vw,1.26rem);line-height:1.36;margin-top:14px;max-width:35ch}
 .embedded .hero-copy .micro{margin-bottom:7px}
 .embedded .hero-copy p{margin-top:8px}

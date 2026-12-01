@@ -66,7 +66,7 @@ iframe{width:100%;height:570px;border:0;display:block}
 </style><body><main><header><p class="mono">ON-RAMP / Ticket ${brief ? 'BRF' : 'PORT'}-${cell(portfolio.name.replace(/[^a-z\d]/gi, '').slice(0, 12).toUpperCase() || 'PROJECT')} ${portfolio.provenance ? label(kind) : ''}</p>
 <h1>${cell(portfolio.name)}</h1><p>${cell(portfolio.author)} / ${brief ? 'Project brief' : 'Living portfolio'}</p></header>
 <h2>Original idea</h2><p>${cell(portfolio.originalIdea || 'No original idea recorded yet.')}</p>
-<h2>Project brief</h2>${table(['Field', 'Notes'], [['Problem', portfolio.problem], ['Audience', portfolio.audience], ['Value proposition', portfolio.promise], ['Validation plan', portfolio.plan], ['Pitch', portfolio.pitch]].filter(([, value]) => value.trim()).map(([field, value]) => [field, cell(value)]))}
+<h2>Project brief</h2>${table(['Field', 'Notes'], [['Problem', portfolio.problem], ['Audience', portfolio.audience], ['Outcome', portfolio.promise], ['Validation plan', portfolio.plan], ['Pitch', portfolio.pitch]].filter(([, value]) => value.trim()).map(([field, value]) => [field, cell(value)]))}
 <h2>Iteration timetable</h2>${portfolio.versions.length ? table(['Version', 'Decision', 'Feedback on this version'], portfolio.versions.map(({ iteration, feedback: entries }) => [`V${iteration.number} / Day ${iteration.day} ${label(kind)}`, cell(iteration.decision), feedback(entries)])) : '<p>No versions saved yet.</p>'}
 ${notes}${external}${themes}${portfolio.skills.length ? `<h2>Skills demonstrated in the Studio</h2><p>${cell(portfolio.skills.join(' / '))}</p>` : ''}${artifact}</main></body></html>`
 }

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,7 +38,9 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url), index=new URL('index.html',root).href;
-  const key=(e.request.mode==='navigate'&&(url.href.split('?')[0]===root||url.href.split('?')[0]===index))?index:url.href;
+  url.hash='';
+  if(e.request.mode==='navigate')url.search='';
+  const key=e.request.mode==='navigate'&&url.href===root?index:url.href;
   if(entries.includes(key))e.respondWith(caches.open(cache).then(c=>c.match(key)).then(hit=>hit||fetch(e.request)));
 });`})
     },
@@ -47,6 +49,7 @@ self.addEventListener('fetch',e=>{
 
 export default defineConfig({
   base: './',
+  define:{__FILM_INCLUDED__:existsSync(join(publicDir,'film/on-ramp-launch.mp4'))},
   server: { allowedHosts: ['.preview.devinapps.com'] },
   preview: { allowedHosts: ['.preview.devinapps.com'] },
   plugins: [react(), offlineEntry()],

@@ -71,6 +71,7 @@ export function logRouteAction(requested: RouteAction) {
   if (action?.id !== requested.id) return
   commit(action.finishes ? 'student.milestone.completed' : 'student.step.logged', 'student', {
     action: action.id, phase: action.stop.phase, minutes: action.minutes, campusId: student.profile.campusId,
+    studentId: student.profile.id, projectId: student.project.id, provenance: student.profile.provenance ?? null,
   }, ({ clock, student }) => {
     const { phase, variant } = action.stop
     const previous = student.routeProgress

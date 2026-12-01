@@ -5,10 +5,11 @@ import './styles/global.css'
 import './ui/ui.css'
 import './ui/system.css'
 import { App } from './App'
+import { WorkspaceRecovery } from './ui/WorkspaceRecovery'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
-createRoot(root).render(<StrictMode><App /></StrictMode>)
+createRoot(root).render(<StrictMode><WorkspaceRecovery><App /></WorkspaceRecovery></StrictMode>)
 
 if(import.meta.env.PROD && location.protocol!=='file:' && 'serviceWorker' in navigator){
   window.addEventListener('load',()=>{void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>{})})

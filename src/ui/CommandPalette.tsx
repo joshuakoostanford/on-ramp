@@ -41,7 +41,7 @@ export function CommandPalette() {
     ...[student.profile, ...cohort.filter(({ id }) => id !== student.profile.id)].map(({ id, name, provenance }): Entry => ({
       id: `student-${id}`, title: name, category: 'Student', to: target(id === student.profile.id ? '/student' : '/campus/cohort', 'student', id), provenance,
     })),
-    { id: student.project.id, title: student.project.name, category: 'Project', to: target('/student', 'project', student.project.id), provenance: student.project.provenance },
+    { id: student.project.id, title: student.project.name, category: 'Project', to: '/student/build', provenance: student.project.provenance },
     ...Array.from(new Set([...student.tools, ...partners.filter(({ status }) => status === 'documented').map(({ name }) => name.toLowerCase())])).map((id): Entry => ({
       id: `tool-${id}`, title: toolById(id)?.name ?? id, category: 'Tool', to: target('/student/tools', 'tool', id),
     })),

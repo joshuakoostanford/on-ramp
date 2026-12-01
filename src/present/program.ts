@@ -4,7 +4,7 @@ import { useOnRamp } from '../state/store'
 export const acts=[
   {title:'A place at the table', stop:'Access', route:'/student', seconds:9, cue:'Maya works evenings. Her first idea is a study group that starts after her shift.'},
   {title:'The first build', stop:'Agency', route:'/student/build?scene=first-build', seconds:13, cue:'NightShift is a working prototype. Filter a group, join it, or take the whole site home.'},
-  {title:'Fifteen minutes left', stop:'Continuation', route:'/student/tools', seconds:11, cue:'A week passes. Maya’s credits expire. Her next step fits the time and tools she has left.'},
+  {title:'Fifteen minutes left', stop:'Continuation', route:'/student', seconds:11, cue:'A week later, Maya can’t meet a tester after work. Instead, she sends the draft with one question.'},
   {title:'Leave the light on', stop:'Giving forward', route:'/student/give', seconds:10, cue:'Maya records what she learned and offers to help the next builder.'},
   {title:'A change of hands', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The lead graduates. The next lead inherits the plan and runs the next workshop.'},
   {title:'Read the whole line', stop:'Systemic impact', route:'/mission', seconds:10, cue:'One student, one mentor, one campus handoff. All three are visible beyond this workshop.'},
@@ -26,6 +26,7 @@ export function applyAct(index:number){
     if(s.clock.simDay<7)s.advance(7-s.clock.simDay,'present')
     changeTime(15)
     if(!s.student.blockers.includes('credits-expired'))toggleBlocker('credits-expired')
+    if(!s.student.blockers.includes('feedback'))toggleBlocker('feedback')
   }
   if(index===3)run('student/build','demoGiveForward')
   if(index===4)run('campus','demoHandoff')

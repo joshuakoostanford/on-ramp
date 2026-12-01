@@ -7,9 +7,10 @@ import type { Playback } from './program'
 import { Wordmark } from '../ui/Wordmark'
 import './director.css'
 
-const shotTargets=['','.build-preview','.tools-control','.handoff-map','.handoff-box','.mc-signal-box','.finance-stress','#sim-verdict']
+declare const __FILM_INCLUDED__: boolean
+const shotTargets=['','.build-preview','.route-dispatch','.handoff-map','.handoff-box','.mc-signal-box','.finance-stress','#sim-verdict']
 const runKey='onramp:rehearsal',backupKey='onramp:before-rehearsal'
-type DirectorAPI={start:(timed:boolean)=>void;restore:()=>void;canRestore:boolean}
+type DirectorAPI={start:(timed:boolean,index?:number)=>void;restore:()=>void;canRestore:boolean}
 const DirectorContext=createContext<DirectorAPI|null>(null)
 function readRun():Playback|null{
   try{
@@ -37,19 +38,27 @@ export function Director({children}:{children:ReactNode}){
     return ()=>cancelAnimationFrame(id)
   },[chapter])
   useEffect(()=>{try{if(run)sessionStorage.setItem(runKey,JSON.stringify(run));else sessionStorage.removeItem(runKey)}catch{/* Current run still works in memory. */}},[run])
-  const start=(timed:boolean)=>{
+  const start=(timed:boolean,index=0)=>{
     if(!backup.current){
       try{backup.current=sessionStorage.getItem(backupKey)}catch{/* No session storage. */}
       if(!backup.current)backup.current=JSON.stringify(useOnRamp.getState())
       try{sessionStorage.setItem(backupKey,backup.current)}catch{/* No reload recovery. */}
     }
-    useRehearsalStorage(true);useOnRamp.getState().resetDemo();applyAct(0)
-    setRun(startPlayback(timed));setError('');setCollapsed(false);nav(acts[0].route)
+    useRehearsalStorage(true);useOnRamp.getState().resetDemo()
+    let applied=0
+    setError('')
+    try{for(let i=0;i<=index;i++){applyAct(i);applied=i}}
+    catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');timed=false}
+    setRun({...startPlayback(timed),index:applied,applied,remaining:acts[applied].seconds});setCollapsed(false);nav(acts[applied].route)
   }
   const restore=()=>{
     let saved=backup.current
     try{saved??=sessionStorage.getItem(backupKey)}catch{/* Memory fallback. */}
-    if(saved){try{const prev=JSON.parse(saved);useRehearsalStorage(false);useOnRamp.setState(prev)}catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
+    if(saved){try{
+      useOnRamp.setState(JSON.parse(saved))
+      useRehearsalStorage(false)
+      void useOnRamp.persist.rehydrate()
+    }catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
     setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey);sessionStorage.removeItem(rehearsalKey)}catch{/* Memory fallback. */}
     setError('');nav('/present')
   }
@@ -88,7 +97,7 @@ export function Director({children}:{children:ReactNode}){
   },[run,go])
   const act=acts[run?.index??0]
   return <DirectorContext.Provider value={{start,restore,canRestore:!!run}}>
-    {children}
+    <div ref={node=>node?.toggleAttribute('inert',!!run?.done)} className="director-stage">{children}</div>
     {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Demo Mode controls">
       <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} className={i<=run.index?'played':''}/>)}</div>
       <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Demo　{run.index+1}/8　{collapsed?'＋':'−'}</button>
@@ -106,23 +115,28 @@ export function Director({children}:{children:ReactNode}){
 export function DemoHub(){
   const api=useContext(DirectorContext)!
   return <main id="main-content" className="demo-hub">
-    <div className="dispatch-sheet"><div className="demo-folio mono">ON-RAMP　/　OPERATOR’S COPY<span>RUN 01—08</span></div>
-      <div className="demo-grid"><div className="demo-intro"><h1>Demo<br/>Mode.</h1><p>Follow one project from a workshop to the next campus lead. The controls work on the actual product.</p>
-      <div className="demo-switches"><button onClick={()=>api.start(true)}>Start 90-second run　→</button><button onClick={()=>api.start(false)}>Explore at my pace</button></div><small>Your current workspace returns when you exit the run.</small><Link to="/launch">Screen the launch film　↗</Link></div>
-      <ol className="demo-manifest">{acts.map((a,i)=><li key={a.stop}><span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></li>)}</ol></div>
-      <div className="demo-foot mono">Space　play / pause　 ·　 ← →　chapter　 ·　 F　fullscreen　 ·　 Esc　pause</div>
+    <header className="demo-heading"><h1>Demo Mode<span>.</span></h1>
+      <p>One student. Two workshop leads. A year without the founders.</p></header>
+    <div className="demo-program"><div className="demo-start">
+      <button className="demo-play" onClick={()=>api.start(true)}><span className="demo-duration" aria-hidden="true">1:30</span><span>Start 90-second run　→</span></button>
+      <button className="demo-explore" onClick={()=>api.start(false)}>Explore at my pace　↗</button>
+      <p>Your workspace stays separate.</p></div>
+      <ol className="demo-manifest" aria-label="Start at a chapter">{acts.map((a,i)=><li key={a.stop}><button onClick={()=>api.start(false,i)}>
+        <span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></button></li>)}</ol>
     </div>
+    <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span><Link to="/launch">Screening room　↗</Link></footer>
   </main>
 }
 export function LaunchScreen(){
   const [failed,setFailed]=useState(false),[play,setPlay]=useState(false)
   const api=useContext(DirectorContext)!
   const src=`${import.meta.env.BASE_URL}film/on-ramp-launch.mp4`
+  const available=__FILM_INCLUDED__&&!failed
   return <main id="main-content" className="launch-theatre">
     {play&&!failed?<video src={src} autoPlay controls playsInline onError={()=>setFailed(true)} onEnded={()=>api.start(false)} aria-label="On-Ramp launch film"/>:<div className="theatre-slate">
       <p className="mono">NEXT GENERATION FOUNDERS　 /　 LAUNCH FILM</p><Wordmark/><h1>Every idea deserves a way in.</h1>
-      {failed?<p role="status">The film couldn’t play here. You can still enter the live demo.</p>:<button onClick={()=>setPlay(true)}>Play film　▷</button>}
+      {available?<button onClick={()=>setPlay(true)}>Play film　▷</button>:<><p role="status">{failed?'This browser couldn’t play the film.':'The film isn’t in this copy.'}</p><button onClick={()=>api.start(false)}>Enter the live demo　→</button></>}
     </div>}
-    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button><button onClick={()=>api.start(false)}>Skip to live product　→</button><Link to="/present">Demo Mode</Link></nav>
+    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button>{available&&<button onClick={()=>api.start(false)}>Skip to live product　→</button>}<Link to="/present">Demo Mode</Link></nav>
   </main>
 }

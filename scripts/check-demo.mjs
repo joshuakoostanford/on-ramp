@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const base=pathToFileURL(resolve('dist/index.html')).href
+const browser=await chromium.launch({channel:process.env.CHROME_BIN?undefined:'chrome',executablePath:process.env.CHROME_BIN,args:['--disable-webgl']})
+const tmp=await mkdtemp(join(tmpdir(),'on-ramp-demo-'))
+try {
+  const context=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:1280,height:720}})
+  const page=await context.newPage(),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(6500)
+  const open=hash=>page.goto(base+'#'+hash)
+  const sample=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('onramp:rehearsal-v1')).state)
+  const original=()=>page.evaluate(()=>localStorage.getItem('onramp-v1'))
+
+  await open('/student')
+  await page.getByRole('button',{name:/^5\s*min$/i}).click()
+  const saved=await original()
+  assert.equal(JSON.parse(saved).state.student.minutesAvailable,5)
+  await open('/present')
+  await page.getByRole('button',{name:/Explore at my pace/i}).click()
+  await page.locator('.director').waitFor()
+  const next=async(index)=>{
+    await page.locator('.director').getByRole('button',{name:'Next →'}).click()
+    await page.waitForFunction(expected=>JSON.parse(sessionStorage.getItem('onramp:rehearsal'))?.index===expected,index)
+    assert.equal(await original(),saved,'Demo changed the ordinary workspace')
+  }
+  await next(1)
+  assert.equal((await sample()).student.studio.iterations.length,1)
+  const wait=page.waitForEvent('download')
+  await page.locator('.build-preview').getByRole('button',{name:/HTML/i}).click()
+  const file=await wait,sitePath=join(tmp,file.suggestedFilename())
+  await file.saveAs(sitePath)
+  const exported=await context.newPage()
+  await exported.goto(pathToFileURL(sitePath).href)
+  await exported.locator('input[name=shift]').fill('23:30')
+  assert.equal(await exported.locator('.row').count(),1)
+  await exported.getByRole('button',{name:/^Join Midnight writing room/i}).click()
+  await exported.locator('select[name=mine]').selectOption({index:1})
+  assert.equal(await exported.locator('.row button[aria-pressed=true]').count(),1)
+  await exported.getByRole('button',{name:/^Start a group/i}).click()
+  await exported.locator('dialog input[name=title]').fill('Closing shift')
+  await exported.locator('dialog input[name=start]').fill('23:55')
+  await exported.getByRole('button',{name:'Create and join'}).click()
+  assert.match(await exported.locator('#status').innerText(),/closing shift/i)
+  await exported.close()
+
+  await next(2)
+  assert.equal((await sample()).student.minutesAvailable,15)
+  await next(3)
+  const third=await sample()
+  assert.equal(third.student.studio.handoff.nextStudentId,'sam')
+  await page.reload()
+  await page.locator('.director').waitFor()
+  assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('onramp:rehearsal')).playing),false)
+  await page.locator('.director').getByRole('button',{name:'Previous chapter'}).click()
+  await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('onramp:rehearsal')).index===2)
+  assert.ok(!(await sample()).student.studio.handoff)
+  await next(3)
+  assert.equal((await sample()).events.filter(e=>e.type==='student.mentor.joined').length,1)
+  await next(4)
+  await next(5)
+  await next(6)
+  assert.equal((await sample()).finance.shocks.sponsor,1)
+  await next(7)
+  assert.ok((await sample()).sim.month>19)
+  await page.locator('.director').getByRole('button',{name:/Finish/}).click()
+  await page.locator('.director-end').getByRole('button',{name:/Return to my workspace/}).click()
+  await page.locator('.demo-hub').waitFor()
+  assert.equal(await original(),saved)
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('onramp:rehearsal-v1')),null)
+  await open('/student');await page.reload()
+  assert.equal(await page.getByRole('button',{name:/^5\s*min$/i}).getAttribute('aria-pressed'),'true')
+  assert.deepEqual(errors,[])
+  console.log('Offline rehearsal: eight acts, independent saved workspace, exported NightShift, reload, rewind and exit.')
+}finally{await browser.close();await rm(tmp,{force:true,recursive:true})}

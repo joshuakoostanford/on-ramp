@@ -26,6 +26,13 @@ export function Cohort() {
   const campus = campuses.some(({ id }) => id === requestedCampus) ? requestedCampus : null
   const focused = person ? cohort.find((row) => row.id === person && (!campus || row.campusId === campus)) : undefined
   const campusId = campus ?? focused?.campusId ?? 'all'
+  const offer = params.get('offer')
+  if (offer !== null) return <section className="campus-content">
+    <header className="campus-heading"><h2>Mentor offer</h2>
+      <Button variant="quiet" to={'/campus/cohort' + (campus ? '?campus=' + encodeURIComponent(campus) : '')}>Student roster</Button>
+    </header>
+    <MentorLog campusId={campusId} offerId={offer} />
+  </section>
   const requestedStop = focused?.stage ?? params.get('stop')
   const stopIndex = cohortStages.findIndex(({ id }) => id === requestedStop)
   const selected = stopIndex < 0 ? 1 : stopIndex

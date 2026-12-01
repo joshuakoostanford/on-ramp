@@ -74,7 +74,7 @@ export function Forward() {
     </StudioPanel>
     {handoff ? <div className="handoff-lands">
       <div className="handoff-task"><span className="mono">{nextName}’s first task <Prov kind="synthetic" /></span><p>{assignment?.task}</p><Button variant="quiet" to="/student/portfolio">Open {student.profile.name}’s portfolio</Button></div>
-      <Button variant="quiet" to={`/campus/cohort?campus=${encodeURIComponent(student.profile.campusId)}&student=${encodeURIComponent(student.profile.id)}`}>{meeting ? 'See meeting note' : 'Record first meeting'} →</Button>
+      {assignment && <Button variant="quiet" to={'/campus/cohort?' + new URLSearchParams({ campus: assignment.campusId, offer: assignment.id })}>{meeting ? 'See meeting note' : 'Record first meeting'} →</Button>}
     </div> :
       <div className="studio-split handoff-choices">
         <StudioPanel title="Choose a role">

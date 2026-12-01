@@ -42,7 +42,7 @@ export function composeWorkshop(input: WorkshopBrief): WorkshopProgram {
         materials: 'Agenda and local sign-in.' },
       { id: 'frame', title: returning ? 'Find the weak spot' : 'Name the problem', minutes: minutes[1],
         exercise: returning ? 'Show your current draft. Name a task a user still cannot finish.' : 'Write who has the problem, when it happens and what they do now.',
-        facilitator: 'Pair up. Ask each partner to name what they observed, not what they assume.',
+        facilitator: 'Pair up. Ask each partner what they saw.',
         materials: 'A note sheet per participant.' },
       { id: 'build', title: returning ? 'Revise the draft' : 'Make a rough version', minutes: minutes[2],
         exercise: 'Make the smallest version a partner could try. Use paper when a device is unavailable.',
@@ -50,14 +50,14 @@ export function composeWorkshop(input: WorkshopBrief): WorkshopProgram {
         materials: brief.tools },
       { id: 'test', title: 'Run a partner test', minutes: minutes[3],
         exercise: 'Hand the draft to a partner without explaining it. Record where they stop.',
-        facilitator: 'Ask the maker to stay quiet. Swap roles, then turn each observation into a revision.',
+        facilitator: 'Swap roles. Each partner picks one change to try.',
         materials: 'Drafts and a feedback sheet.' },
-      { id: 'depart', title: 'Show and leave a next step', minutes: brief.duration - minutes.reduce((sum, end) => sum + end, 0),
+      { id: 'depart', title: 'Share the next step', minutes: brief.duration - minutes.reduce((sum, end) => sum + end, 0),
         exercise: 'Show what changed. Write the next action and a time to do it.',
         facilitator: 'Invite a volunteer to show their draft. Collect only opt-in contact details for follow-up.',
         materials: 'Project or sketch, plus a follow-up sheet.' },
     ],
-    followUp: 'Send participants their own next action after the session. Offer an opt-in check-in the following week. Ask what they tried and what blocked them.',
+    followUp: 'Send each participant their next step if they opted in. Offer a check-in next week to ask what they tried.',
   }
 }
 

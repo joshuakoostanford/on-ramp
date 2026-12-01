@@ -30,7 +30,7 @@ export function Cohort() {
 
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Student flow / Cohort intelligence</p><h2>See where builders stop.</h2><p>Select a station to see who is there and what would move them forward.</p></div>
+      <div><p className="mono campus-eyebrow">Cohort intelligence</p><h2>Student progress</h2><p>Select a stage to see students and suggested follow-up.</p></div>
       <label className="campus-field">Campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
         <option value="all">All campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
@@ -52,7 +52,7 @@ export function Cohort() {
         <h3 className="campus-plate mono">{cohortStages[selected].label} <Prov kind="synthetic" /></h3>
         <div className="campus-fields"><p>{cohortStages[selected].prompt}</p>
           {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={row.id}><strong>{row.name}</strong>
-            <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}</span></li>)}</ul> : <p>No students at this stop.</p>}
+            <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}</span></li>)}</ul> : <p>No students at this stage.</p>}
         </div>
       </div>
       <aside className="campus-panel">
@@ -68,7 +68,7 @@ export function Cohort() {
               {loggedRequests.has(request.id) ? 'Reviewed locally' : 'Mark reviewed'}
             </Button>
           </div>)}
-          {!requests.length && (!studentVisible || !student.blockers.length) && <p>No blockers or mentor requests are logged for this selection.</p>}
+          {!requests.length && (!studentVisible || !student.blockers.length) && <p>No blockers or mentor requests in this view.</p>}
         </div>
       </aside>
     </div>

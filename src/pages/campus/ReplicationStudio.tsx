@@ -26,8 +26,8 @@ function NetworkExtension({ plan, source }: { plan?: ExpansionPlan; source: stri
         <text x="576" y="85" textAnchor="end" className="svg-note">ILLUSTRATIVE STATION</text>
       </motion.g>}
     </svg>
-    {plan ? <p role="status"><strong>{plan.station.name}</strong> is in the shared network. This is an illustrative plan, not a confirmed workshop.</p>
-      : <p>Pick an established campus and name the station it will help start.</p>}
+    {plan ? <p role="status"><strong>{plan.station.name}</strong> added to the model. Workshop unconfirmed.</p>
+      : <p>Choose a host and enter the new campus name.</p>}
   </div>
 }
 
@@ -46,7 +46,7 @@ export function ReplicationStudio() {
   }
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Expansion desk / Replication kit</p><h2>Add the next station.</h2><p>Start with a campus that has hosted. Leave the new team a plan they can run.</p></div>
+      <div><p className="mono campus-eyebrow">Campus replication kit</p><h2>Plan a campus workshop</h2><p>Adapt a previous host’s run sheet.</p></div>
       {plans.length > 1 && <label className="campus-field">Saved plans<select value={planId} onChange={(e) => setPlan(e.target.value)}>
         {plans.map(({ station }) => <option key={station.id} value={station.id}>{station.name}</option>)}
       </select></label>}
@@ -73,7 +73,7 @@ export function ReplicationStudio() {
           <label>Expected attendance<input type="number" required min="1" max="120" value={brief.attendance || ''} onChange={(e) => change('attendance', e.target.valueAsNumber)} /></label>
           <label>Workshop objective<textarea required value={brief.focus} onChange={(e) => change('focus', e.target.value)} rows={2} /></label>
           {error && <p role="alert">Use a new or prospective campus and give it a workshop objective.</p>}
-          <Button type="submit">Generate plan and add station →</Button>
+          <Button type="submit">Add campus and plan →</Button>
         </div>
       </form>
       <div className="campus-panel"><h3 className="campus-plate mono">Network extension</h3><NetworkExtension plan={plan} source={sourceName} /></div>

@@ -10,7 +10,7 @@ import { Prov } from '../../ui/Prov'
 import { ServiceNotice } from '../../ui/ServiceNotice'
 import { StationClock } from '../../ui/StationClock'
 
-const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Service continues' }
+const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Handoff complete' }
 
 function ReadinessDisplay({ value }: { value: number }) {
   const reduced = useReducedMotion()
@@ -65,7 +65,7 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
   return <>
     <div className="handoff-box">
       <div className="handoff-display">
-        <div><p className="mono">Signal box / Leadership relay <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
+        <div><p className="mono">Campus leadership <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
           <p>Outgoing: <strong>{handoff.lead}</strong> <span> / </span> Incoming: <strong>{handoff.successor ?? 'Not assigned'}</strong></p>
         </div>
         <div className="handoff-score"><span className="mono">Readiness <Prov kind="illustrative" /></span><div><ReadinessDisplay value={readiness.score} /><span>/100</span></div></div>
@@ -83,9 +83,9 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
       </div>
       <div className="handoff-desk">
         <div className="handoff-controls">
-          {phase === 'in-office' && <><p>Graduation is at the start of Summer. Advance the academic calendar to vacate the post.</p>
+          {phase === 'in-office' && <><p>In this simulation, the lead graduates at the start of summer.</p>
             <Button onClick={advance}>Advance to {calendar.find(({ startDay }) => startDay === nextTerm % year)?.label ?? 'next term'} →</Button></>}
-          {phase === 'vacant' && <><ServiceNotice kind="change">{handoff.lead} graduated in the simulation. Appoint an incoming lead before transferring the run sheet.</ServiceNotice>
+          {phase === 'vacant' && <><ServiceNotice kind="change">{handoff.lead} graduated in the simulation. Choose a successor to receive the run sheet.</ServiceNotice>
             <form className="campus-inline" onSubmit={(e) => { e.preventDefault(); save(assignSuccessor(handoff, simDay, candidate), 'campus.handoff.successor.assigned') }}>
               <label>Incoming lead<select value={candidate} onChange={(e) => setCandidate(e.target.value)}>
                 {handoff.candidates.map((name) => <option key={name}>{name}</option>)}
@@ -124,9 +124,9 @@ export function SuccessionStudio() {
   if (!campus) return null
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Continuity desk / Succession</p><h2>Pass the torch.</h2><p>Keep the program running when its first lead leaves.</p></div>
+      <div><p className="mono campus-eyebrow">Campus succession</p><h2>Pass the torch</h2></div>
       <div className="campus-inline">
-        <label className="campus-field">Handoff station<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
+        <label className="campus-field">Campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
           {campuses.filter(({ id }) => handoffs[id]).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select></label>
         <Button variant="quiet" to={'/campus/handover/' + campusId}>Preview handover ticket →</Button>
@@ -138,7 +138,7 @@ export function SuccessionStudio() {
         <h3 className="campus-plate mono">Workshop and relationship history <Prov kind="documented" /></h3>
         <dl className="campus-register">{campus.workshops.filter(({ status }) => status === 'documented').map((workshop) => <div key={workshop.id}>
           <dt>{workshop.title}</dt><dd>Hosted by {workshop.host}. {workshop.detail}</dd>
-        </div>)}<div><dt>Workshop template</dt><dd><Button to="/campus/kit" variant="quiet">Open the editable program kit →</Button></dd></div></dl>
+        </div>)}<div><dt>Workshop template</dt><dd><Button to="/campus/kit" variant="quiet">Preview workshop kit →</Button></dd></div></dl>
       </div>
       <div className="campus-panel">
         <h3 className="campus-plate mono">Partner information / NGF</h3>

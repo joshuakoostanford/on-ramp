@@ -27,8 +27,8 @@ export function Composer() {
   }
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Planning desk / Workshop composer</p><h2>Write the run sheet.</h2>
-        <p>Set the brief. Edit each stop before you hand it to a facilitator.</p></div>
+      <div><p className="mono campus-eyebrow">Workshop composer</p><h2>Plan a workshop</h2>
+        <p>Select an exercise to edit its instructions.</p></div>
       <Button variant="quiet" to="/campus/kit">Preview workshop kit →</Button>
     </header>
     <div className="campus-split composer-split">
@@ -66,7 +66,7 @@ export function Composer() {
           </div>
           <div className="campus-fields composer-edit" key={module.id}>
             <div className="campus-paired">
-              <label>Stop name<input defaultValue={module.title} key={module.title}
+              <label>Exercise name<input defaultValue={module.title} key={module.title}
                 onBlur={(e) => { const title = e.target.value.trim() || module.title; e.target.value = title; editModule('title', title) }} /></label>
               <label>Minutes<input type="number" min="1" max="180" defaultValue={module.minutes} key={module.minutes}
                 onBlur={(e) => { const minutes = e.target.valueAsNumber; if (e.target.validity.valid && Number.isInteger(minutes)) editModule('minutes', minutes); else e.target.value = String(module.minutes) }} /></label>

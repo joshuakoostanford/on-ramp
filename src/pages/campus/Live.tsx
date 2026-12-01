@@ -22,8 +22,8 @@ function DemoQR() {
   }, [url])
   return qr && url ? <div className="campus-qr">
     <img alt="QR code for the hosted On-Ramp demo" src={qr} width="120" height="120" />
-    <div><strong>Open the demo</strong><p>{url}</p><p>Viewing the demo does not join this room.</p></div>
-  </div> : <p className="live-offline">Use local sign-in. No connection is needed.</p>
+    <div><strong>Open the demo</strong><p>{url}</p><p>Sign in on the host device to join this workshop.</p></div>
+  </div> : <p className="live-offline">Sign in on this device.</p>
 }
 
 function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void }) {
@@ -80,7 +80,7 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
     <SignBand code="C" title="Live workshop" subtitle={campusName} actions={<Button variant="quiet" onClick={exit}>Leave screen / Esc</Button>} />
     <div className="live-body">
       <div className="live-board">
-        <p className="mono"><span className="live-dot" /> {session.closed ? 'Session closed' : 'On the floor'} <Prov kind="illustrative" /></p>
+        <p className="mono"><span className="live-dot" /> {session.closed ? 'Session closed' : 'Current exercise'} <Prov kind="illustrative" /></p>
         <h2><FlapBoard text={session.closed ? 'Workshop complete' : module.title} /></h2>
         <div className="live-timer"><strong className="mono" aria-label={remaining + ' seconds remaining'}>{clockDisplay(remaining)}</strong>
           {!session.closed && <Button variant="quiet" disabled={!remaining} onClick={() => {
@@ -145,7 +145,7 @@ export function Live() {
   const [open, setOpen] = useState(false)
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Event desk / Live workshop</p><h2>Put the agenda on screen.</h2><p>Run exercises, keep time and give each participant a next step.</p></div>
+      <div><p className="mono campus-eyebrow">Live workshop</p><h2>Present the agenda</h2></div>
     </header>
     <div className="campus-split">
       <form className="campus-panel campus-form" onSubmit={(e) => {
@@ -155,7 +155,7 @@ export function Live() {
         }))
         setOpen(true)
       }}>
-        <h3 className="campus-plate mono">Host station</h3>
+        <h3 className="campus-plate mono">Host campus</h3>
         <div className="campus-fields"><label>Campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
           {campuses.map((campus) => <option value={campus.id} key={campus.id}>{campus.name}</option>)}
         </select></label>
@@ -167,7 +167,7 @@ export function Live() {
         <strong className="campus-subtitle">{program.title}</strong><p>{program.brief.objective}</p>
         <Timetable caption="Agenda in order" headings={['Stop', 'Minutes']}
           rows={program.modules.map(({ title, minutes }) => [title, minutes])} />
-        <p>Use the same browser for local sign-in. The board does not sync between devices.</p>
+        <p>Sign-ins stay in this browser.</p>
       </div></aside>
     </div>
     {open && session && <LiveRoom session={session} exit={() => { setOpen(false); if (session.closed) navigate('/campus/cohort') }} />}

@@ -38,11 +38,11 @@ function workshopKit(program: WorkshopProgram) {
     <p className="dispatch">Workshop timetable / Facilitator copy <Prov kind="illustrative" /></p>
     <p><strong>{duration} minutes · {program.brief.attendance} expected · {program.brief.experience === 'first-time' ? 'First workshop' : 'Returning builders'}</strong></p>
     <p>{program.brief.objective}</p>
-    <Timetable caption="Run of show" headings={['Minute', 'Departure', 'Activity', 'Facilitator notes', 'Materials']}
+    <Timetable caption="Run of show" headings={['Minutes', 'Exercise', 'Activity', 'Facilitator notes', 'Materials']}
       rows={timeline.map(({ start, end, title, exercise, facilitator, materials }) => [
         <span className="mono">{start}–{end}</span>, title, exercise, facilitator, <label><input type="checkbox" /> {materials}</label>,
       ])} />
-    <section className="document-notes"><h3>Before the room opens</h3><p>Print this run sheet, check {program.brief.tools} and name the person taking sign-in.
+    <section className="document-notes"><h3>Before students arrive</h3><p>Print this run sheet, check {program.brief.tools} and choose someone to take attendance.
       Prepare a paper option and a place to share drafts. Confirm the room with the host.</p><h3>After the workshop</h3><p>{program.followUp}</p></section>
   </Ticket>)
 }
@@ -55,20 +55,20 @@ function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp.getSta
   const received = phase === 'in-office' ? handoff.items.map(({ id }) => id) : handoff.received
   const readiness = campusReadiness(handoff.items, received, phase === 'in-office' || phase === 'continued')
   return standalone(<Ticket title={campus.name + ' / Leadership transfer'} number={'C-TRANSFER-' + campusId.toUpperCase()}>
-    <p className="dispatch">Transfer register / Simulation copy <Prov kind="synthetic" /></p>
+    <p className="dispatch">Leadership handoff / Simulation <Prov kind="synthetic" /></p>
     <p><strong>{handoff.lead} → {handoff.successor ?? 'Awaiting assignment'}</strong></p>
-    <p>Academic day {state.clock.simDay} · Departure day {handoff.graduateDay} · {readiness.score}/100 readiness <Prov kind="illustrative" /></p>
-    <Timetable caption="Items in custody" headings={['Item', 'Category', 'Owner', 'Instructions']}
+    <p>Academic day {state.clock.simDay} · Graduation day {handoff.graduateDay} · {readiness.score}/100 readiness <Prov kind="illustrative" /></p>
+    <Timetable caption="Handoff checklist" headings={['Item', 'Category', 'Owner', 'Instructions']}
       rows={handoff.items.map(({ id, title, category, text }) => [
         title, category, phase === 'in-office' ? handoff.lead : received.includes(id) ? handoff.successor : 'Awaiting transfer', text,
       ])} />
     <section className="document-notes"><h3>Documented workshop record <Prov kind="documented" /></h3>
       {campus.workshops.filter(({ status }) => status === 'documented').map(({ id, title, host, detail }) => <p key={id}>{title}. Hosted by {host}. {detail}</p>)}
       <h3>NGF partner records</h3>
-      {state.org.partners.map(({ name, status }) => <p key={name}>{name}: {status === 'documented' ? 'NGF technology partner; no campus allocation implied.' : 'Prospect; no agreement or resources committed.'} <Prov kind={status === 'documented' ? 'documented' : 'illustrative'} /></p>)}
+      {state.org.partners.map(({ name, status }) => <p key={name}>{name}: {status === 'documented' ? 'NGF technology partner. Campus allocations unconfirmed.' : 'Prospect. No agreement or resources committed.'} <Prov kind={status === 'documented' ? 'documented' : 'illustrative'} /></p>)}
       <h3>Next workshop template <Prov kind="illustrative" /></h3>
       <p>{state.campusProgram.title}. {state.campusProgram.brief.objective}</p>
-      <Timetable caption="Run of show" headings={['Stop', 'Minutes', 'Facilitator notes', 'Materials']}
+      <Timetable caption="Run of show" headings={['Exercise', 'Minutes', 'Facilitator notes', 'Materials']}
         rows={state.campusProgram.modules.map(({ title, minutes, facilitator, materials }) => [title, minutes, facilitator, materials])} />
       <p>{state.campusProgram.followUp}</p>
     </section>
@@ -81,8 +81,8 @@ export function ExportPreview({ campusId }: { campusId?: string }) {
   const html = campusId ? handoverKit(campusId, state) : workshopKit(state.campusProgram)
   return <section className="campus-content campus-export">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">{campusId ? 'Continuity desk / Transfer ticket' : 'Planning desk / Timetable export'}</p>
-        <h2>{campusId ? 'Handover ticket.' : 'Workshop kit.'}</h2><p>Download the standalone file. Open it in a browser to print.</p></div>
+      <div><p className="mono campus-eyebrow">{campusId ? 'Succession' : 'Workshop composer'}</p>
+        <h2>{campusId ? 'Handover ticket.' : 'Workshop kit.'}</h2><p>Open the downloaded HTML in a browser to print.</p></div>
       <div className="campus-inline">
         <Button variant="quiet" to={campusId ? '/campus/succession' : '/campus'}>Back to {campusId ? 'succession' : 'composer'}</Button>
         {html && <Button onClick={() => {
@@ -96,6 +96,6 @@ export function ExportPreview({ campusId }: { campusId?: string }) {
         }}>Download HTML ↓</Button>}
       </div>
     </header>
-    {html ? <iframe sandbox="" title={campusId ? 'Handover ticket preview' : 'Workshop kit preview'} srcDoc={html} /> : <p>No handover ticket for this station.</p>}
+    {html ? <iframe sandbox="" title={campusId ? 'Handover ticket preview' : 'Workshop kit preview'} srcDoc={html} /> : <p>No handover ticket for this campus. Choose a campus in Succession.</p>}
   </section>
 }

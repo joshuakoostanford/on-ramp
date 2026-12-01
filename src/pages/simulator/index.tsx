@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { academicDate, campusInputs, continuityVerdict, leverDefinitions, MAX_MONTH, resolveAssumptions, simulateWorld, teamDepartures, worldIds, worldNames } from '../../engine/simulator'
+import { useShallow } from 'zustand/react/shallow'
+import { academicDate, blockLabels, campusInputs, continuityVerdict, leverDefinitions, MAX_MONTH, RECENT_SERVICE_MONTHS, resolveAssumptions, simulateWorld, teamDepartures, worldIds, worldNames } from '../../engine/simulator'
 import type { Snapshot, World } from '../../engine/simulator'
-import { simulatorActions, simulatorTimeline } from '../../state/slices/simulator'
+import { pendingSimulatorVerdict, simulatorActions, simulatorCampusSignals, simulatorTimeline } from '../../state/slices/simulator'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { FlapBoard } from '../../ui/FlapBoard'
 import { Prov } from '../../ui/Prov'
-import { Ripple } from '../../ui/Ripple'
-import { ServiceNotice } from '../../ui/ServiceNotice'
 import { SignBand } from '../../ui/SignBand'
-import { StationClock } from '../../ui/StationClock'
+import { AcademicClock } from './AcademicClock'
 import { AssumptionsDrawer, LeverDrawer, Timeline } from './Controls'
 import { metricMaxima, Network, ResourceLedger, shortDate } from './Network'
 import './simulator.css'
 
-const { emitSimulatorPlayback, seekSimulator } = simulatorActions(useOnRamp.getState)
+const { emitSimulatorPlayback, requestSimulatorVerdict, seekSimulator } = simulatorActions(useOnRamp.getState)
+const dateOf = (month: number) => shortDate.format(academicDate(month).date)
+
+function showVerdict() {
+  const verdict = document.getElementById('sim-verdict')
+  verdict?.scrollIntoView({ block: 'start' })
+  verdict?.focus({ preventScroll: true })
+}
 
 function VerdictPanel({ month, histories }: { month: number; histories: Record<World, Snapshot[]> }) {
   const graduates = teamDepartures.filter((event) => event.month <= month)
@@ -24,8 +30,8 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
       <p className="mono">Continuity report <Prov kind="illustrative" /></p>
       <h2 id="sim-verdict-title">{month >= finalMonth ? 'After the team graduates' : 'Before the team leaves'}</h2>
       <p>{month >= finalMonth
-        ? 'Independent means a local team ran a workshop without the founders. It does not mean the workshop ran without resources.'
-        : 'Watch for the point when a campus can run its own workshop without founding team hours.'}</p>
+        ? <>Recent local service means a workshop run without the founders in the last {RECENT_SERVICE_MONTHS} months, with no current workshop stoppage. <Prov kind="illustrative" /></>
+        : 'A handover and a locally delivered workshop are separate results.'}</p>
     </header>
     {graduates.length > 0 && <ol className="sim-departure-log">
       {graduates.map(({ month: when, people }) => <li key={when}>
@@ -40,12 +46,27 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
           <p className="mono">{worldNames[world]}</p>
           <h3>{verdict.headline}</h3>
           <dl className="sim-verdict-details">
-            <div><dt>Continues without founding team</dt><dd>{verdict.independent.length
+            <div><dt>Recent local service</dt><dd>{verdict.independent.length
               ? <ul>{verdict.independent.map((item) => <li key={item}>{item}</li>)}</ul>
-              : month >= finalMonth ? 'No local service observed at this date.' : 'The founding team has not fully departed.'}</dd></div>
+              : month >= finalMonth ? 'No recent local workshop service.' : 'The founding team has not fully departed.'}</dd></div>
+            <div><dt>After departure</dt><dd>{month < finalMonth ? 'Not yet observed.' : <>
+              <p>{verdict.mentorsAfterDeparture} {verdict.mentorsAfterDeparture === 1 ? 'builder became a mentor' : 'builders became mentors'}. <Prov kind="illustrative" /></p>
+              <p>{verdict.reuseAfterDeparture} {verdict.reuseAfterDeparture === 1 ? 'workshop' : 'workshops'} reused the curriculum. <Prov kind="illustrative" /></p>
+            </>}</dd></div>
             <div><dt>Still needs resources</dt><dd><ul>{verdict.dependencies.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
             <div><dt>What to try next</dt><dd><ul>{verdict.interventions.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
           </dl>
+          <ul className="sim-handover-register" aria-label="Campus handovers and workshop history">
+            {verdict.campusService.map(({ id, name, host, staffing, lastHandover, lastLocalWorkshop, recent, limit, workshops }) => (
+              <li key={id}>
+                <strong>{name}</strong><span>{staffing}{host ? ` · ${host}` : ''}</span>
+                <span>{lastHandover === null ? 'No completed handover' : <>Handover: {dateOf(lastHandover)} <Prov kind="illustrative" /></>}</span>
+                <span>{lastLocalWorkshop === null ? 'No locally delivered workshop' : <>Last local workshop: {dateOf(lastLocalWorkshop)} <Prov kind="illustrative" />{recent ? ' · Recent service' : ''}</>}</span>
+                <span>Current limit: {limit ? blockLabels[limit] : 'None detected'}</span>
+                <span>{workshops} workshops to date <Prov kind="illustrative" /></span>
+              </li>
+            ))}
+          </ul>
           <details className="sim-world-ledger">
             <summary>Resource ledger and handovers</summary>
             <ResourceLedger history={histories[world]} month={month} label={worldNames[world]} />
@@ -65,17 +86,15 @@ export default function SimulatorPage() {
   const sim = useOnRamp((state) => state.sim)
   const campuses = useOnRamp((state) => state.campuses)
   const finance = useOnRamp((state) => state.finance.inputs)
-  const crossCampusEvent = useOnRamp(({ events }) => {
-    for (let index = events.length - 1; index >= 0; index--) {
-      if (events[index].source === 'campus') return events[index]
-    }
-  })
+  const events = useOnRamp(useShallow(({ events }) => events.filter(({ source }) => source === 'campus' || source === 'student')))
+  const studentId = useOnRamp((state) => state.student.profile.id)
+  const verdictRequest = useOnRamp(({ events }) => pendingSimulatorVerdict(events))
   const [playing, setPlaying] = useState(false)
   const [drawer, setDrawer] = useState<'assumptions' | 'levers' | null>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   const month = sim.month ?? 0
-  const { date, day, term } = academicDate(month)
-  const inputs = useMemo(() => campusInputs(campuses), [campuses])
+  const { date, calendarMonth, term } = academicDate(month)
+  const inputs = useMemo(() => campusInputs(campuses, simulatorCampusSignals(events, studentId)), [campuses, events, studentId])
   const assumptions = useMemo(() => resolveAssumptions(sim.config, finance), [sim.config, finance])
   const interventions = useMemo(() => simulatorTimeline(sim.interventions), [sim.interventions])
   const histories = useMemo(() => ({
@@ -85,8 +104,15 @@ export default function SimulatorPage() {
   const maxima = useMemo(() => metricMaxima(Object.values(histories)), [histories])
   const current = { baseline: histories.baseline[month], onRamp: histories.onRamp[month] }
   const applied = interventions.filter((entry) => entry.month === month)
-  const sponsor = applied.find(({ kind }) => kind === 'sponsor')
+  const otherChanges = applied.filter(({ kind }) => kind !== 'sponsor')
   const { departed } = current.onRamp
+  const departure = departed.length > 0
+
+  useEffect(() => {
+    if (!verdictRequest) return
+    const frame = requestAnimationFrame(showVerdict)
+    return () => cancelAnimationFrame(frame)
+  }, [verdictRequest])
 
   const stop = useCallback(() => {
     if (!playing) return
@@ -135,48 +161,41 @@ export default function SimulatorPage() {
     requestAnimationFrame(() => trigger.current?.focus())
   }
 
-  return <main id="main-content" className="sim-page">
-    <SignBand code="X" title="Continuity Simulator" subtitle="Next Generation Founders / Academic signal box"
+  return <main id="main-content" className="sim-page" data-departure={departure}>
+    <SignBand code="X" title="Continuity Simulator" subtitle="Next Generation Founders"
       actions={<>
         <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
-        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Dispatch levers</Button>
+        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
       </>} />
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
-          <p className="mono">Paired futures <Prov kind="illustrative" /></p>
-          <h2>The route after the workshop.</h2>
-          <p>Same starting campuses. Different support after the workshop.</p>
+          <p className="mono sim-brief-label">{departure ? 'Service change / graduation' : 'Paired futures'} <Prov kind="illustrative" /></p>
+          <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'The route after the workshop.'}</h2>
+          <p>{departure ? <>{departed.length > 1 && `${departed.join(', ')} graduate. `}
+            <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></>
+            : 'Same starting campuses. Different support after the workshop.'}</p>
         </div>
         <div className="sim-date">
-          <StationClock day={day} term={term} />
+          <AcademicClock calendarMonth={calendarMonth} />
           <div><span className="mono">Academic calendar / {term} <Prov kind="illustrative" /></span>
             <FlapBoard text={shortDate.format(date)} /></div>
-          <Ripple match={({ source, type }) => source === 'campus' || type === 'simulator.intervention.added'} />
         </div>
       </section>
       <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
-      <div className="sim-dispatch" aria-live="polite">
-        {departed.length > 0 && <ServiceNotice kind="change">
-          <span>{departed.length === 1 ? 'John Salvi graduates. His hours leave the rota.' : 'Joshua Koo, Callen Bronson and Wiley Kendall graduate. Local leads now run any remaining service.'}</span>
-          <Button variant="quiet" className="sim-verdict-jump" onClick={() => {
-            const verdict = document.getElementById('sim-verdict')
-            verdict?.scrollIntoView({ block: 'start' })
-            verdict?.focus({ preventScroll: true })
-          }}>View continuity report</Button>
-        </ServiceNotice>}
-        {sponsor && <ServiceNotice kind="change">Sponsor cash drops in {sponsor.target === 'both' ? 'both worlds' : worldNames[sponsor.target]}. The credit pool is unchanged.</ServiceNotice>}
-        {!departed.length && !sponsor && applied.length > 0 && <p className="sim-dispatch-current">
-          <span className="mono">Lever set</span>{applied.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
+      <div className="sim-change-notes" aria-live="polite">
+        {!departure && otherChanges.length > 0 && <p className="sim-change-current">
+          <span className="mono">Scenario changes</span>{otherChanges.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
         </p>}
       </div>
       <div className="sim-worlds">
         {worldIds.map((world) => <Network key={world} world={world} history={histories[world]} month={month} maxima={maxima}
-          signal={`${crossCampusEvent?.id ?? ''}:${applied.map(({ id }) => id).join('.')}`} />)}
+          cashPulse={current[world].sponsorEffects.filter(({ effective }) => effective > 0).map(({ id }) => id).join('.') || undefined} />)}
       </div>
+      <Button variant="quiet" className="sim-verdict-jump" onClick={() => { stop(); requestSimulatorVerdict(); showVerdict() }}>View continuity report</Button>
       <VerdictPanel month={month} histories={histories} />
     </div>
     {drawer === 'assumptions' && <AssumptionsDrawer config={sim.config} finance={finance} campuses={inputs} close={close} />}
-    {drawer === 'levers' && <LeverDrawer month={month} snapshots={current} interventions={interventions} close={close} seek={seek} />}
+    {drawer === 'levers' && <LeverDrawer month={month} histories={histories} interventions={interventions} close={close} seek={seek} />}
   </main>
 }

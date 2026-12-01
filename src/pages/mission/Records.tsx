@@ -14,9 +14,9 @@ const relationships: Record<string, { history: string; value: string; ask: strin
   Lovable: {
     history: 'The NGF midterm lists Lovable as its technology partner. No future credits are committed in this plan.',
     value: 'Students can try a first build. Lovable could hear where new builders get stuck, through opt-in feedback.',
-    ask: 'Ask whether workshop credits could be reserved before dispatch.',
-    goal: 'Keep credit availability from deciding who gets to build.',
-    next: 'Confirm eligibility, expiry and the volume available for the next workshop.',
+    ask: 'Ask whether NGF can reserve credits before the workshop.',
+    goal: 'Give students without credits a way to try the tool.',
+    next: 'Check who qualifies, how many credits are available and when they expire.',
   },
   Replit: {
     history: 'Listed as a prospect. No relationship or contribution is confirmed.',
@@ -28,7 +28,7 @@ const relationships: Record<string, { history: string; value: string; ask: strin
   Canva: {
     history: 'Listed as a prospect. No relationship or contribution is confirmed.',
     value: 'Students could prepare a clear project brief. Canva could hear which templates help first-time founders explain their work.',
-    ask: 'Explore reusable briefing templates and eligibility for any education offering.',
+    ask: 'Ask which templates students could reuse and who qualifies for education plans.',
     goal: 'Give first-time builders a format for showing what they made.',
     next: 'Check current terms and test a template with a facilitator.',
   },
@@ -55,7 +55,7 @@ export function Partnerships() {
   const covered = workshopOffers.filter(({ id }) => plan.selected.includes(id))
   const documentTitle = draft === 'proposal' ? `${partner?.name ?? 'NGF'} / Sponsor proposal` : 'NGF / Impact brief'
   return <section>
-    <div className="no-print"><ConsoleHeading label="Relationship desk" title="Partnership studio">Separate the partners on record from the conversations still to have.</ConsoleHeading></div>
+    <div className="no-print"><ConsoleHeading label="Relationship desk" title="Partnership studio">Review current partners and prospects before outreach.</ConsoleHeading></div>
     <div className="mc-workbench mc-partners">
       <div className="mc-stack no-print">
         <section className="mc-bank" aria-label="Relationship register">
@@ -67,7 +67,7 @@ export function Partnerships() {
         </section>
         {entry && <section className="mc-bank mc-partner-file" aria-label="Relationship file">
           <header className="mc-bank-title"><h3>{partner.name}</h3><span className="mono mc-muted">Relationship file</span></header>
-          <dl>{Object.entries({ 'On the record': entry.history, 'Mutual value': entry.value, 'Proposed ask': entry.ask, Objective: entry.goal, 'Next step': entry.next })
+          <dl>{Object.entries({ 'On the record': entry.history, 'Who could benefit': entry.value, 'Proposed request': entry.ask, Objective: entry.goal, 'Next step': entry.next })
             .map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
         </section>}
       </div>
@@ -87,7 +87,7 @@ export function Partnerships() {
         </div>
         <Ticket number={`NGF-${draft === 'proposal' ? partner?.name.toUpperCase() ?? 'SPONSOR' : 'IMPACT'}`} title={documentTitle}>
           <p className="mono mc-ticket-status">Draft / not sent / no commitment</p>
-          <p>{draft === 'proposal' ? entry?.ask ?? 'No proposed contribution on file.' : 'Results reported in the midterm, separate from the current demo plan.'}</p>
+          <p>{draft === 'proposal' ? entry?.ask ?? 'No proposed contribution on file.' : 'NGF’s midterm figures appear above the demo estimates.'}</p>
           {draft === 'proposal' && entry && <><p>{entry.history}</p><p>{entry.value}</p></>}
           <Timetable caption="NGF record" headings={['Measure', 'Reported']} rows={[
             ['Students reached (NGF team count)', <Reading kind="documented">300+</Reading>],
@@ -98,7 +98,7 @@ export function Partnerships() {
             ['Active workshop plan', covered.length ? covered.map(({ name }) => name).join(' / ') : 'No workshops allocated'],
             ['Workshop slots in plan', <Reading>{plan.reach}</Reading>],
             ['AI credits reserved', <Reading>{plan.used.credits}</Reading>],
-            ['Documented campus stops on file', <Reading kind="documented">{campuses.filter(({ status }) => status === 'documented-active').length}</Reading>],
+            ['Campuses with documented workshops', <Reading kind="documented">{campuses.filter(({ status }) => status === 'documented-active').length}</Reading>],
             ['Students in the demo cohort', <Reading kind="synthetic">{cohort.length}</Reading>],
           ]} />
           <p className="mc-ticket-end">{draft === 'proposal' && entry ? `Next step: ${entry.next}` : 'Demo workshop slots are planning estimates, not attendance or outcomes.'}</p>
@@ -156,7 +156,7 @@ export function Memory() {
   }
 
   return <section>
-    <ConsoleHeading label="Archive desk" title="Organizational memory">Keep the materials, decisions and handoff notes the next lead will need.</ConsoleHeading>
+    <ConsoleHeading label="Archive desk" title="Organizational memory">Find workshop materials or leave a handoff note.</ConsoleHeading>
     <div className="mc-archive-search">
       <label><span className="mono">Find in the archive</span><input type="search" value={query}
         onChange={(event) => setQuery(event.target.value)} placeholder="Try facilitator, credits or Foothill" /></label>
@@ -191,8 +191,8 @@ export function Memory() {
         <h3><Highlight text={selected.title} query={query} /></h3>
         <Prov kind={selected.provenance} />
         <p className="mc-file-body"><Highlight text={selected.text} query={query} /></p>
-        <footer>{selected.provenance === 'documented' ? 'Source: NGF midterm materials, as summarized in the project record.' : 'Practice material. Not a record of a workshop or outcome.'}</footer>
-      </article> : <div className="mc-dossier"><p>Choose a file to read it here.</p></div>}
+        <footer>{selected.provenance === 'documented' ? 'Source: NGF midterm materials, as summarized in the project record.' : 'Practice example. No workshop or outcome verified.'}</footer>
+      </article> : <div className="mc-dossier"><p>Change your search to find a file.</p></div>}
     </div>
   </section>
 }

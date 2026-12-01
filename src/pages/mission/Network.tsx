@@ -110,7 +110,7 @@ export function Network() {
   }
 
   return <section aria-labelledby="network-title" className="mc-network">
-    <ConsoleHeading label="Network desk" title="Living campus network">Trace a campus from the map to the people running it.</ConsoleHeading>
+    <ConsoleHeading label="Network desk" title="Living campus network">Choose a campus to see its lead and workshops.</ConsoleHeading>
     <div className="mc-signal-box">
       <div className="mc-map-head">
         <div className="mc-switches" role="group" aria-label="Network view">
@@ -126,7 +126,7 @@ export function Network() {
         <div className="mc-map-view">
           <svg viewBox="0 0 1024 480" aria-labelledby="network-title network-desc">
             <title id="network-title">Campus signal box</title>
-            <desc id="network-desc">Select a station for campus activity. Lines show illustrative connections, not actual transit routes.</desc>
+            <desc id="network-desc">Select a campus. Lines represent illustrative connections.</desc>
             <defs><pattern id="mc-plot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#354a3d" strokeWidth=".75" /></pattern></defs>
             <rect width="1024" height="480" fill="url(#mc-plot-grid)" />
             <motion.path className="mc-coast" d={geography} initial={false} animate={{ opacity: mode === 'Geographic' ? 1 : 0 }} transition={transition} />
@@ -201,7 +201,7 @@ export function Network() {
               <li key={id}>{title} <Prov kind={status === 'documented' || selected.id === 'alvin' ? 'documented' : 'illustrative'} />
                 {detail && <small>{detail}</small>}</li>)}</ul> : 'No workshop in the record'}</dd></div>
             <div><dt>Leadership readiness</dt><dd>{selected.leader ?? 'Lead not verified'}{selected.successor && ` / Successor: ${selected.successor}`}{readiness.length > 0 && <ul>{readiness.map(([key, value]) => <li key={key}><Reading>{key}: {value}</Reading></li>)}</ul>}</dd></div>
-            <div><dt>Student journeys</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
+            <div><dt>Student progress</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students at this campus'}</dd></div>
             <div><dt>Mentor availability</dt><dd><Reading>{mentorHours} hours allocated</Reading></dd></div>
             <div><dt>Resource distribution</dt><dd>{selectedAllocation.length ? <Link to="/mission/allocation">View active allocation →</Link> : 'No demo allocation yet'}</dd></div>
           </dl>
@@ -210,9 +210,9 @@ export function Network() {
       </div>
     </div>
     <div className="mc-dispatch">
-      <div><p className="mono mc-kicker">Departures / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
+      <div><p className="mono mc-kicker">Planned workshops / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
         <p className="mc-muted">{midtermDeparture ? <>Listed in the midterm. Date and delivery not reconfirmed. <Prov kind="documented" /></> : departure ? <>On the demo schedule. Not confirmed. <Prov kind="synthetic" /></> : 'No planned workshops in the record.'}</p></div>
-      <div className="mc-dispatch-right"><p className="mono mc-kicker"><i /> Signal log</p><p aria-live="polite" className="mc-log-text">{signal ? <>{`${signal.label} · ${observed?.name}`} <Prov kind="synthetic" /></> : 'Awaiting a network event'}</p>
+      <div className="mc-dispatch-right"><p className="mono mc-kicker"><i /> Signal log</p><p aria-live="polite" className="mc-log-text">{signal ? <>{`${signal.label} · ${observed?.name}`} <Prov kind="synthetic" /></> : 'No activity recorded yet'}</p>
         {signal && <button type="button" className="mc-text-link" onClick={() => {
           setReplay((value) => value + 1)
           emit('mission.signal.replayed', 'mission', { campusId: signal.campusId, eventId: signal.id })

@@ -55,7 +55,7 @@ export function Partnerships() {
   const covered = workshopOffers.filter(({ id }) => plan.selected.includes(id))
   const documentTitle = draft === 'proposal' ? `${partner?.name ?? 'NGF'} / Sponsor proposal` : 'NGF / Impact brief'
   return <section>
-    <div className="no-print"><ConsoleHeading label="Relationship desk" title="Partnership studio">Separate the partners on record from the conversations still to have.</ConsoleHeading></div>
+    <div className="no-print"><ConsoleHeading title="Partnership studio" /></div>
     <div className="mc-workbench mc-partners">
       <div className="mc-stack no-print">
         <section className="mc-bank" aria-label="Relationship register">
@@ -156,7 +156,7 @@ export function Memory() {
   }
 
   return <section>
-    <ConsoleHeading label="Archive desk" title="Organizational memory">Keep the materials, decisions and handoff notes the next lead will need.</ConsoleHeading>
+    <ConsoleHeading title="Organizational memory" />
     <div className="mc-archive-search">
       <label><span className="mono">Find in the archive</span><input type="search" value={query}
         onChange={(event) => setQuery(event.target.value)} placeholder="Try facilitator, credits or Foothill" /></label>
@@ -177,7 +177,7 @@ export function Memory() {
           <span className="mono mc-muted"><Highlight text={doc.kind} query={query} /></span>
           <strong><Highlight text={doc.title} query={query} /></strong><Prov kind={doc.provenance} />
         </button>)}
-        {!results.length && <p className="mc-bank-note" role="status">No matching files. Try a different word or record type.</p>}
+        {!results.length && <p className="mc-bank-note" role="status">No matches. Change the search or record type.</p>}
       </section>
       {writing ? <form onSubmit={save} className="mc-dossier mc-note">
         <p className="mono mc-kicker">Local demo record</p><h3>New handoff note</h3>
@@ -192,7 +192,7 @@ export function Memory() {
         <Prov kind={selected.provenance} />
         <p className="mc-file-body"><Highlight text={selected.text} query={query} /></p>
         <footer>{selected.provenance === 'documented' ? 'Source: NGF midterm materials, as summarized in the project record.' : 'Practice material. Not a record of a workshop or outcome.'}</footer>
-      </article> : <div className="mc-dossier"><p>Choose a file to read it here.</p></div>}
+      </article> : <div className="mc-dossier"><p>No file selected.</p></div>}
     </div>
   </section>
 }

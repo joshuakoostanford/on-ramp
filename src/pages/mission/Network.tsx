@@ -20,7 +20,7 @@ type Mode = typeof modes[number]
 const status: Record<CampusStatus, string> = {
   'documented-active': 'Documented', planned: 'Planned', prospective: 'Prospective', 'illustrative-new': 'Illustrative',
 }
-const stageLabels: Record<typeof modes[number], string> = { Geographic: 'Bay Area / campus line', Network: 'Peninsula / track diagram', Organization: 'Campus / people' }
+const stageLabels: Record<typeof modes[number], string> = { Geographic: 'Bay Area', Network: 'Peninsula', Organization: 'Campus roles' }
 const displayNames: Record<string, string> = { stanford: 'Stanford', menlo: 'Menlo', foothill: 'Foothill', csm: 'San Mateo', alvin: 'Alvin College', 'west-valley': 'West Valley' }
 const line = ['skyline', 'csm', 'canada', 'menlo', 'stanford', 'foothill', 'de-anza', 'west-valley']
 const sample: Campus = {
@@ -162,7 +162,7 @@ export function Network() {
   }
 
   return <section aria-labelledby="network-title" className="mc-network">
-    <ConsoleHeading label="Network desk" title="Living campus network">Trace a campus from the map to the people running it.</ConsoleHeading>
+    <ConsoleHeading title="Living campus network" />
     <div className="mc-signal-box">
       <div className="mc-map-head">
         <div className="mc-switches" role="group" aria-label="Network view">
@@ -179,8 +179,8 @@ export function Network() {
       <div className="mc-network-grid">
         <div className="mc-map-view">
           <svg viewBox={`0 0 1024 ${height}`} aria-labelledby="network-title network-desc">
-            <title id="network-title">Campus signal box</title>
-            <desc id="network-desc">Select a station for campus activity. Lines show illustrative connections, not actual transit routes.</desc>
+            <title id="network-title">Campus network</title>
+            <desc id="network-desc">Select a campus for details. Lines show illustrative connections.</desc>
             <defs>
               <pattern id="mc-plot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#354a3d" strokeWidth=".75" /></pattern>
               <clipPath id="mc-geographic-frame"><rect width="760" height={height} /></clipPath>
@@ -252,7 +252,7 @@ export function Network() {
           </div>
         </div>
         <motion.aside layout={reduced ? false : 'size'} className="mc-station-detail" aria-label="Selected campus">
-          <p className="mono mc-kicker">{status[selected.status]} station</p>
+          <p className="mono mc-kicker">{status[selected.status]} campus</p>
           <h3>{selected.name}</h3>
           <p className="mc-muted">{selected.city ?? 'Location not verified'}{selected.status === 'illustrative-new' && ' · Example only'}</p>
           <dl>
@@ -263,7 +263,7 @@ export function Network() {
             <div><dt>Leadership readiness</dt><dd>{leader.active ? <>{leader.active} <Prov kind="synthetic" /></> : 'Active lead not recorded'}
               {leader.successor && leader.successor !== leader.active && <small>Successor: {leader.successor} <Prov kind="synthetic" /></small>}
               {readiness.length > 0 && <ul>{readiness.map(([key, value]) => <li key={key}><Reading>{key}: {value}</Reading></li>)}</ul>}</dd></div>
-            <div><dt>Student journeys</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {signals.some((item) => item?.campusId === selected.id && item.studentId === id && item.nextStudentId) || id === student.profile.id && student.mentorStatus === 'mentoring' ?
+            <div><dt>Student progress</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {signals.some((item) => item?.campusId === selected.id && item.studentId === id && item.nextStudentId) || id === student.profile.id && student.mentorStatus === 'mentoring' ?
               'mentoring' : id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
             <div><dt>Mentor resources</dt><dd><Reading>{mentorHours} hours reserved</Reading></dd></div>
             <div><dt>Resource distribution</dt><dd>{selectedAllocation.length ? <Link to="/mission/allocation">View active allocation →</Link> : 'No demo allocation yet'}</dd></div>
@@ -273,7 +273,7 @@ export function Network() {
       </div>
     </div>
     <div className="mc-dispatch">
-      <div><p className="mono mc-kicker">Departures / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
+      <div><p className="mono mc-kicker">Planned workshops / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
         <p className="mc-muted">{midtermDeparture ? <>Listed in the midterm. Date and delivery not reconfirmed. <Prov kind="documented" /></> : departure ? <>On the demo schedule. Not confirmed. <Prov kind="synthetic" /></> : 'No planned workshops in the record.'}</p></div>
       <div className="mc-dispatch-right"><div className="mc-log-heading"><p className="mono mc-kicker"><i /> Signal log{signal && (arrival === signal.id ? ' / New arrival' : ' / Previous event')}</p>
         {signal && <button type="button" className="mc-text-link" onClick={() => {

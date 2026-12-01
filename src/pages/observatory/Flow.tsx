@@ -42,11 +42,9 @@ export function Flow() {
   const here = flow[selected]
   const base = flow[0].count || 1
   return <section className="obs-content">
-    <Intro index="Impact flow / workshop to mentorship" title="After the workshop">
-      <p>Attendance is the first stop. Follow a synthetic cohort to see who builds again and where support could help.</p>
-    </Intro>
+    <Intro title="Workshop participation" />
     <div className="obs-strip">
-      <label className="mono">Cohort scope <select value={campus ?? ''} onChange={(event) => selectCampus(useOnRamp.getState(), event.currentTarget.value || null)}>
+      <label className="mono">Campus <select value={campus ?? ''} onChange={(event) => selectCampus(useOnRamp.getState(), event.currentTarget.value || null)}>
         <option value="">All demo campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
       <span className="obs-strip-key mono">Line weight = participation <Prov kind="synthetic" /></span>
@@ -81,14 +79,14 @@ export function Flow() {
           <FigureValue value={flow[i].count} kind="synthetic" />
         </button>)}</div>
       </div>
-      <figcaption className="obs-flow-key mono">{flow[0].count ? <><span><i /> Reached the stop</span><span><i /> Did not reach the next stop</span></> : <span>No demo participants at this campus</span>}</figcaption>
+      <figcaption className="obs-flow-key mono">{flow[0].count ? <><span><i /> Reached stage</span><span><i /> Did not advance</span></> : <span>No demo participants at this campus</span>}</figcaption>
     </figure>
     <div className="obs-flow-detail" aria-live="polite">
-      <div className="obs-detail-title"><p className="mono"><Stop state="current" /> Selected stop</p><h3>{stages[selected].label}</h3><p>{stages[selected].definition}</p></div>
+      <div className="obs-detail-title"><p className="mono"><Stop state="current" /> Selected stage</p><h3>{stages[selected].label}</h3><p>{stages[selected].definition}</p></div>
       <dl className="obs-detail-data">
-        <div><dt>{selected ? 'At previous stop' : 'Attendance base'}</dt><dd><FigureValue value={here.denominator} kind="synthetic" /></dd></div>
-        <div><dt>{selected ? 'Made this stop' : 'Portion of base'}</dt><dd><FigureValue value={here.conversion === null ? null : here.conversion * 100} format={percent} kind="synthetic" /></dd></div>
-        <div><dt>Did not reach this stop</dt><dd><FigureValue value={selected ? here.drop : null} kind="synthetic" /></dd></div>
+        <div><dt>{selected ? 'At previous stage' : 'Attendance base'}</dt><dd><FigureValue value={here.denominator} kind="synthetic" /></dd></div>
+        <div><dt>{selected ? 'Reached this stage' : 'Portion of base'}</dt><dd><FigureValue value={here.conversion === null ? null : here.conversion * 100} format={percent} kind="synthetic" /></dd></div>
+        <div><dt>Did not reach this stage</dt><dd><FigureValue value={selected ? here.drop : null} kind="synthetic" /></dd></div>
       </dl>
       <div className="obs-detail-action"><p className="mono">Intervention</p><p>{stages[selected].intervention}</p></div>
     </div>

@@ -15,7 +15,7 @@ const links = [
 
 export default function ObservatoryPage() {
   return <main id="main-content" className="obs-studio">
-    <SignBand code="O" title="Impact Observatory" subtitle="Evidence line" actions={<Button to="/finance" variant="quiet">Financial Lab ↗</Button>} />
+    <SignBand code="O" title="Impact Observatory" actions={<Button to="/finance" variant="quiet">Financial Lab ↗</Button>} />
     <BranchNav label="Evidence line" links={links} />
     <Routes>
       <Route index element={<Flow />} />

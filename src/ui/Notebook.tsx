@@ -10,9 +10,9 @@ export function Notebook(){
   return <>
     <footer className="local-foot"><span>On-Ramp <b>/</b> Next Generation Founders</span><nav aria-label="Workspace tools"><Link to="/finance">Financial Lab</Link><Link to="/launch">Launch theatre</Link><button onClick={()=>{setNotice('');setConfirm(false);dialog.current?.showModal()}}>Local notebook　↗</button></nav></footer>
     <dialog ref={dialog} className="local-book paper" aria-labelledby="notebook-title"><div className="book-header"><span className="mono">Device copy　/　Day {clock}</span><button autoFocus onClick={()=>dialog.current?.close()}>Close　×</button></div>
-      <h2 id="notebook-title">Local notebook</h2><p>This browser keeps the work. Nothing is sent to a campus, sponsor, or another device. Save a copy before clearing site data.</p>
-      <div className="book-actions"><button onClick={()=>{useOnRamp.getState().exportState();setNotice('JSON copy prepared for download.')}}>Export workspace JSON　↓</button><button onClick={()=>setConfirm(true)}>Reset to demo data</button></div>
-      {confirm&&<div className="book-warning" role="group" aria-label="Confirm workspace reset"><p>Replace this workspace with Maya’s sample? Unexported work in this copy will be lost.</p><button onClick={()=>{useOnRamp.getState().resetDemo();setConfirm(false);setNotice('Sample workspace restored.')}}>Replace this copy</button><button onClick={()=>setConfirm(false)}>Keep my work</button></div>}
+      <h2 id="notebook-title">Local notebook</h2><p>Your work stays in this browser. Export it before clearing site data.</p>
+      <div className="book-actions"><button onClick={()=>{useOnRamp.getState().exportState();setNotice('Workspace download started.')}}>Export workspace JSON　↓</button><button onClick={()=>setConfirm(true)}>Reset to demo data</button></div>
+      {confirm&&<div className="book-warning" role="group" aria-label="Confirm workspace reset"><p>Replace this workspace with Maya’s sample? Unexported work will be lost.</p><button onClick={()=>{useOnRamp.getState().resetDemo();setConfirm(false);setNotice('Sample workspace restored.')}}>Replace this copy</button><button onClick={()=>setConfirm(false)}>Keep my work</button></div>}
       <p role="status">{notice}</p>
       <details><summary>What the labels mean</summary><dl className="book-key">
         <div><dt><Prov kind="documented"/></dt><dd>NGF’s published material or the team’s original project record. The public site lists 200+ students; the team count is 300+.</dd></div>

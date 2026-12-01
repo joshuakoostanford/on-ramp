@@ -162,7 +162,7 @@ export default function SimulatorPage() {
   }
 
   return <main id="main-content" className="sim-page" data-departure={departure}>
-    <SignBand code="X" title="Continuity Simulator" subtitle="Next Generation Founders"
+    <SignBand code="X" title="Continuity Simulator"
       actions={<>
         <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
         <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
@@ -170,15 +170,14 @@ export default function SimulatorPage() {
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
-          <p className="mono sim-brief-label">{departure ? 'Service change / graduation' : 'Paired futures'} <Prov kind="illustrative" /></p>
-          <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'The route after the workshop.'}</h2>
-          <p>{departure ? <>{departed.length > 1 && `${departed.join(', ')} graduate. `}
-            <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></>
-            : 'Same starting campuses. Different support after the workshop.'}</p>
+          <p className="mono sim-brief-label">{departure && 'Graduation '} <Prov kind="illustrative" /></p>
+          <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'Workshops after graduation'}</h2>
+          {departure && <p>{departed.length > 1 && `${departed.join(', ')} graduate. `}
+            <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></p>}
         </div>
         <div className="sim-date">
           <AcademicClock calendarMonth={calendarMonth} />
-          <div><span className="mono">Academic calendar / {term} <Prov kind="illustrative" /></span>
+          <div><span className="mono">{term} <Prov kind="illustrative" /></span>
             <FlapBoard text={shortDate.format(date)} /></div>
         </div>
       </section>

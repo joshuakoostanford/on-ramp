@@ -11,7 +11,7 @@ const links = [['/finance', 'Annual model'], ['/finance/stress', 'Stress test']]
 
 export default function FinancePage() {
   return <main id="main-content" className="obs-studio finance-studio">
-    <SignBand code="O" title="Financial Sustainability Lab" subtitle="Operating line" actions={<Button to="/observatory" variant="quiet">Impact Observatory ↗</Button>} />
+    <SignBand code="O" title="Financial Sustainability Lab" actions={<Button to="/observatory" variant="quiet">Impact Observatory ↗</Button>} />
     <BranchNav label="Operating line" links={links} />
     <Routes>
       <Route index element={<Budget />} />

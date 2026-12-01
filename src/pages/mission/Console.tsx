@@ -6,9 +6,8 @@ export function Reading({ children, kind = 'illustrative' }: { children: ReactNo
   return <span className="mc-reading"><span>{children}</span> <Prov kind={kind} /></span>
 }
 
-export function ConsoleHeading({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+export function ConsoleHeading({ title }: { title: string }) {
   return <header className="mc-heading">
-    <div><p className="mono mc-kicker">{label}</p><h2>{title}</h2></div>
-    <p>{children}</p>
+    <h2>{title}</h2>
   </header>
 }

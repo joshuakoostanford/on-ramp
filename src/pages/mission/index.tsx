@@ -36,7 +36,7 @@ export default function MissionPage() {
     }
   }, [])
   return <main id="main-content" className="mission">
-    <SignBand code="M" title="NGF Mission Control" subtitle="Next Generation Founders / Signal box" />
+    <SignBand code="M" title="NGF Mission Control" />
     <nav className="mc-line" aria-label="Mission Control stations">
       <span className="mono mc-line-id">M / Operations line</span>
       {stops.map(({ path, label }) => <NavLink key={label} to={`/mission${path}`} end className="mono">
@@ -50,7 +50,7 @@ export default function MissionPage() {
         <Route path="allocation" element={<Panel key="allocation"><Allocation /></Panel>} />
         <Route path="partnerships" element={<Panel key="partnerships"><Partnerships /></Panel>} />
         <Route path="memory" element={<Panel key="memory"><Memory /></Panel>} />
-        <Route path="*" element={<p>Stop not found. Choose a stop on the Operations line.</p>} />
+        <Route path="*" element={<p>Page not found. Choose a Mission Control tab.</p>} />
       </Routes>
     </div>
   </main>

@@ -22,9 +22,9 @@
 }
 .sim-date .station-clock { gap: 0; }
 .sim-date .station-clock svg { width: clamp(2.8rem, 4vw, 4rem); }
-.sim-date .station-clock figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sim-date .flap-board { font-size: clamp(2.05rem, 3vw, 3.65rem); margin-top: .23rem; }
-.sim-date .ui-ripple { right: .85rem; left: auto; }
+.sim-page[data-departure="true"] .sim-brief-label { color: #ff9c87; }
+.sim-page[data-departure="true"] .sim-brief { padding-block: .75rem; }
 
 .sim-timeline {
   display: grid; grid-template-columns: max-content 1fr; grid-template-rows: auto auto;
@@ -35,37 +35,36 @@
 .sim-timeline-controls .ui-button { min-height: 2.7rem; }
 .sim-shortcuts { color: var(--sim-muted); }
 .sim-horizons {
-  grid-area: horizons; position: relative; display: grid; grid-template-columns: repeat(5, 1fr);
-  justify-items: start; gap: .6rem; align-items: center;
+  grid-area: horizons; display: flex; flex-wrap: wrap;
+  gap: .45rem; align-items: center;
 }
-.sim-horizons::before { content: ''; position: absolute; top: .64rem; left: .39rem; right: 17%; border-top: 1px solid #658467; }
+.sim-horizons > .mono { color: var(--sim-muted); margin-right: .35rem; }
 .sim-horizon {
-  position: relative; display: flex; gap: .32rem; min-width: 0; flex-direction: column; align-items: start; text-align: left;
-  padding: .18rem 0 0; border: 0; background: none; cursor: pointer; font-weight: 730; line-height: 1.35;
+  padding: .22rem .52rem; border: 1px solid var(--sim-rule); background: none; cursor: pointer; font-weight: 730; line-height: 1.35;
   transition: transform .16s var(--ease-out), color .16s var(--ease-out);
 }
 .sim-horizon:active, .sim-graduation-marks button:active, .sim-log-date:active { transform: scale(.97); }
 .sim-horizon:hover, .sim-horizon[aria-pressed="true"] { color: var(--signal); }
-.sim-horizon .ui-stop { border-color: #8ea68a; }
+.sim-horizon[aria-pressed="true"] { border-color: var(--signal); }
 .sim-scrubber { grid-area: scrubber; position: relative; margin-top: .25rem; min-width: 0; }
 .sim-scrubber-rail { position: absolute; left: .36rem; right: .36rem; top: .43rem; height: .25rem; background: #506654; pointer-events: none; }
 .sim-scrubber-rail span { display: block; width: 100%; height: 100%; background: var(--sage); transform-origin: left; transform: scaleX(var(--sim-elapsed)); transition: transform .2s var(--ease-out); }
 .sim-scrubber input { appearance: none; position: relative; display: block; width: 100%; height: 1.1rem; margin: 0; background: transparent; cursor: ew-resize; }
 .sim-scrubber input::-webkit-slider-thumb { appearance: none; width: .75rem; height: .88rem; background: var(--signal); border: 2px solid var(--ink); border-radius: 0; }
 .sim-scrubber input::-moz-range-thumb { width: .55rem; height: .68rem; background: var(--signal); border: 2px solid var(--ink); border-radius: 0; }
-.sim-graduation-marks { position: relative; height: 1.36rem; margin-inline: .45rem; }
+.sim-graduation-marks { position: relative; height: 1.55rem; margin-inline: .375rem; }
 .sim-graduation-marks button {
   position: absolute; padding: .18rem 0 0; white-space: nowrap; color: var(--sim-muted); background: transparent; border: 0;
-  font-size: .67rem; text-align: start; cursor: pointer;
+  font-size: .84rem; letter-spacing: -.026em; text-align: start; cursor: pointer;
 }
+.sim-graduation-marks .prov { font-size: .63rem; letter-spacing: 0; }
 .sim-graduation-marks button::before { content: ''; position: absolute; left: 0; top: -.19rem; width: 1px; height: .37rem; background: currentColor; }
 .sim-graduation-marks button:hover, .sim-graduation-marks .sim-graduation-passed { color: var(--cream); }
-.sim-dispatch:empty { display: none; }
-.sim-dispatch { margin-top: .7rem; display: grid; gap: .4rem; }
-.sim-dispatch-current { display: flex; gap: .8rem; align-items: center; color: #d6e3d1; border-block: 1px solid var(--sim-rule); padding: .58rem .72rem; background: #192e20; }
-.sim-dispatch-current > span { color: var(--signal); }
-.sim-dispatch .service-notice > div { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding-block: .35rem; }
-.sim-verdict-jump { min-height: 2rem; padding: .24rem .65rem; }
+.sim-graduation-marks button[aria-current="date"] { color: var(--signal); }
+.sim-change-notes:not(:empty) { margin-top: .7rem; }
+.sim-change-current { display: flex; gap: .8rem; align-items: center; color: #d6e3d1; border-block: 1px solid var(--sim-rule); padding: .36rem .72rem; background: #192e20; }
+.sim-change-current > span { color: var(--signal); }
+.sim-verdict-jump { margin-top: .65rem; }
 
 .sim-worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--sim-rule); margin-top: .74rem; }
 .sim-world--baseline { --sim-route: #c4a374; }
@@ -75,26 +74,37 @@
   display: flex; align-items: center; justify-content: space-between; gap: .7rem;
   padding: .63rem 1.2rem .52rem; background: #102017; border-bottom: 1px solid var(--sim-rule);
 }
-.sim-world-name h2 { font-size: clamp(1.23rem, 2.15vw, 2.65rem); line-height: 1; letter-spacing: -.045em; margin-top: .29rem; font-weight: 770; }
+.sim-world-name h2 { font-size: clamp(1.35rem, 1.8vw, 2.15rem); line-height: 1; letter-spacing: -.045em; margin-top: .29rem; font-weight: 770; }
 .sim-world-plate { color: var(--sim-route); }
 .sim-campus-count { display: flex; align-items: center; gap: .46rem; flex: none; }
 .sim-campus-count strong { font: 600 clamp(2rem, 3vw, 3rem)/1 var(--mono); }
-.sim-campus-count > span { display: grid; gap: .18rem; color: #d6e3d1; font-size: .87rem; }
+.sim-campus-count > span { display: grid; gap: .12rem; max-width: 7.2rem; color: #d6e3d1; font-size: .87rem; line-height: 1.16; }
 .sim-campus-count .prov { justify-self: start; margin-left: 0; }
-.sim-route-figure { position: relative; }
+.sim-route-figure { position: relative; border-top: 1px solid var(--sim-rule); }
 .sim-route-figure > figcaption { position: absolute; top: .42rem; left: 1rem; color: #d0dccd; }
-.sim-diagram { width: 100%; max-height: 23vh; --sim-pause-color: #829287; }
-.sim-diagram--disruption { --sim-pause-color: var(--sim-red); }
+.sim-current-service { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .05rem 1rem; padding: .42rem 1rem; background: #18291e; border-bottom: 1px solid var(--sim-rule); }
+.sim-current-service p { font-size: .95rem; }
+.sim-current-service .sim-cash-signal { flex-basis: 100%; color: #ffc0af; border-left: 3px solid var(--sim-red); padding-left: .5rem; animation: sim-cash-pulse .55s var(--ease-out) both; }
+@keyframes sim-cash-pulse { from { opacity: .2; transform: translateX(-.35rem); } }
+.sim-diagram { display: block; width: 100%; max-height: 19vh; }
+.sim-cohort-loss { padding: .15rem 1rem .38rem; color: var(--sim-muted); }
+.sim-campus-feeder { color: #75917a; }
+.sim-campus-feeder[data-state="live"] { color: var(--sage); }
+.sim-campus-feeder[data-state="blocked"] { color: var(--sim-red); }
+.sim-campus-feeder path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
+.sim-campus-feeder circle { fill: currentColor; stroke: var(--ink); stroke-width: 2; }
+.sim-feeder-callout path { stroke-width: 1.5; }
+.sim-feeder-callout text { fill: var(--cream); font: 700 16px var(--display); }
 .sim-track, .sim-track-pulse { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 10; transition: opacity .3s var(--ease-out); }
 .sim-track--access { stroke: var(--sage); }
 .sim-track--ignite { stroke: var(--tan); }
 .sim-track--community { stroke: var(--cream); }
 .sim-track--reuse { stroke: var(--sage); stroke-width: 5; }
-.sim-track--wait { stroke: var(--sim-pause-color); stroke-width: 5; }
+.sim-track--wait { stroke: var(--sim-red); stroke-width: 5; }
 .sim-track-pulse { stroke: var(--signal); stroke-width: 4; }
 .sim-station circle, .sim-station rect { fill: #41594a; stroke: var(--ink); stroke-width: 3; }
 .sim-station--lit circle, .sim-station--lit rect { fill: var(--cream); }
-.sim-station--lit:nth-last-child(1) circle { fill: var(--sim-pause-color); }
+.sim-station--blocked circle { fill: var(--sim-red); }
 .sim-station text { fill: #c6d2c2; font: 700 17px var(--display); }
 .sim-station--lit text { fill: var(--cream); }
 .sim-return-label { fill: #c6d2c2; font: 400 12px var(--mono); letter-spacing: .03em; }
@@ -110,7 +120,7 @@
 .sim-spark-rule, .sim-spark-line { fill: none; vector-effect: non-scaling-stroke; }
 .sim-spark-rule { stroke: #66856c; stroke-width: 1; opacity: .45; }
 .sim-spark-line { stroke: var(--sim-route); stroke-width: 1.6; }
-.sim-campus-board { padding: .6rem 1rem .72rem; min-height: 5.75rem; }
+.sim-campus-board { padding: .42rem 1rem .5rem; min-height: 5.6rem; }
 .sim-campus-board > .mono { color: var(--sim-muted); margin-bottom: .35rem; }
 .sim-campus-board ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .37rem .55rem; padding: 0; margin: 0; max-height: 7.7rem; overflow: auto; }
 .sim-campus-board li { position: relative; display: flex; align-items: start; gap: .4rem; font-weight: 730; line-height: 1.13; padding: .31rem 0 0; border-top: 2px solid #43574a; }
@@ -120,6 +130,8 @@
 [data-status="vacant"] > .sim-campus-dot { background: var(--sim-red); }
 [data-status="queued"] > .sim-campus-dot { background: var(--sim-bed); }
 [data-live="true"] > .sim-campus-dot { background: var(--signal); }
+[data-change="handover"] > .sim-campus-dot { background: var(--cream); }
+[data-change="vacancy"] > .sim-campus-dot { background: var(--sim-red); }
 
 .sim-verdict { margin-top: clamp(1.6rem, 4vh, 2.7rem); padding-top: 1rem; border-top: 1px solid var(--sim-rule); scroll-margin-top: 1rem; }
 .sim-verdict > header h2 { margin: .37rem 0 .25rem; font-size: clamp(2.15rem, 4.3vw, 4.7rem); font-weight: 790; letter-spacing: -.064em; line-height: 1; }
@@ -135,6 +147,10 @@
 .sim-verdict-details dt { font-weight: 750; }
 .sim-verdict-details dd { margin: 0; color: #dae5d6; }
 .sim-verdict-details ul, .sim-world-changes, .sim-model-notes { margin: 0; padding-left: 1.12rem; }
+.sim-handover-register { list-style: none; padding: 0; margin: 0 0 .65rem; }
+.sim-handover-register li { display: grid; grid-template-columns: 1fr 1fr; gap: .24rem .6rem; border-top: 1px solid var(--sim-rule); padding-block: .6rem; }
+.sim-handover-register strong { color: var(--cream); }
+.sim-handover-register span { color: #dae5d6; }
 .sim-world-ledger summary, .sim-drawer summary { cursor: pointer; font-weight: 730; padding: .65rem 0; border-top: 1px solid var(--sim-rule); }
 .sim-resources { margin: 0 0 .75rem; }
 .sim-resources > div { display: flex; justify-content: space-between; padding: .4rem 0; border-bottom: 1px solid var(--sim-rule); gap: .5rem; }
@@ -191,9 +207,12 @@
   .sim-metrics > div { padding-inline: .65rem; }
   .sim-world-name { padding-inline: .82rem; }
   .sim-campus-board { padding-inline: .75rem; }
-  .sim-world-name h2 { font-size: 1.55rem; }
   .sim-metrics dd { column-gap: .24rem; }
-  .sim-graduation-marks button { font-size: .61rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-current-service .sim-cash-signal { animation: none; }
+  .sim-track-pulse { display: none; }
+  .sim-track, .sim-scrubber-rail span { transition: none; }
 }
 @media (max-height: 800px) {
   .sim-page .sign-band { padding-block: .65rem .58rem; }

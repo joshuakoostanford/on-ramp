@@ -11,8 +11,7 @@ import { simulatorActions } from '../../state/slices/simulator'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
-import { Stop } from '../../ui/Stop'
-import { shortDate } from './Network'
+import { annualDollars, shortDate } from './Network'
 
 const dateOf = (month: number) => shortDate.format(academicDate(month).date)
 const targetName = (target: Intervention['target']) => target === 'both' ? 'Both worlds' : worldNames[target]
@@ -21,16 +20,15 @@ const { addSimulatorIntervention, removeSimulatorIntervention, saveSimulatorAssu
 export function Timeline({ month, playing, seek, toggle }: {
   month: number; playing: boolean; seek: (month: number) => void; toggle: () => void
 }) {
-  const selected = [...horizons].reverse().find((horizon) => horizon.month <= month)?.month
   return <section className="sim-timeline" aria-label="Academic timeline">
     <div className="sim-timeline-controls">
       <Button onClick={toggle} aria-keyshortcuts="Space">{playing ? 'Pause timeline' : month === MAX_MONTH ? 'Replay timeline' : 'Play timeline'}</Button>
       <span className="mono sim-shortcuts">Space to play / ← → to step</span>
     </div>
-    <div className="sim-horizons">
+    <div className="sim-horizons" role="group" aria-label="Jump to a horizon">
+      <span className="mono">Jump to</span>
       {horizons.map(({ label, month: stop }) => <button type="button" key={stop} onClick={() => seek(stop)}
         aria-pressed={stop === month} className="sim-horizon">
-        <Stop state={stop === selected ? 'current' : stop < month ? 'done' : 'upcoming'} />
         <span>{label} {stop === 1 && <Prov kind="illustrative" />}</span>
       </button>)}
     </div>
@@ -40,6 +38,7 @@ export function Timeline({ month, playing, seek, toggle }: {
         aria-label="Simulation month" aria-valuetext={dateOf(month)} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
       <div className="sim-graduation-marks">
         {teamDepartures.map(({ month: stop, people }) => <button type="button" key={stop} onClick={() => seek(stop)}
+          aria-current={month === stop ? 'date' : undefined}
           className={`mono${month >= stop ? ' sim-graduation-passed' : ''}`} style={{ left: `${stop / MAX_MONTH * 100}%` }}>
           {people.length === 1 ? 'John graduates' : 'Team graduates'} · {dateOf(stop)} <Prov kind="illustrative" />
         </button>)}
@@ -98,16 +97,22 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
         </div>)}
       </fieldset>
       <details><summary>Starting campus roster</summary>
-        <ul className="sim-starting-campuses">{campuses.map(({ id, name, active }) => <li key={id}>{name}<span>{active ? 'Staffed in the model' : 'Candidate only'}</span></li>)}</ul>
+        <ul className="sim-starting-campuses">{campuses.map(({ id, name, active, leader, initialLocal }) => <li key={id}>{name}
+          <span>{!active ? leader ? `Candidate · host: ${leader}` : 'Candidate · no assigned host'
+            : initialLocal ? `Shared local lead: ${leader}` : leader ? `Team support · recorded host: ${leader}` : 'Illustrative founding team support'}</span>
+        </li>)}</ul>
       </details>
       <details><summary>How months are calculated</summary>
         <ul className="sim-model-notes">
-          <li>Projected annual cash and credits accrue in monthly installments. Unspent balances roll forward; a sponsor loss cuts later cash installments only.</li>
+          <li>Projected cash and credits arrive monthly. Annual renewal applies to the previous year’s projected amount. Unspent balances roll forward. Sponsor losses reduce future receipts, not cash already held.</li>
+          <li>Cash pays overhead first, then workshops. Unpaid overhead carries forward without borrowing.</li>
           <li>Builders get follow-up the next month. Without a mentor slot or local lead, follow-up is less effective.</li>
           <li>Campus handover odds average readiness and documented knowledge. A named successor takes over directly. Without one, a failed handover pauses workshops.</li>
-          <li>Existing shared campus records supply named successors, readiness and notes where available. Each workshop can improve readiness by adding to those notes.</li>
+          <li>Shared campuses supply hosts, successors, notes and readiness. Readiness contributions are percentage points that add to the campus score.</li>
           <li>Modeled campus conveners rotate in June. These are scenario dates, not estimates of named campus leaders’ graduations.</li>
-          <li>Expansion uses the hours left after workshops. A requested opening stays queued until it fits. New mentors start the month after they convert.</li>
+          <li>Openings wait for a host and spare hours. Founders can host while present. After they leave, assign a successor or set an illustrative local-host rate.</li>
+          <li>New mentors start supporting builders the month after they convert. Active mentors leave at the monthly rate above; fractional departures carry forward.</li>
+          <li>Shared prototype and mentor milestones seed the follow-up queue and mentor pool in both worlds.</li>
         </ul>
       </details>
       <footer><Button type="submit">Apply assumptions</Button><Button variant="quiet" onClick={() => setDraft({})}>Restore defaults</Button></footer>
@@ -115,8 +120,8 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
   </Drawer>
 }
 
-export function LeverDrawer({ month, snapshots, interventions, close, seek }: {
-  month: number; snapshots: Record<World, Snapshot>; interventions: Intervention[];
+export function LeverDrawer({ month, histories, interventions, close, seek }: {
+  month: number; histories: Record<World, Snapshot[]>; interventions: Intervention[];
   close: () => void; seek: (month: number) => void
 }) {
   const [kind, setKind] = useState<LeverKind>('successor')
@@ -124,10 +129,11 @@ export function LeverDrawer({ month, snapshots, interventions, close, seek }: {
   const [campusId, setCampusId] = useState('')
   const [value, setValue] = useState<number>()
   const definition = leverDefinitions[kind]
+  const snapshots = { baseline: histories.baseline[month], onRamp: histories.onRamp[month] }
   const selected = target === 'both' ? worldIds : [target]
   const campuses = snapshots.baseline.campuses.filter(({ id }) => selected.some((world) => {
     const campus = snapshots[world].campuses.find((station) => station.id === id)
-    return campus && (kind === 'successor' ? campus.open : !campus.open && !campus.queued)
+    return campus && (kind === 'successor' || !campus.open && !campus.queued)
   }))
   const campus = campuses.find(({ id }) => id === campusId) ?? campuses[0]
   const submit = (event: FormEvent) => {
@@ -141,10 +147,10 @@ export function LeverDrawer({ month, snapshots, interventions, close, seek }: {
     }
     close()
   }
-  return <Drawer title="Dispatch levers" name="levers" close={close}>
+  return <Drawer title="Change the scenario" name="levers" close={close}>
     <form className="sim-drawer-form sim-lever-form" onSubmit={submit}>
       <p>Apply at <strong>{dateOf(month)}</strong> <Prov kind="illustrative" />. Later months replay from this point.</p>
-      <label>Lever<select aria-label="Lever" value={kind} onChange={(event) => { setKind(event.currentTarget.value as LeverKind); setValue(undefined) }}>
+      <label>Change<select aria-label="Change" value={kind} onChange={(event) => { setKind(event.currentTarget.value as LeverKind); setValue(undefined) }}>
         {Object.entries(leverDefinitions).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label>Apply to<select aria-label="Apply to" value={target} onChange={(event) => setTarget(event.currentTarget.value as Intervention['target'])}>
@@ -155,16 +161,21 @@ export function LeverDrawer({ month, snapshots, interventions, close, seek }: {
         {!campus && <option value="">No eligible campus</option>}
         {campuses.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
       </select></label> : <Knob field={definition.value} value={value ?? definition.value.initial} change={setValue} />}
-      <Button type="submit" disabled={'campus' in definition && !campus}>Apply lever</Button>
+      <Button type="submit" disabled={'campus' in definition && !campus}>Apply change</Button>
     </form>
     <section className="sim-lever-log" aria-labelledby="sim-dispatch-log">
-      <h3 id="sim-dispatch-log">Dispatch log</h3>
-      {!interventions.length ? <p>No levers applied.</p> : <ol>{[...interventions].sort((a, b) => a.month - b.month).map((entry) => (
+      <h3 id="sim-dispatch-log">Changes over time</h3>
+      {!interventions.length ? <p>No changes applied.</p> : <ol>{[...interventions].sort((a, b) => a.month - b.month).map((entry) => (
         <li key={entry.id}>
           <div><p><strong>{leverDefinitions[entry.kind].label}</strong></p>
             <p>{targetName(entry.target)} · {'campusId' in entry
               ? snapshots.baseline.campuses.find(({ id }) => id === entry.campusId)?.name ?? 'Campus removed'
-              : <>{entry.value} <Prov kind="illustrative" /></>}</p>
+              : entry.kind === 'sponsor' ? <>{annualDollars.format(entry.value)} requested per year <Prov kind="illustrative" /></>
+                : <>{entry.value}{entry.kind === 'followUp' || entry.kind === 'curriculum' ? '%' : entry.kind === 'volunteer' ? ' hours/month' : ' mentors'} <Prov kind="illustrative" /></>}</p>
+            {entry.kind === 'sponsor' && (entry.target === 'both' ? worldIds : [entry.target]).map((world) => {
+              const effect = histories[world][entry.month].sponsorEffects.find(({ id }) => id === entry.id)
+              return effect && <p key={world}>{worldNames[world]}: {annualDollars.format(effect.effective)} cut, {annualDollars.format(effect.remaining)} remaining per year <Prov kind="illustrative" /></p>
+            })}
             <button className="sim-log-date" type="button" onClick={() => { seek(entry.month); close() }}>{dateOf(entry.month)} <Prov kind="illustrative" /></button>
           </div>
           <Button variant="quiet" onClick={() => removeSimulatorIntervention(entry.id)}

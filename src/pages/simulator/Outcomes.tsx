@@ -4,6 +4,7 @@ import { academicDate, blockLabels, continuityVerdict, MAX_MONTH, RECENT_SERVICE
 import type { Snapshot, World } from '../../engine/simulator'
 import { Prov } from '../../ui/Prov'
 import { ResourceLedger, shortDate } from './Network'
+import { useSeen } from '../../ui/motion'
 import './outcomes.css'
 
 const graduation = teamDepartures[teamDepartures.length - 1].month
@@ -17,6 +18,8 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
   const [metric,setMetric] = useState<Metric>('mentors')
   const [record,setRecord] = useState<World>('onRamp')
   const clip = useId().replaceAll(':','')
+  const [chart,seen] = useSeen<HTMLDivElement>()
+  const [probe,setProbe] = useState<number|null>(null)
   const series = useMemo(()=>Object.fromEntries(worldIds.map(world=>[world,histories[world].map((_,m)=>{
     const v=continuityVerdict(histories[world],m)
     return {mentors:v.mentorsAfterDeparture,campuses:v.independent.length,reuse:v.reuseAfterDeparture}
@@ -25,7 +28,7 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
   const x = (m:number) => 12+576*m/MAX_MONTH
   const y = (world:World,m:number) => 145-128*series[world][m][metric]/ceiling
   const path = (world:World) => series[world].slice(graduation).map((_,i)=>`${i===0?'M':'L'}${x(graduation+i)} ${y(world,graduation+i)}`).join(' ')
-  const area = `${path('onRamp')} L${x(MAX_MONTH)} 145 L${x(graduation)} 145 Z`
+  const area = (world:World) => `${path(world)} L${x(MAX_MONTH)} 145 L${x(graduation)} 145Z`
   const details=continuityVerdict(histories[record],month)
   return <section id="sim-verdict" className="outcome" tabIndex={-1} aria-labelledby="outcome-title">
     <header className="outcome-head"><h2 id="outcome-title">After graduation</h2><Prov kind="illustrative"/></header>
@@ -39,18 +42,31 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
       <dl className="outcome-readout" aria-label={`${metrics[metric]} at ${dateOf(month)}`}>
         {worldIds.map(w=><div key={w} data-world={w}><dt>{worldNames[w]}</dt><dd>{month<graduation?'—':series[w][month][metric]}</dd></div>)}
       </dl>
-      <div className="outcome-chart">
-        <svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none">
+      <div className="outcome-chart" ref={chart} data-seen={seen}>
+        <svg aria-hidden="true" data-motion="own" viewBox="0 0 600 160" preserveAspectRatio="none"
+          onPointerMove={e=>{
+            if(e.pointerType==='touch')return
+            const box=e.currentTarget.getBoundingClientRect()
+            const m=Math.round(((e.clientX-box.left)/box.width*600-12)/576*MAX_MONTH)
+            setProbe(m>=graduation&&m<=MAX_MONTH?m:null)
+          }} onPointerLeave={()=>setProbe(null)}>
           <defs><clipPath id={clip}><rect x="0" y="0" width={x(month)+1} height="160"/></clipPath>
-            <linearGradient id={clip+'-fill'} x1="0" y1="0" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".34"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
+            <clipPath id={clip+'w'}><rect className="outcome-wipe" x="0" y="-30" width="600" height="220"/></clipPath></defs>
           <path className="outcome-grid" d="M12 17H588 M12 59.7H588 M12 102.3H588"/>
-          <path className="outcome-area" data-world="onRamp" clipPath={`url(#${clip})`} fill={`url(#${clip}-fill)`} d={area}/>
           <path className="outcome-rule" d={`M12 145H588 M${x(graduation)} 9V145`}/>
-          {worldIds.map(w=><g key={w} data-world={w}><path className="outcome-path future" d={path(w)}/>
+          <g clipPath={`url(#${clip}w)`}>
+          {worldIds.map(w=><g key={w} data-world={w}>{w==='onRamp'&&<path className="outcome-area" clipPath={`url(#${clip})`} d={area(w)}/>}
+            <path className="outcome-path future" d={path(w)}/>
             <path className="outcome-path" clipPath={`url(#${clip})`} d={path(w)}/>
-            {month>=graduation&&<circle cx={x(month)} cy={y(w,month)} r="4.2"/>}</g>)}
+            {month>=graduation&&<circle cx={x(month)} cy={y(w,month)} r="4.2"/>}
+            {probe!==null&&<circle className="outcome-probe-dot" cx={x(probe)} cy={y(w,probe)} r="3.4"/>}</g>)}
+          </g>
           <path className="outcome-cursor" d={`M${x(month)} 4V153`}/>
+          {probe!==null&&<path className="outcome-probe" d={`M${x(probe)} 4V153`}/>}
         </svg>
+        {probe!==null&&<div className="outcome-probe-chip" aria-hidden="true" style={{left:`${x(probe)/6}%`}} data-side={probe>MAX_MONTH*.8?'left':'right'}>
+          {worldIds.map(w=><b key={w} data-world={w}>{series[w][probe][metric]}</b>)}<span>{dateOf(probe)}</span>
+        </div>}
         <div className="outcome-dates"><span>{dateOf(0)}</span><span>Graduation</span><span>{dateOf(MAX_MONTH)}</span></div>
       </div>
     </div>

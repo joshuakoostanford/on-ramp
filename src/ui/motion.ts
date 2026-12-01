@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+
 // Draws every chart and diagram the first time it scrolls into view.
 const ease = 'cubic-bezier(.2,.8,.2,1)'
 
@@ -78,7 +80,7 @@ export function installMotion() {
     document.querySelectorAll<SVGSVGElement>('main svg').forEach(svg => {
       if (seen.has(svg)) return
       seen.add(svg)
-      if (!svg.closest('.press-camera,.sample-jacket,.cover-stage,button,a,summary')) io.observe(svg)
+      if (!svg.dataset.motion && !svg.closest('.press-camera,.sample-jacket,.cover-stage,button,a,summary')) io.observe(svg)
     })
     if (!reduce.matches) document.querySelectorAll<HTMLElement>(surfaces).forEach(el => {
       if (seen.has(el) || el.closest('.director')) return
@@ -90,6 +92,30 @@ export function installMotion() {
     })
     order = 0
   }
+  // Glass surfaces carry a highlight that follows the pointer.
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return
+    const glass = event.target.closest<HTMLElement>('.studio-bar,.lens-switch')
+    if (!glass) return
+    const box = glass.getBoundingClientRect()
+    glass.style.setProperty('--gx', `${Math.round(event.clientX - box.left)}px`)
+    glass.style.setProperty('--gy', `${Math.round(event.clientY - box.top)}px`)
+  }, { passive: true })
   new MutationObserver(() => { if (!queued) queued = requestAnimationFrame(scan) }).observe(document.body, { childList: true, subtree: true })
   scan()
+}
+
+// True once the element has scrolled into view, so a chart can run its own entrance.
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof IntersectionObserver === 'undefined') { setSeen(true); return }
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: .2 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return [ref, seen] as const
 }

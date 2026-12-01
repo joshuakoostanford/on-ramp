@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { financeEffects, modelFinance } from '../../engine/finance'
 import { flowReport, hasFollowUpBuild, stages } from '../../engine/impact'
@@ -28,6 +29,9 @@ export function Flow() {
   const effects = Object.values(finance.shocks).some((status) => status > 0)
     ? financeEffects(modelFinance(inputsFor(finance), finance.shocks)) : null
   const reduced = useReducedMotion()
+  const entered = useRef(false)
+  useEffect(() => { const timer = window.setTimeout(() => { entered.current = true }, 1400); return () => window.clearTimeout(timer) }, [])
+  const enter = (i: number) => ({ duration: reduced ? 0 : entered.current ? .5 : .7, delay: reduced || entered.current ? 0 : .15 + i * .13, ease: [.215, .61, .355, 1] as const })
   const liveStages = cohort.filter((row) => campus === null || campus === row.campusId).map((row) => {
     const original = stageOrder.indexOf(row.stage === 'mentoring' && !row.mentorDelivered ? 'validated' : row.stage) - 1
     if (row.id !== learner.profile.id || row.campusId !== learner.profile.campusId || original < 0 || learner.profile.provenance !== 'synthetic') return original
@@ -53,20 +57,24 @@ export function Flow() {
     </div>
     <figure className="obs-flow" aria-label="Synthetic cohort participation at successive stages">
       <div className="obs-flow-chart">
-        <svg viewBox="0 0 1176 112" preserveAspectRatio="none" aria-hidden="true">
+        <svg data-motion="own" viewBox="0 0 1176 112" preserveAspectRatio="none" aria-hidden="true">
           <path d="M40 40H1000" className="obs-base-track" />
           {stations.slice(1).map((x, j) => {
             const n = j + 1
             return <g key={x}>
-              <motion.path d={branch(x)} fill="none" stroke="var(--tan)" initial={false}
-                animate={{ strokeWidth: 24 * flow[n].drop / base, opacity: n === selected ? 1 : .48 }} transition={{ duration: reduced ? 0 : .5 }} />
+              <motion.path d={branch(x)} fill="none" stroke="var(--tan)" initial={reduced ? false : { strokeWidth: 0, opacity: 0 }}
+                animate={{ strokeWidth: 24 * flow[n].drop / base, opacity: n === selected ? 1 : .48 }} transition={enter(j + .6)} />
               <path d={`M${x - 11} 82v12`} stroke="var(--tan)" strokeWidth="2" opacity={flow[n].drop ? 1 : 0} />
-              <motion.path d={`M${stations[j]} ${STEM}H${x}`} fill="none" stroke="var(--green)" initial={false}
-                animate={{ strokeWidth: 4 + 24 * flow[n].count / base, opacity: flow[n].count ? 1 : 0 }} transition={{ duration: reduced ? 0 : .5 }} />
+              <motion.path d={`M${stations[j]} ${STEM}H${x}`} fill="none" stroke="var(--green)" initial={reduced ? false : { strokeWidth: 0, opacity: 0 }}
+                animate={{ strokeWidth: 4 + 24 * flow[n].count / base, opacity: flow[n].count ? 1 : 0 }} transition={enter(j)} />
+              {!reduced && flow[n].count > 0 && <path d={`M${stations[j]} ${STEM}H${x}`} className="obs-stream" style={{ '--i': j, strokeWidth: 1.5 + 7 * flow[n].count / base } as CSSProperties} />}
+              {!reduced && flow[n].drop > 0 && <path d={branch(x)} className="obs-stream obs-stream--drop" style={{ '--i': j, strokeWidth: 1 + 6 * flow[n].drop / base } as CSSProperties} />}
             </g>
           })}
           {stations.map((x, i) => <motion.circle key={x} cx={x} cy={STEM} r="9" stroke="var(--ink)" strokeWidth="2.5" initial={false}
+            className="obs-node" style={{ '--i': i } as CSSProperties}
             animate={{ fill: i === selected ? 'var(--signal)' : 'var(--cream)' }} transition={{ duration: reduced ? 0 : .22 }} />)}
+          {!reduced && <circle key={selected} cx={stations[selected]} cy={STEM} r="9" className="obs-ping" />}
         </svg>
         {selected > 0 && here.denominator > 0 && <span className="obs-branch-loss" style={{ left: `${(stations[selected] - 10) / 1176 * 100}%` }}>
           <FigureValue key={here.denominator} value={here.drop} format={(value) => `${Math.round(value)} / ${here.denominator}`} kind="synthetic" />

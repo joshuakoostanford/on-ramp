@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { TransferObject } from './transfer/TransferObject'
 import { IndexMenu } from '../ui/IndexMenu'
@@ -13,6 +14,7 @@ import menloGroupPrint from '../assets/photos/menlo-group-print.webp'
 import menloRoomPrint from '../assets/photos/menlo-room-print.webp'
 import foothillGroupPrint from '../assets/photos/foothill-group-print.webp'
 import foothillRoomPrint from '../assets/photos/foothill-room-print.webp'
+import { CoverDust, useCoverPointer } from './transfer/CoverMotion'
 import './transfer/press.css'
 
 const workshops = [
@@ -98,7 +100,9 @@ function FieldNotes() {
 
 export function Landing() {
   const reel = useRef<HTMLElement>(null)
+  const cover = useRef<HTMLDivElement>(null)
   const fresh = useOnRamp(isFreshStudent)
+  useCoverPointer(cover)
 
   useEffect(() => {
     const section = reel.current
@@ -131,18 +135,23 @@ export function Landing() {
   }, [])
 
   return <main id="main-content" className="edition-home">
+    <i className="scroll-thread" aria-hidden="true"/>
     <section className="boarding" id="boarding" ref={reel} aria-labelledby="edition-title" tabIndex={-1}>
-      <div className="boarding-cover" onPointerMove={e=>{const s=e.currentTarget.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')}}>
+      <div className="boarding-cover" ref={cover} onPointerMove={e=>{const s=e.currentTarget.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')}}>
+        <CoverDust/>
         <header className="edition-mast">
           <BrandLink/><IndexMenu/>
         </header>
         <div className="cover-stage">
+          <div className="press-rings" aria-hidden="true"><i/><i/><i/></div>
           <svg className="entry-line" viewBox="0 0 1440 800" aria-hidden="true"><circle cx="480" cy="465" r="2" fill="#ebeae4"/><path pathLength="1" d="M480 465H634L754 345H920"/></svg>
           <TransferObject exposeWorkshop/>
-          <h1 id="edition-title" className="impression-line">Every idea deserves a way in.</h1>
+          <h1 id="edition-title" className="impression-line">{'Every idea deserves a way in.'.split(' ').flatMap((word, i) =>
+            [i ? ' ' : '', <span key={word} style={{ '--i': i } as CSSProperties}><b>{word}</b></span>])}</h1>
           <div className="die-annotation" aria-hidden="true"><i/>Paper impression</div>
           {foothill && <p className="press-credit" aria-hidden="true">Foothill College</p>}
         </div>
+        <i className="cover-cursor" aria-hidden="true"/>
         <div className="press-foot">
           <Link to={fresh?'/student/start':'/student'} viewTransition className="press-enter">{fresh?'Start my project':'Open my project'} →</Link>
           <button onClick={() => scrollToPanel('field-notes')} aria-label="Scroll to field notes">Field notes <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 1v10M1 7l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>

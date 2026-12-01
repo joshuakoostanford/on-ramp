@@ -28,11 +28,13 @@ function EnvironmentRoutes() {
     window.scrollTo(0, 0)
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
     const surface=document.querySelector('.studio-bar + :is(section,div):not(.studio-bar-tools)')
-    const animation=surface?.animate([
-      {opacity:.65,transform:'perspective(1200px) translateY(14px) rotateX(2deg)',transformOrigin:'50% 0'},
+    const animations=surface?[surface.animate([
+      {opacity:.4,transform:'perspective(1200px) translateY(26px) rotateX(5deg)',transformOrigin:'50% 0'},
       {opacity:1,transform:'none',transformOrigin:'50% 0'},
-    ],{duration:490,easing:'cubic-bezier(.16,.84,.2,1)'})
-    return ()=>animation?.cancel()
+    ],{duration:620,easing:'cubic-bezier(.16,.84,.2,1)'}),
+    ...[...surface.children].slice(0,8).map((part,i)=>part.animate([{opacity:0,translate:'0 1.6rem'},{opacity:1,translate:'0 0'}],
+      {duration:640,delay:70+i*75,easing:'cubic-bezier(.215,.61,.355,1)',fill:'backwards'}))]:[]
+    return ()=>animations.forEach(animation=>animation.cancel())
   }, [pathname])
 
   return (

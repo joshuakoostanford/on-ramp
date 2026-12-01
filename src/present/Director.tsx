@@ -31,7 +31,7 @@ export function Director({children}:{children:ReactNode}){
   const previousLocation = useRef(location)
   const [run,setRun]=useState(() => readRun(location.key))
   const [error,setError]=useState('')
-  const [collapsed,setCollapsed]=useState(false)
+  const [collapsed,setCollapsed]=useState(true)
   const backup=useRef<string|null>(null)
   const chapter=run?.index
   useEffect(()=>{
@@ -54,7 +54,7 @@ export function Director({children}:{children:ReactNode}){
     setError('')
     try{for(let i=0;i<=index;i++){applyAct(i);applied=i}}
     catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');timed=false}
-    setRun({...startPlayback(timed),index:applied,applied,remaining:acts[applied].seconds,chaptersByEntry:run?.chaptersByEntry ?? {}});setCollapsed(false);nav(acts[applied].route)
+    setRun({...startPlayback(timed),index:applied,applied,remaining:acts[applied].seconds,chaptersByEntry:run?.chaptersByEntry ?? {}});setCollapsed(true);nav(acts[applied].route)
   }
   const restoreWorkspace=useCallback(()=>{
     let saved=backup.current
@@ -123,12 +123,14 @@ export function Director({children}:{children:ReactNode}){
     window.addEventListener('keydown',key,true);return ()=>window.removeEventListener('keydown',key,true)
   },[run,go])
   const act=acts[run?.index??0]
+  const pauseForWork=()=>{if(run?.playing)setRun(current=>current&&({...current,playing:false}))}
   return <DirectorContext.Provider value={{start,restore,canRestore:!!run}}>
-    <div ref={node=>node?.toggleAttribute('inert',!!run?.done)} className="director-stage">{children}</div>
+    <div ref={node=>node?.toggleAttribute('inert',!!run?.done)} className="director-stage"
+      onPointerDownCapture={pauseForWork} onFocusCapture={e=>{if(e.target.matches('input,textarea,select'))pauseForWork()}}>{children}</div>
     {run&&!run.done&&<svg key={run.index} aria-hidden="true" focusable="false" className="director-aperture" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">
       <defs><mask id="gate-punch"><rect x="-100" y="-100" width="200" height="200" fill="white"/><circle className="gate-hole" r="4" fill="black"/></mask></defs>
       <g mask="url(#gate-punch)"><rect x="-100" y="-100" width="200" height="200" fill="#192d3b"/><path d="M-100 0H100M0 -100V100" stroke="#6a7c81" strokeWidth=".12"/>
-        <circle r="6" fill="none" stroke="#ddeb86" strokeWidth=".22"/>{Array.from({length:12},(_,i)=><path key={i} d="M0 -7v2" transform={`rotate(${i*30})`} stroke="#f5f1e6" strokeWidth=".18"/>)}</g>
+        <circle r="6" fill="none" stroke="var(--ice)" strokeWidth=".22"/>{Array.from({length:12},(_,i)=><path key={i} d="M0 -7v2" transform={`rotate(${i*30})`} stroke="#f5f1e6" strokeWidth=".18"/>)}</g>
     </svg>}
     {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Demo Mode controls">
       <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} style={{flexGrow:a.seconds}}><b style={{transform:`scaleX(${i<run.index?1:i>run.index?0:1-run.remaining/a.seconds})`}}/></i>)}</div>
@@ -137,7 +139,7 @@ export function Director({children}:{children:ReactNode}){
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
         <button onClick={()=>setRun({...run,timed:true,playing:!run.playing})}>{run.playing?`Pause · ${run.remaining}s`:run.timed?'Resume':'Auto'}</button>
         <button onClick={()=>go(run.index+1)}>{run.index===7?'Finish':'Next'} →</button>
-        <button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start(run.timed)}>Restart</button><button onClick={restore}>Exit</button></div>
+        {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start(run.timed)}>Restart</button></>}<button onClick={restore}>Exit</button></div>
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}

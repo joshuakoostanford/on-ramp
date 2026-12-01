@@ -7,17 +7,17 @@
 .portfolio-ticket .print-ticket>header h2{font-size:clamp(2.4rem,4.1vw,5.3rem);margin-top:.25rem}
 .portfolio-ticket .print-ticket>header::after{background:var(--cream);border:0}
 .portfolio-ticket-body{padding:.75rem 1.2rem 1.4rem}
-.portfolio-byline{display:flex;align-items:center;gap:.6rem;border-bottom:1px dashed #a8ac96;padding-bottom:.55rem;margin-bottom:.8rem;color:var(--green)}
+.portfolio-byline{display:flex;align-items:center;gap:.6rem;border-bottom:1px dashed var(--alloy-70);padding-bottom:.55rem;margin-bottom:.8rem;color:var(--green)}
 .portfolio-origin{margin-bottom:1.1rem}
 .portfolio-origin p+p{font-size:clamp(1.15rem,1.7vw,1.7rem);font-weight:755;line-height:1.2;letter-spacing:-.028em;margin-top:.25rem}
-.portfolio-skills{margin-top:1rem;border-top:1px dashed #a8ac96;padding-top:.7rem}
+.portfolio-skills{margin-top:1rem;border-top:1px dashed var(--alloy-70);padding-top:.7rem}
 .portfolio-skills p+p{margin-top:.22rem}
 .portfolio-timeline{list-style:none;margin:0;padding:.72rem 1rem 1rem}
 .portfolio-timeline li{display:grid;position:relative;grid-template-columns:22px 1fr;gap:.7rem;align-items:start;padding:.48rem 0 .65rem}
 .portfolio-timeline li:not(:last-child)::before{content:'';position:absolute;left:7px;top:19px;bottom:-12px;width:3px;background:var(--sage)}
 .portfolio-timeline .ui-stop{width:17px;height:17px;border:2px solid var(--sage);--surface:var(--forest);color:var(--sage);margin-top:.12rem;z-index:1}
 .portfolio-timeline .ui-stop--current{background:var(--signal);color:var(--ink)}
-.portfolio-timeline .mono{color:#bad2b4;font-size:.82rem}
+.portfolio-timeline .mono{color:var(--alloy-80);font-size:.82rem}
 .portfolio-timeline p{margin-top:.27rem}
 .portfolio-artifact{margin-top:1.15rem}
 .portfolio-preview{width:100%;height:600px;border:0;display:block}
@@ -27,6 +27,6 @@
 .portfolio-version:hover strong{text-decoration:underline;text-underline-offset:3px}
 .portfolio-version:active{transform:scale(.97)}
 .portfolio-version[aria-pressed=true] strong{color:var(--signal)}
-.portfolio-feedback{margin-top:.35rem;padding-left:.6rem;border-left:2px solid #4b6b52;color:#d8e4d2;font-size:.95rem;line-height:1.35}
-.portfolio-feedback-empty{color:#9fb79a}
+.portfolio-feedback{margin-top:.35rem;padding-left:.6rem;border-left:2px solid var(--alloy-40);color:var(--alloy-85);font-size:.95rem;line-height:1.35}
+.portfolio-feedback-empty{color:var(--alloy-70)}
 .portfolio-ticket .ui-timetable,.portfolio-ticket table{margin-top:.8rem}

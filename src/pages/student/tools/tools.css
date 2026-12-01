@@ -5,8 +5,8 @@
 .tools-controls-right{display:flex;align-items:center;gap:1rem;flex-shrink:0}
 .tools-controls-right .ui-button{min-height:2.45rem}
 .tools-switch{display:flex;align-items:center;gap:.7rem;cursor:pointer}
-.tools-switch input{appearance:none;position:relative;width:2.4rem;height:1.36rem;border:1px solid #506b50;background:#cbdac7;border-radius:.85rem;cursor:pointer;margin:0}
-.tools-switch input::before{content:'';position:absolute;top:2px;left:2px;background:#fff;width:.98rem;height:.98rem;border:1px solid #3c5941;border-radius:50%;transition:transform .18s var(--ease-out)}
+.tools-switch input{appearance:none;position:relative;width:2.4rem;height:1.36rem;border:1px solid var(--alloy-40);background:var(--alloy-80);border-radius:.85rem;cursor:pointer;margin:0}
+.tools-switch input::before{content:'';position:absolute;top:2px;left:2px;background:#fff;width:.98rem;height:.98rem;border:1px solid var(--alloy-30);border-radius:50%;transition:transform .18s var(--ease-out)}
 .tools-switch input:checked{background:var(--green)}
 .tools-switch input:checked::before{transform:translateX(1rem);background:var(--signal)}
 .tools-switch span{display:grid;gap:.15rem}
@@ -14,10 +14,10 @@
 .tools-split{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}
 .tools-detail{padding:1rem;display:grid;gap:.55rem}
 .tools-detail h4,.tools-facts dt{font:750 .8rem/1.15 var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.tools-detail h4{color:#b9ceb4}
+.tools-detail h4{color:var(--alloy-80)}
 .tools-detail ol{margin:0 0 .6rem;padding-left:1.24rem;list-style:disc}
 .tools-detail li+li{margin-top:.15rem}
-.tools-prompt{border-left:3px solid var(--sage);background:#183623;padding:.66rem .7rem .56rem;line-height:1.37}
+.tools-prompt{border-left:3px solid var(--sage);background:var(--alloy-15);padding:.66rem .7rem .56rem;line-height:1.37}
 .tools-detail .ui-button{justify-self:start;--accent:var(--sage);--surface:var(--forest);margin-top:.3rem}
 .tools-facts{margin:0;padding:0 1rem}
 .tools-facts>div{display:grid;grid-template-columns:7rem 1fr;gap:.6rem;padding:.85rem 0;border-bottom:1px solid var(--desk-rule)}
@@ -32,6 +32,6 @@
 .tool-workspace .service-notice{margin-top:.2rem}
 @media(prefers-reduced-motion:reduce){.tools-switch input::before{transition:none}}
 .tools-selected{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .7rem;margin:-.4rem 0 1rem;padding:.55rem .8rem;border-left:4px solid var(--signal);background:var(--ink);color:var(--cream)}
-.tools-selected .mono{font-size:.8rem;color:#c5d9c2}
+.tools-selected .mono{font-size:.8rem;color:var(--alloy-80)}
 .tools-selected button{margin-left:auto;background:none;border:0;color:inherit;font:650 1rem var(--display);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .tools-selected button:active{transform:scale(.97)}

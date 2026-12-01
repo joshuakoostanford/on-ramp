@@ -1,20 +1,13 @@
 /* Proof scope: the cover, first-build desk and annual ledger. */
 .page-shell:has(.press-home, .build-workspace, .finance-budget) {
-  --ink: #192d3b;
-  --cream: #f5f1e6;
-  --forest: #243d50;
-  --green: #275775;
-  --sage: #a7cbdb;
-  --tan: #cba574;
-  --signal: #ddeb86;
-  --sheet: #eae6da;
-  --field: #fdfbf3;
+  --sheet: #e4e9ed;
+  --field: #fafbfd;
   --keyline: #66737a;
   --reverse-label: #cad7d9;
   --expense: #526579;
   --in-kind: #795635;
   --deficit: #803720;
-  --track-bed: #d8d6c9;
+  --track-bed: var(--silver);
   --prov-documented: #234d52;
   --prov-projected: #67471f;
   --prov-synthetic: #604868;

@@ -4,7 +4,7 @@ import type { Campus } from '../data/seed'
 export const worldIds = ['baseline', 'onRamp'] as const
 export type World = typeof worldIds[number]
 export const worldNames: Record<World, string> = {
-  baseline: 'Without sustained infrastructure',
+  baseline: 'Without On-Ramp',
   onRamp: 'With On-Ramp',
 }
 

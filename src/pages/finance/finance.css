@@ -1,7 +1,7 @@
 .finance-budget { padding-top: 1rem; }
 .finance-annual .obs-intro { padding-block: 1.75rem 1rem; }
 .finance-annual .obs-intro h2 { font-size: clamp(3.25rem, 5vw, 6rem); text-wrap: initial; }
-.finance-ledger { background: #e7eee2; padding: .85rem 1.2rem .4rem; border-top: 3px solid var(--green); }
+.finance-ledger { background: var(--alloy-90); padding: .85rem 1.2rem .4rem; border-top: 3px solid var(--green); }
 .finance-ledger figcaption { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: .45rem; }
 .finance-balance { display: flex; align-items: center; justify-content: space-between; gap: .85rem; padding: .6rem 0; }
 .finance-balance > .mono { font-size: .75rem; }
@@ -20,27 +20,27 @@
 .finance-stress .obs-intro h2 { font-size: clamp(3.25rem, 5vw, 6rem); text-wrap: initial; }
 .finance-stress-layout { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 2fr); gap: clamp(1.45rem, 3vw, 3.5rem); padding-top: .7rem; border-top: 1px solid var(--ink); }
 .finance-levers button { width: 100%; cursor: pointer; border: 0; border-bottom: 1px solid var(--rule); background: none; display: grid; grid-template-columns: 12px 1fr auto; gap: .6rem; text-align: left; align-items: center; padding: .68rem .6rem; font-weight: 690; transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out); }
-.finance-levers button:hover, .finance-levers button[data-focused=true] { background: #e4ecdf; }
+.finance-levers button:hover, .finance-levers button[data-focused=true] { background: var(--alloy-90); }
 .finance-levers button[aria-pressed=true] { box-shadow: inset 3px 0 #ac3524; }
-.finance-levers button small { color: #425649; }
+.finance-levers button small { color: var(--alloy-30); }
 .finance-levers button[aria-pressed=true] small { color: #9d3422; }
 .finance-review { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin-top: .6rem; }
 .finance-signal figcaption { justify-content: space-between; }
-.finance-signal .flap-cell { background: #223629; }
+.finance-signal .flap-cell { background: var(--alloy-15); }
 .finance-relay { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 320px; }
 .finance-relay svg { width: 232px; height: 320px; }
 .finance-relay-stops { display: grid; grid-template-rows: 80px 80px 96px 64px; padding-right: 1rem; }
 .finance-relay-stops > div { display: flex; flex-direction: column; justify-content: center; gap: .08rem; line-height: 1.23; min-width: 0; }
 .finance-relay-stops a { font-weight: 740; width: fit-content; }
 .finance-relay-stops a:hover { text-decoration: underline; }
-.finance-branch-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; color: #c2cec4; font-size: .93rem; }
+.finance-branch-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; color: var(--alloy-80); font-size: .93rem; }
 .finance-relay-stops > div:nth-child(2) .finance-branch-readouts { grid-template-columns: 1fr; }
 .finance-branch-metric { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .35rem; }
 .finance-branch-metric > span:first-child { flex-basis: 100%; }
 .finance-branch-metric > .obs-figure-value { color: var(--cream); font-size: 2rem; line-height: 1; letter-spacing: -.055em; }
 .finance-branch-metric .prov { font-size: .66rem; }
 .finance-delta { font-size: .92rem; color: #ffd6c9; }
-.finance-relay-foot { border-top: 1px solid #4b5b51; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; padding: .7rem 1rem; }
+.finance-relay-foot { border-top: 1px solid var(--alloy-30); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; padding: .7rem 1rem; }
 .finance-recovery { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .45rem; }
 .finance-recovery .ui-button { min-height: 2.2rem; }
 .finance-recovery ul { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin: 0; padding: 0; list-style: none; }

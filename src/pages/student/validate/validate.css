@@ -1,6 +1,6 @@
 .validation-lead{background:var(--forest);color:var(--cream);border-top:6px solid var(--signal);padding:1.1rem clamp(1rem,2vw,1.8rem) 1.3rem;display:grid;gap:.7rem;justify-items:start;margin-bottom:1.4rem}
-.validation-lead-meta{display:flex;justify-content:space-between;gap:1rem;width:100%;color:#c9ddc2;font-size:.85rem}
-.validation-lead-meta .prov{color:#d6e7cd}
+.validation-lead-meta{display:flex;justify-content:space-between;gap:1rem;width:100%;color:var(--alloy-85);font-size:.85rem}
+.validation-lead-meta .prov{color:var(--alloy-85)}
 .validation-lead h3{font-size:clamp(1.7rem,2.6vw,3rem);line-height:1.04;letter-spacing:-.045em;max-width:34ch}
 .validation-lead .ui-button{--surface:var(--forest);--content:var(--cream)}
 .validation-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1rem,2.4vw,2.5rem);align-items:start}

@@ -109,7 +109,7 @@ export default function SimulatorPage() {
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
-          <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'Workshops after graduation'}</h2>
+          <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'Campus workshops'}</h2>
           <p className="sim-calendar-readout"><FlapBoard text={shortDate.format(date)} /> <span>{term}</span></p>
           {departure && <p>{departed.length > 1 && `${departed.join(', ')} graduate. `}
             <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></p>}

@@ -1,6 +1,6 @@
 .route-code-A, .route-code-S, .route-code-D { --route-color: var(--sage); }
 .route-code-C, .route-code-X { --route-color: var(--tan); }
-.route-code-M { --route-color: #9cc59b; }
+.route-code-M { --route-color: var(--alloy-70); }
 .route-code-O { --route-color: var(--cream); }
 .route-bullet { display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; border: 1px solid var(--ink); border-radius: 50%; background: var(--route-color); color: var(--ink); font: 780 1rem var(--display); line-height: 1; flex: none; padding-top: .12em; }
 .page-shell .sign-band {
@@ -26,8 +26,8 @@
 .flap-board { display: block; }
 .flap-words { display: flex; flex-wrap: wrap; gap: .18em .38em; font-family: var(--mono); font-weight: 400; letter-spacing: -.045em; }
 .flap-word { display: inline-flex; gap: .055em; white-space: nowrap; }
-.flap-cell { display: grid; place-items: center; position: relative; width: .68em; height: 1.16em; background: #101b14; color: var(--cream); border-radius: 1px; perspective: 200px; }
-.flap-cell::after { content: ''; position: absolute; top: 51%; right: 0; left: 0; border-top: 1px solid #596456; opacity: .6; pointer-events: none; }
+.flap-cell { display: grid; place-items: center; position: relative; width: .68em; height: 1.16em; background: var(--alloy-05); color: var(--cream); border-radius: 1px; perspective: 200px; }
+.flap-cell::after { content: ''; position: absolute; top: 51%; right: 0; left: 0; border-top: 1px solid var(--alloy-40); opacity: .6; pointer-events: none; }
 .flap-cell > span { grid-area: 1 / 1; transform-origin: center; }
 .flap-changing .flap-old { animation: flap-old .23s var(--ease-out) var(--flap-delay) both; }
 .flap-changing .flap-roll { animation: flap-roll .23s var(--ease-out) var(--flap-delay) both; }

@@ -13,7 +13,7 @@ Start in **Demo Mode → Play 90 seconds**. The controls stay live. The timing b
 | 1:06 | Sponsor withdrawal | “Remove the projected sponsorship. The cash margin shrinks. The remaining software credits can’t pay for travel.” |
 | 1:17 | After graduation | “Compare the same starting campuses after our team leaves. Does a local lead have the time, money and notes to keep going?” |
 
-At 1:30, let the closing lines sit before returning to the workspace.
+The timer pauses when you use a workspace control. Choose **Resume** to continue; expand the chapter number for the cue, restart and fullscreen controls.
 
 ## A longer walkthrough (6–9 minutes)
 

@@ -1,9 +1,10 @@
 import { animate, useReducedMotion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 export function AcademicClock({ calendarMonth }: { calendarMonth: number }) {
   const reduced = useReducedMotion()
   const hand = useRef<SVGLineElement>(null)
+  const dial = useId().replaceAll(':','')
   const angle = useRef(calendarMonth * 30)
   useEffect(() => {
     const node = hand.current
@@ -22,7 +23,20 @@ export function AcademicClock({ calendarMonth }: { calendarMonth: number }) {
   }, [calendarMonth, reduced])
   return <figure className="station-clock" aria-hidden="true">
     <svg viewBox="0 0 176 176">
-      <circle cx="88" cy="88" r="81" className="clock-face" />
+      <defs>
+        <linearGradient id={`${dial}-bezel`} x1=".1" x2=".9" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stopColor="#f6faff"/><stop offset=".19" stopColor="#657582"/><stop offset=".33" stopColor="#e1e9ef"/><stop offset=".5" stopColor="#435360"/><stop offset=".77" stopColor="#aebdc7"/><stop offset="1" stopColor="#273540"/>
+        </linearGradient>
+        <radialGradient id={`${dial}-enamel`} cx=".33" cy=".2" r=".92">
+          <stop stopColor="#537594"/><stop offset=".51" stopColor="#233e58"/><stop offset="1" stopColor="#101d2b"/>
+        </radialGradient>
+        <linearGradient id={`${dial}-crystal`} x1="0" y1="0" x2=".86" y2="1">
+          <stop stopColor="#eff8ff" stopOpacity=".21"/><stop offset=".39" stopColor="#e3effb" stopOpacity=".04"/><stop offset=".41" stopColor="#f0f8ff" stopOpacity=".013"/><stop offset=".83" stopColor="#31455e" stopOpacity=".06"/><stop offset="1" stopColor="#abd0ef" stopOpacity=".23"/>
+        </linearGradient>
+      </defs>
+      <circle cx="88" cy="89" r="83" fill="#080e13"/>
+      <circle cx="88" cy="88" r="82" fill={`url(#${dial}-bezel)`}/>
+      <circle cx="88" cy="88" r="78.5" fill={`url(#${dial}-enamel)`} stroke="#132231"/>
       <circle cx="88" cy="88" r="74" className="sim-dial-rim" />
       {Array.from({ length: 60 }, (_, i) => <line key={i} x1="88" x2="88" y1="15" y2="17.5"
         className="sim-dial-notch" transform={`rotate(${i * 6} 88 88)`} />)}
@@ -34,6 +48,8 @@ export function AcademicClock({ calendarMonth }: { calendarMonth: number }) {
         textAnchor="middle" dominantBaseline="central">{label}</text>)}
       <line ref={hand} x1="88" x2="88" y1="101" y2="41" className="clock-hand" transform={`rotate(${angle.current} 88 88)`} />
       <circle cx="88" cy="88" r="6" className="clock-center" />
+      <circle cx="88" cy="88" r="2.8" fill={`url(#${dial}-bezel)`}/>
+      <circle cx="88" cy="88" r="78" fill={`url(#${dial}-crystal)`} />
     </svg>
   </figure>
 }

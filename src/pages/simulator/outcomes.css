@@ -1,5 +1,5 @@
 .outcome {
-  --out-ink:#192b32;--out-ground:#eaede7;--out-rule:#9da9a7;
+  --out-ink:var(--graphite);--out-ground:var(--ceramic);--out-rule:#9da9b1;
   scroll-margin-top:calc(var(--nav-height) + 1rem);background:var(--out-ground);color:var(--out-ink);
   margin:2rem 0 0;padding:clamp(1.3rem,3.1vw,3.5rem);font-family:var(--poster);color-scheme:light
 }
@@ -18,7 +18,7 @@
 .outcome-readout dd{font:550 clamp(2.3rem,4.5vw,4.75rem)/1 var(--poster);font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:0}
 .outcome-readout dt{font-size:clamp(.95rem,1.1vw,1.25rem)}
 .outcome [data-world=baseline]{color:#526269}
-.outcome [data-world=onRamp]{color:#235b48}
+.outcome [data-world=onRamp]{color:var(--optical-blue)}
 .outcome-chart{position:relative}
 .outcome-chart svg{display:block;width:100%;height:clamp(8rem,21svh,15rem);overflow:visible}
 .outcome-chart path{fill:none;vector-effect:non-scaling-stroke}
@@ -29,7 +29,12 @@
 .outcome-rule{stroke:var(--out-rule);stroke-width:1}
 .outcome-cursor{stroke:#405356;stroke-dasharray:1 4}
 .outcome-scrub{display:block;padding-inline:1%;line-height:1}
-.outcome-scrub input{display:block;width:100%;margin:0;height:1.4rem;accent-color:#274d45;cursor:ew-resize}
+.outcome-scrub input{appearance:none;display:block;width:100%;margin:0;height:2rem;background:transparent;cursor:ew-resize;--lens-thumb:radial-gradient(ellipse at 36% 21%,#fff9 0%,#fff2 32%,transparent 68%),linear-gradient(155deg,#a5d5fc,#507593 42%,#254766 73%,#a9d7ff)}
+.outcome-scrub input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#73818d;box-shadow:inset 0 1px 1px #14283b99,0 1px white}
+.outcome-scrub input::-moz-range-track{height:4px;border-radius:2px;background:#73818d}
+.outcome-scrub input::-webkit-slider-thumb{appearance:none;margin-top:-10px;width:30px;height:24px;border-radius:9px;background:var(--lens-thumb);border:1px solid #506c84;box-shadow:inset 0 1px 1px #fff,0 2px 3px #14233455}
+.outcome-scrub input::-moz-range-thumb{width:30px;height:24px;border-radius:9px;background:var(--lens-thumb);border:1px solid #506c84;box-shadow:inset 0 1px 1px white,0 2px 3px #14233455}
+@media(forced-colors:active){.outcome-scrub input{appearance:auto}}
 .outcome-dates,.outcome-meta{font-size:.9rem}
 .outcome-dates{position:relative;margin-top:.4rem}
 .outcome-dates span:nth-child(2){position:absolute;left:52.6%;transform:translateX(-50%)}

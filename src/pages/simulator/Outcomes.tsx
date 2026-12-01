@@ -1,12 +1,11 @@
 import { useId, useMemo, useState } from 'react'
-import { academicDate, blockLabels, continuityVerdict, MAX_MONTH, RECENT_SERVICE_MONTHS, teamDepartures, worldIds } from '../../engine/simulator'
+import { academicDate, blockLabels, continuityVerdict, MAX_MONTH, RECENT_SERVICE_MONTHS, teamDepartures, worldIds, worldNames } from '../../engine/simulator'
 import type { Snapshot, World } from '../../engine/simulator'
 import { Prov } from '../../ui/Prov'
 import { ResourceLedger, shortDate } from './Network'
 import './outcomes.css'
 
 const graduation = teamDepartures[teamDepartures.length - 1].month
-const names = { baseline: 'Without On-Ramp', onRamp: 'With On-Ramp' }
 const metrics = {mentors:'New mentors', campuses:'Locally led campuses', reuse:'Workshops reusing the kit'} as const
 type Metric = keyof typeof metrics
 const dateOf = (m:number) => shortDate.format(academicDate(m).date)
@@ -36,7 +35,7 @@ export function Outcomes({month,histories,sponsor,seek,change}: {
     </div>
     <div className="outcome-instrument">
       <dl className="outcome-readout" aria-label={`${metrics[metric]} at ${dateOf(month)}`}>
-        {worldIds.map(w=><div key={w} data-world={w}><dt>{names[w]}</dt><dd>{month<graduation?'—':series[w][month][metric]}</dd></div>)}
+        {worldIds.map(w=><div key={w} data-world={w}><dt>{worldNames[w]}</dt><dd>{month<graduation?'—':series[w][month][metric]}</dd></div>)}
       </dl>
       <div className="outcome-chart">
         <svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none">
@@ -55,7 +54,7 @@ export function Outcomes({month,histories,sponsor,seek,change}: {
       {sponsor!==undefined&&<span>Sponsor cash · ${sponsor.toLocaleString('en-US')}/year in both futures{sponsor?' (override)':''}.</span>}
     </div>
     <details className="outcome-record"><summary>Inspect model</summary>
-      <label>Scenario <select value={record} onChange={e=>setRecord(e.currentTarget.value as World)}>{worldIds.map(w=><option key={w} value={w}>{names[w]}</option>)}</select></label>
+      <label>Scenario <select aria-label="Scenario" value={record} onChange={e=>setRecord(e.currentTarget.value as World)}>{worldIds.map(w=><option key={w} value={w}>{worldNames[w]}</option>)}</select></label>
       <p>{metric==='campuses'?`Counts locally led sites with a workshop in the last ${RECENT_SERVICE_MONTHS} months and no current stoppage.`:`Counts ${metric==='mentors'?'builders becoming mentors':'workshops using existing curriculum'} from ${dateOf(graduation)} onward.`}</p>
       <details><summary>Campus workshop history</summary><ul className="sim-handover-register">
         {details.campusService.map(c=><li key={c.id}><strong>{c.name}</strong><span>{c.staffing}{c.host?` · ${c.host}`:''}</span>
@@ -63,7 +62,7 @@ export function Outcomes({month,histories,sponsor,seek,change}: {
           <span>{c.lastLocalWorkshop===null?'No locally delivered workshop':`Local workshop: ${dateOf(c.lastLocalWorkshop)}${c.recent?' · Recent service':''}`}</span>
           <span>Current limit: {c.limit?blockLabels[c.limit]:'None'}</span><span>{c.workshops} workshops to date</span></li>)}
       </ul></details>
-      <details><summary>Resources and constraints</summary><ResourceLedger history={histories[record]} month={month} label={names[record]}/>
+      <details><summary>Resources and constraints</summary><ResourceLedger history={histories[record]} month={month} label={worldNames[record]}/>
         <ul>{details.interventions.map(r=><li key={r}>{r}</li>)}</ul>
       </details>
     </details>

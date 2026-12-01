@@ -1,3 +1,6 @@
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { useEffect } from 'react'
+import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { blockers } from '../../data/student'
 import { cohortStages, outstandingMentorRequests } from '../../state/slices/campus'
@@ -12,6 +15,18 @@ const interventions = {
   'credits-expired': 'Re-run the build prompt with paper or a free tool. Confirm access before the next session.',
   'no-laptop': 'Offer a paper version and pair the builder with someone who can share a screen.',
   feedback: 'Ask for a short written reaction before scheduling a meeting.',
+}
+
+function Tick({ value }: { value: number }) {
+  const reduced = useReducedMotion()
+  const n = useMotionValue(reduced ? value : 0)
+  const text = useTransform(n, (v) => String(Math.round(v)))
+  useEffect(() => {
+    if (reduced) { n.set(value); return }
+    const run = animate(n, value, { duration: .9, ease: [.2, .8, .2, 1] })
+    return () => run.stop()
+  }, [n, reduced, value])
+  return <><span className="sr-only">{value}</span><motion.span aria-hidden="true">{text}</motion.span></>
 }
 
 export function Cohort() {
@@ -52,29 +67,35 @@ export function Cohort() {
         <option value="all">All campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
     </header>
-    <div className="campus-panel cohort-flow">
-      <h3 className="campus-plate mono">Current stop / {rows.length} students <Prov kind="synthetic" /></h3>
+    <div className="roster-stage" style={{ '--at': selected } as CSSProperties}>
+      <p className="roster-total mono">{rows.length} students <Prov kind="synthetic" /></p>
       <ol className="cohort-line">{cohortStages.map(({ id, label }, index) => {
         const count = rows.filter((row) => row.stage === id).length
-        return <li key={id}><button type="button" aria-pressed={index === selected} onClick={() => select(campusId, id)}>
-          <span className="cohort-count mono">{count}</span><span className="track-disc">
+        return <li key={id} style={{ '--i': index } as CSSProperties}><button type="button" aria-pressed={index === selected} onClick={() => select(campusId, id)}>
+          {index === selected && <motion.i layoutId="roster-lens" className="roster-lens" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+          <span className="cohort-count"><Tick value={count} /></span><span className="track-disc">
             {studentVisible && id === cohort.find((row) => row.id === student.profile.id && row.campusId === student.profile.campusId)?.stage &&
               <Ripple match={(e) => e.source === 'student' && ['student.milestone.completed', 'student.mentor.requested', 'student.check-in.logged'].includes(e.type)} />}
           </span><strong>{label}</strong>
         </button></li>
       })}</ol>
     </div>
-    <div className="campus-split cohort-detail">
-      <div className="campus-panel">
-        <h3 className="campus-plate mono">{cohortStages[selected].label} <Prov kind="synthetic" /></h3>
-        <div className="campus-fields"><p>{cohortStages[selected].prompt}</p>
-          {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={JSON.stringify([row.campusId, row.id])}
-            aria-current={row === focused ? 'true' : undefined}><strong>{row.name}</strong>
-            <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}
-              {row.stage === 'validated' && row.mentorOffered && ' · offered to mentor'}</span></li>)}</ul> : <p>No students at this stop.</p>}
-        </div>
+    <div className={'cohort-detail' + (requests.length || supportRows.length ? ' campus-split' : '')}>
+      <div className="roster-people">
+        <p>{cohortStages[selected].prompt}</p>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {atStop.length ? <motion.ul key={selected} className="roster-chips" initial="out" animate="in" exit="out"
+            variants={{ in: { transition: { staggerChildren: .05 } }, out: {} }}>
+            {atStop.map((row) => <motion.li key={JSON.stringify([row.campusId, row.id])} aria-current={row === focused ? 'true' : undefined}
+              variants={{ out: { opacity: 0, y: 18, scale: .92, filter: 'blur(6px)' }, in: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' } }}
+              transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
+              <i aria-hidden="true">{row.name.slice(0, 1)}</i><strong>{row.name}</strong>
+              <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}
+                {row.stage === 'validated' && row.mentorOffered && ' · offered to mentor'}</span></motion.li>)}
+          </motion.ul> : <motion.p key={'none' + selected} className="roster-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>No students at this stop.</motion.p>}
+        </AnimatePresence>
       </div>
-      <aside className="campus-panel">
+      {(requests.length > 0 || supportRows.length > 0) && <aside className="campus-panel">
         <h3 className="campus-plate mono">Support desk <Prov kind="synthetic" /></h3>
         <div className="campus-fields">
           {supportRows.map((row) => <div key={JSON.stringify([row.campusId, row.id])} className="campus-support">
@@ -95,9 +116,8 @@ export function Cohort() {
               </Button>
             </div>
           })}
-          {!requests.length && !supportRows.length && <p>No blockers, check-ins or mentor requests are logged for this selection.</p>}
         </div>
-      </aside>
+      </aside>}
     </div>
     <MentorLog campusId={campusId} />
   </section>

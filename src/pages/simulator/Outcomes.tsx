@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { academicDate, blockLabels, continuityVerdict, MAX_MONTH, RECENT_SERVICE_MONTHS, teamDepartures, worldIds, worldNames } from '../../engine/simulator'
 import type { Snapshot, World } from '../../engine/simulator'
 import { Prov } from '../../ui/Prov'
@@ -44,7 +44,18 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
         {worldIds.map(w=><div key={w} data-world={w}><dt>{worldNames[w]}</dt><dd>{series[w][shown][metric]}</dd></div>)}
       </dl>
       <p className="outcome-when mono">{month<graduation?`Projected · ${dateOf(shown)}`:dateOf(shown)}</p>
-      <div className="outcome-chart" ref={chart} data-seen={seen}>
+      <div className="outcome-chart" ref={chart} data-seen={seen}
+        onPointerMove={e=>{
+          if(e.pointerType==='touch')return
+          const box=e.currentTarget.getBoundingClientRect(), el=e.currentTarget
+          el.style.setProperty('--ry',((e.clientX-box.left)/box.width-.5)*26+'deg')
+          el.style.setProperty('--rx',(.5-(e.clientY-box.top)/box.height)*14+'deg')
+        }} onPointerLeave={e=>{e.currentTarget.style.removeProperty('--ry');e.currentTarget.style.removeProperty('--rx')}}>
+        <div className="outcome-3d">
+        <i className="outcome-floor" aria-hidden="true"/>
+        {[6,5,4,3,2,1].map(k=><svg key={k} className="outcome-depth" aria-hidden="true" data-motion="own" style={{'--z':k} as CSSProperties} viewBox="0 0 600 160" preserveAspectRatio="none">
+          {worldIds.map(w=><path key={w} data-world={w} className="outcome-path" clipPath={`url(#${clip})`} d={path(w)}/>)}
+        </svg>)}
         <svg aria-hidden="true" data-motion="own" viewBox="0 0 600 160" preserveAspectRatio="none"
           onPointerMove={e=>{
             if(e.pointerType==='touch')return
@@ -66,6 +77,7 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
           <path className="outcome-cursor" d={`M${x(month)} 4V153`}/>
           {probe!==null&&<path className="outcome-probe" d={`M${x(probe)} 4V153`}/>}
         </svg>
+        </div>
         {probe!==null&&<div className="outcome-probe-chip" aria-hidden="true" style={{left:`${x(probe)/6}%`}} data-side={probe>MAX_MONTH*.8?'left':'right'}>
           {worldIds.map(w=><b key={w} data-world={w}>{series[w][probe][metric]}</b>)}<span>{dateOf(probe)}</span>
         </div>}

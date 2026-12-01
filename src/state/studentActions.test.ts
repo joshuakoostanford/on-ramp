@@ -3,7 +3,7 @@ import { mayaProfile } from '../data/student'
 import { planRoute } from '../engine/routeEngine'
 import { beginStudent, chooseProblem, logCheckIn, logRouteAction, reopenRoute, requestMentor, toggleBlocker } from './studentActions'
 import { useOnRamp } from './store'
-import { recordExternalWork } from './slices/student'
+import { projectStudio, recordExternalWork, savePrototype } from './slices/student'
 
 const state = useOnRamp.getState
 beforeEach(() => state().resetDemo())
@@ -47,6 +47,16 @@ describe('student studio events', () => {
     expect(state().student.checkIns).toHaveLength(1)
     expect(state().student.mentorRequests).toHaveLength(1)
     expect(state().events.at(-1)).toMatchObject({ type: 'student.mentor.requested', source: 'student', payload: { campusId: 'foothill' } })
+  })
+
+  it('recovers a prototype built before the first Radar selection', () => {
+    beginStudent({ ...mayaProfile, hasIdea: false })
+    const brief = projectStudio(state().student).brief
+    expect(savePrototype({ ...brief, site: { ...brief.site, audience: 'Neighbors', promise: 'Share tools' } }, '')).toBe(true)
+    const previous = structuredClone(state().student)
+    chooseProblem({ id: 'reuse', title: 'Share move-out items', category: 'environment', people: 'Neighbors' })
+    expect(reopenRoute(state().savedRoutes[0].id)).toBe(true)
+    expect(state().student).toEqual(previous)
   })
 
   it('saves and reopens projects without rolling back campus time or losing the other route', () => {

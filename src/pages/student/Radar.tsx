@@ -6,7 +6,7 @@ import type { ProblemBrief } from '../../data/problems'
 import { interests, timeBlocks } from '../../data/student'
 import type { Category, Experience } from '../../data/student'
 import { radarFit } from '../../engine/radar'
-import { chooseProblem } from '../../state/studentActions'
+import { chooseProblem, hasRouteWork } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
@@ -29,7 +29,7 @@ export function Radar() {
 
   function start() {
     if (!brief) return
-    if (Object.keys(student.routeProgress.completed).length && student.problemId !== brief.id && !confirmSwitch) {
+    if (hasRouteWork(student) && student.problemId !== brief.id && !confirmSwitch) {
       setConfirmSwitch(true)
       return
     }

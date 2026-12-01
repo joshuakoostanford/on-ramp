@@ -11,6 +11,11 @@ type Student = typeof seed.student
 const routeIds = (path: RouteStop[]) => path.map(({ variant }) => variant.id)
 const emptyProgress = (day: number): RouteProgress => ({ completed: {}, steps: {}, lastActiveDay: day })
 type RouteWorkspace = Pick<AppState, 'clock' | 'savedRoutes' | 'student'>
+export function hasRouteWork(student: RouteWorkspace['student']) {
+  return Boolean(student.studio || student.checkIns.length || student.mentorRequests.length || student.blockers.length ||
+    student.validation.length || student.portfolio.length || Object.keys(student.routeProgress.completed).length ||
+    Object.keys(student.routeProgress.steps).length)
+}
 function stashRoute({ savedRoutes, clock, student }: RouteWorkspace) {
   return { id: 1 + savedRoutes.reduce((highest, r) => Math.max(highest, r.id), 0), day: clock.simDay, student }
 }
@@ -61,7 +66,7 @@ export function chooseProblem(problem: { id: string; title: string; category: St
     const { student, clock } = s
     const profile: StudentProfile = { ...student.profile, category: problem.category, goal: problem.title, hasIdea: true, startedDay: clock.simDay }
     const routeProgress = emptyProgress(clock.simDay)
-    return { savedRoutes: student.profile.hasIdea ? [stashRoute(s), ...s.savedRoutes] : s.savedRoutes, student: {
+    return { savedRoutes: student.profile.hasIdea || hasRouteWork(student) ? [stashRoute(s), ...s.savedRoutes] : s.savedRoutes, student: {
       ...student, studio: undefined, profile, routeProgress, progress: {}, blockers: [], checkIns: [], validation: [], portfolio: [], mentorRequests: [], mentorStatus: 'not-started', problemId: problem.id,
       route: routeIds(planRoute(profile, routeProgress, clock).path),
       project: { id: problem.id, name: projectTemplates[problem.category].name, summary: problem.title, audience: problem.people, provenance: profile.provenance },

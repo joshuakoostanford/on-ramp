@@ -120,3 +120,15 @@
   .obs-intro { gap: 1.8rem; }
   .obs-model-split { gap: 1.5rem; }
 }
+
+.participation-study { max-width: 110rem; }
+.participation-study .obs-intro { display: block; padding: clamp(1.6rem, 4.7vh, 4rem) 0 1.5rem; }
+.participation-study .obs-intro h2 { font: 600 clamp(2.6rem, 5vw, 6.2rem)/1 var(--poster); letter-spacing: -.056em; }
+.participation-study .obs-strip { border-bottom: 0; }
+.participation-study .obs-flow { background: transparent; padding-block: 1.3rem 1.5rem; }
+.participation-study .obs-branch-loss { background: var(--surface); }
+.participation-study .obs-flow-chart svg { height: clamp(96px, 16vh, 170px); }
+.participation-study .obs-flow-select button { min-height: 4.8rem; }
+.participation-study .obs-flow-chart .prov { display: none; }
+.participation-study .obs-strip-key, .participation-study .obs-flow-key { text-transform: none; letter-spacing: .015em; font-size: .84rem; }
+.participation-study .obs-flow-detail { border-top: 0; }

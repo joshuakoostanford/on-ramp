@@ -1,10 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
-import { Button } from '../../ui/Button'
-import { SignBand } from '../../ui/SignBand'
+import { StudioBar } from '../StudioBar'
 import { RouteShell } from '../RouteShell'
 import { Flow } from './Flow'
 import { Longitudinal, Multiplier, Theory } from './Models'
-import { BranchNav } from './Readouts'
 
 const links = [
   ['/observatory', 'Impact flow'],
@@ -15,8 +13,7 @@ const links = [
 
 export default function ObservatoryPage() {
   return <main id="main-content" className="obs-studio">
-    <SignBand code="O" title="Impact Observatory" actions={<Button to="/finance" variant="quiet">Financial Lab ↗</Button>} />
-    <BranchNav label="Evidence line" links={links} />
+    <StudioBar code="O" title="Impact Observatory" links={[...links, ['/finance', 'Financial Lab']]} />
     <Routes>
       <Route index element={<Flow />} />
       <Route path="longitudinal" element={<Longitudinal />} />

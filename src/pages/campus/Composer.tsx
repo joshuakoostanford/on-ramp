@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { addWorkshopModule, arrangeWorkshopModules, workshopModuleOptions, workshopTimeline } from '../../engine/workshopComposer'
 import type { WorkshopBrief, WorkshopModule, WorkshopModuleId, WorkshopProgram } from '../../engine/workshopComposer'
@@ -27,7 +27,9 @@ export function Composer() {
   const undo = useOnRamp((s) => Boolean(s.campusDraftUndo[plan?.station.id ?? '']))
   const program = plan?.curriculum ?? draft
   const [brief, setBrief] = useState(program.brief)
-  const [selected, setSelected] = useState(program.modules[0].id)
+  const [selected, setSelected] = useState<string | null>(null)
+  const briefFold = useRef<HTMLDetailsElement>(null)
+  const libraryFold = useRef<HTMLDetailsElement>(null)
   const [libraryId, setLibraryId] = useState<WorkshopModuleId | ''>('')
   const timeline = workshopTimeline(program.modules)
   const module = timeline.find((stop) => stop.id === selected) ?? timeline[0]
@@ -56,19 +58,26 @@ export function Composer() {
     setSelected(libraryId)
     setLibraryId('')
     save(next, 'campus.workshop.modules.changed', 'added')
+    if (libraryFold.current) libraryFold.current.open = false
+    requestAnimationFrame(() => document.getElementById('edit-' + libraryId)?.querySelector('input')?.focus())
   }
   return <section className="campus-content composer-workspace">
     <header className="campus-heading">
-      <div><h2>Workshop composer</h2>{plan && <p>Curriculum for {plan.station.name} <Prov kind="illustrative" /></p>}</div>
-      <Button variant="quiet" to={plan ? '/campus/kit/expansion/' + plan.station.id : '/campus/kit'}>Preview workshop kit →</Button>
+      <div><h2 className="mono">Workshop composer <Prov kind="illustrative" /></h2>{plan && <p>{plan.station.name}</p>}</div>
+      <Button variant="quiet" to={plan ? '/campus/kit/expansion/' + plan.station.id : '/campus/kit'}>Preview workshop kit</Button>
     </header>
-    <div className="campus-split composer-split">
+    <div className="composer-title-row">
+      <WorkshopTitle title={program.title} key={program.title} save={(title) => save({ ...program, title }, 'campus.workshop.edited', 'title')} />
+      <p className="mono composer-total" aria-live="polite">{total} / {program.brief.duration} min</p>
+    </div>
+    <details className="studio-fold" ref={briefFold}><summary>Workshop brief</summary>
       <form className="campus-panel campus-form" onSubmit={(event) => {
         event.preventDefault()
         const next = regenerateCampusDraft(brief, plan?.station.id ?? null)
         setBrief(next.brief)
+        setSelected(null)
+        if (briefFold.current) briefFold.current.open = false
       }}>
-        <h3 className="campus-plate mono">Workshop brief <Prov kind="illustrative" /></h3>
         <div className="campus-fields composer-brief">
           <div className="campus-paired">
             <label>Minutes <input type="number" min="20" max="180" required value={brief.duration || ''} onChange={(e) => updateBrief('duration', e.target.valueAsNumber)} /></label>
@@ -79,15 +88,11 @@ export function Composer() {
           </select></label>
           <label>Tools on hand <input value={brief.tools} onChange={(e) => updateBrief('tools', e.target.value)} /></label>
           <label>Learning objective <textarea rows={2} value={brief.objective} onChange={(e) => updateBrief('objective', e.target.value)} /></label>
-          <Button type="submit">Generate timetable →</Button>
+          <Button type="submit">Generate timetable</Button>
         </div>
       </form>
-      <div className="campus-panel composer-timetable">
-        <h3 className="campus-plate mono">Program timetable <Prov kind="illustrative" /></h3>
-        <div className="composer-title-row">
-          <WorkshopTitle title={program.title} key={program.title} save={(title) => save({ ...program, title }, 'campus.workshop.edited', 'title')} />
-          <p className="mono composer-total" aria-live="polite">{total} of {program.brief.duration} min <Prov kind="illustrative" /></p>
-        </div>
+    </details>
+    <div className="composer-timetable">
         {undo && <div className="composer-undo">
           <p role="status">A new timetable replaced the previous draft.</p>
           <Button variant="quiet" onClick={() => {
@@ -95,14 +100,35 @@ export function Composer() {
             if (restored) setBrief(restored.brief)
           }}>Undo</Button>
         </div>}
-        <div className="composer-program">
-          <div className="composer-agenda">
-            <p className="mono composer-column-label">Elapsed / Timetable stop</p>
-            <ol className="campus-tracklist">
-              {timeline.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === module.id} onClick={() => setSelected(item.id)}>
-                <span className="track-disc" /><span className="mono">{String(item.start).padStart(2, '0')} MIN</span><strong>{item.title}</strong>
-              </button></li>)}
-            </ol>
+      <ol className="composer-score" aria-label="Program timetable">
+        {timeline.map(item => <li key={item.id}>
+          <button type="button" aria-expanded={selected === item.id} aria-controls={'edit-' + item.id}
+            onClick={() => setSelected(selected === item.id ? null : item.id)}>
+            <span className="mono">{String(item.start).padStart(2, '0')}–{String(item.end).padStart(2, '0')} min</span>
+            <strong>{item.title}</strong><span aria-hidden="true">{selected === item.id ? '−' : '+'}</span>
+          </button>
+          <div id={'edit-' + item.id} hidden={selected !== item.id}>
+            {selected === item.id && (
+              <div className="campus-fields composer-edit" key={module.id}>
+                <div className="campus-paired">
+                  <label>Stop name<input defaultValue={module.title} key={module.title}
+                    onBlur={(e) => { const title = e.target.value.trim() || module.title; e.target.value = title; editModule('title', title) }} /></label>
+                  <label>Stop minutes<input type="number" min="1" max="180" defaultValue={module.minutes} key={module.minutes}
+                    onBlur={(e) => { const minutes = e.target.valueAsNumber; if (e.target.validity.valid && Number.isInteger(minutes)) editModule('minutes', minutes); else e.target.value = String(module.minutes) }} /></label>
+                </div>
+                {fields.map(([key, title]) => <label key={key}>{title}<textarea rows={2} defaultValue={module[key]} key={module[key]}
+                  onBlur={(e) => editModule(key, e.target.value.trim())} /></label>)}
+                <div className="campus-inline composer-order">
+                  <Button variant="quiet" disabled={index === 0} onClick={() => arrange('earlier')}>Move earlier</Button>
+                  <Button variant="quiet" disabled={index === timeline.length - 1} onClick={() => arrange('later')}>Move later</Button>
+                  <Button variant="quiet" disabled={timeline.length === 1} onClick={() => arrange('remove')}>Remove stop</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </li>)}
+      </ol>
+      <details ref={libraryFold} className="studio-fold"><summary>Add a module</summary>
             <div className="campus-inline composer-library">
               <label>Module library<select value={libraryId} onChange={(event) => setLibraryId(event.target.value as WorkshopModuleId | '')}>
                 <option value="">Choose a module</option>
@@ -110,28 +136,13 @@ export function Composer() {
               </select></label>
               <Button variant="quiet" disabled={!libraryId} onClick={addModule}>Add module</Button>
             </div>
-          </div>
-          <div className="campus-fields composer-edit" key={module.id}>
-            <div className="campus-paired">
-              <label>Stop name<input defaultValue={module.title} key={module.title}
-                onBlur={(e) => { const title = e.target.value.trim() || module.title; e.target.value = title; editModule('title', title) }} /></label>
-              <label>Stop minutes<input type="number" min="1" max="180" defaultValue={module.minutes} key={module.minutes}
-                onBlur={(e) => { const minutes = e.target.valueAsNumber; if (e.target.validity.valid && Number.isInteger(minutes)) editModule('minutes', minutes); else e.target.value = String(module.minutes) }} /></label>
-            </div>
-            {fields.map(([key, title]) => <label key={key}>{title}<textarea rows={2} defaultValue={module[key]} key={module[key]}
-              onBlur={(e) => editModule(key, e.target.value.trim())} /></label>)}
-            <div className="campus-inline composer-order">
-              <Button variant="quiet" disabled={index === 0} onClick={() => arrange('earlier')}>Move earlier</Button>
-              <Button variant="quiet" disabled={index === timeline.length - 1} onClick={() => arrange('later')}>Move later</Button>
-              <Button variant="quiet" disabled={timeline.length === 1} onClick={() => arrange('remove')}>Remove stop</Button>
-            </div>
-          </div>
-        </div>
+      </details>
+      <details className="studio-fold"><summary>Follow-up plan</summary>
         <label className="campus-field composer-follow">Follow-up plan
           <textarea rows={2} key={program.followUp} defaultValue={program.followUp}
             onBlur={(e) => { if (e.target.value.trim() !== program.followUp) save({ ...program, followUp: e.target.value.trim() }, 'campus.workshop.edited', 'follow-up') }} />
         </label>
-      </div>
+      </details>
     </div>
   </section>
 }

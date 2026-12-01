@@ -2,7 +2,7 @@ import { geoMercator, geoPath } from 'd3-geo'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import counties from '../../data/geo/bay-counties.json'
 import type { Campus, CampusStatus } from '../../data/seed'
 import { campusLeadership, networkSignal, replicationRoutes } from '../../state/slices/mission'
@@ -77,6 +77,13 @@ function SignalBlocks({ path, delay }: { path: string; delay: number }) {
 export function Network() {
   const [params, setParams] = useSearchParams()
   const [mode, setMode] = useState<Mode>(() => params.get('view') === 'people' ? 'Organization' : 'Geographic')
+  const { key: visit } = useLocation()
+  const [file, setFile] = useState<{ visit: string; open: boolean }>()
+  const inspect = file?.visit === visit ? file.open : params.has('campus') && params.get('view') !== 'people'
+  const setInspect = (open: boolean) => setFile({ visit, open })
+  useEffect(() => {
+    if (params.get('view') === 'people') setMode('Organization')
+  }, [params])
   const reduced = useReducedMotion()
   const realCampuses = useOnRamp((state) => state.campuses)
   const cohort = useOnRamp((state) => state.cohort)
@@ -155,6 +162,7 @@ export function Network() {
   const midtermDeparture = departure?.workshops.some(({ id, status }) => id === 'alvin-planned' && status === 'planned')
 
   function choose(id: string) {
+    setInspect(true)
     if (id === selected.id) return
     setPulse(undefined)
     setParams({ campus: id })
@@ -174,9 +182,10 @@ export function Network() {
             emit('mission.network.viewed', 'mission', { view })
           }}>{view}</button>)}
         </div>
+        <button type="button" className="mc-campus-file" id="campus-file-toggle" aria-expanded={inspect} onClick={() => setInspect(!inspect)}>{selected.name} record</button>
         <span className="mono mc-map-id">{stageLabels[mode]} <Prov kind="illustrative" /></span>
       </div>
-      <div className="mc-network-grid">
+      <div className="mc-network-grid" data-inspecting={inspect}>
         <div className="mc-map-view">
           <svg viewBox={`0 0 1024 ${height}`} aria-labelledby="network-title network-desc">
             <title id="network-title">Campus network</title>
@@ -251,7 +260,8 @@ export function Network() {
             {mode === 'Geographic' && <span className="mono mc-map-source">Boundaries / US Census</span>}
           </div>
         </div>
-        <motion.aside layout={reduced ? false : 'size'} className="mc-station-detail" aria-label="Selected campus">
+        {inspect && <aside className="mc-station-detail" aria-label="Selected campus">
+          <button type="button" className="mc-close-file" onClick={() => { setInspect(false); document.getElementById('campus-file-toggle')?.focus() }}>Close record ×</button>
           <p className="mono mc-kicker">{status[selected.status]} campus</p>
           <h3>{selected.name}</h3>
           <p className="mc-muted">{selected.city ?? 'Location not verified'}{selected.status === 'illustrative-new' && ' · Example only'}</p>
@@ -269,9 +279,10 @@ export function Network() {
             <div><dt>Resource distribution</dt><dd>{selectedAllocation.length ? <Link to="/mission/allocation">View active allocation →</Link> : 'No demo allocation yet'}</dd></div>
           </dl>
           {selected.status === 'prospective' && <Link className="mc-text-link" to="/mission/expansion">Compare expansion candidates →</Link>}
-        </motion.aside>
+        </aside>}
       </div>
     </div>
+    <details className="studio-fold mc-log-fold"><summary>Workshop schedule &amp; signal log</summary>
     <div className="mc-dispatch">
       <div><p className="mono mc-kicker">Planned workshops / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
         <p className="mc-muted">{midtermDeparture ? <>Listed in the midterm. Date and delivery not reconfirmed. <Prov kind="documented" /></> : departure ? <>On the demo schedule. Not confirmed. <Prov kind="synthetic" /></> : 'No planned workshops in the record.'}</p></div>
@@ -284,5 +295,6 @@ export function Network() {
         }}>Replay signal →</button>}</div>
         <p aria-live="polite" className="mc-log-text">{signal ? <>{signal.label} · {signal.successor ?? observed?.name}{signal.successor && ` / ${observed?.name}`} <Prov kind={signal.provenance ?? 'synthetic'} /></> : 'Awaiting a network event'}</p></div>
     </div>
+    </details>
   </section>
 }

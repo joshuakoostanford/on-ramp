@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { financeEffects, modelFinance } from '../../engine/finance'
 import { flowReport, hasFollowUpBuild, stages } from '../../engine/impact'
@@ -16,6 +17,7 @@ const STEM = 40
 const branch = (x: number) => diagramPath([[x - 128, STEM], [x - 104, STEM], [x - 56, 88], [x - 12, 88]], 10)
 
 export function Flow() {
+  const stageFile = useRef<HTMLDetailsElement>(null)
   const selected = useOnRamp((state) => state.observatory.flowStage ?? 2)
   const campus = useOnRamp((state) => state.observatory.selectedCampus)
   const campuses = useOnRamp((state) => state.campuses)
@@ -41,7 +43,7 @@ export function Flow() {
   const flow = flowReport(campus, liveStages)
   const here = flow[selected]
   const base = flow[0].count || 1
-  return <section className="obs-content">
+  return <section className="obs-content participation-study">
     <Intro title="Workshop participation" />
     <div className="obs-strip">
       <label className="mono">Campus <select value={campus ?? ''} onChange={(event) => selectCampus(useOnRamp.getState(), event.currentTarget.value || null)}>
@@ -49,11 +51,6 @@ export function Flow() {
       </select></label>
       <span className="obs-strip-key mono">Line weight = participation <Prov kind="synthetic" /></span>
     </div>
-    {effects && <aside className="obs-forecast">
-      <p className="mono">Financial Lab / network-wide scenario</p>
-      <p><FigureValue value={effects.unserved} kind="illustrative" /> waitlisted · <FigureValue value={effects.continuationCapacity} kind="illustrative" /> continuing builders</p>
-      <p>The operating scenario does not change the cohort below.</p>
-    </aside>}
     <figure className="obs-flow" aria-label="Synthetic cohort participation at successive stages">
       <div className="obs-flow-chart">
         <svg viewBox="0 0 1176 112" preserveAspectRatio="none" aria-hidden="true">
@@ -74,13 +71,17 @@ export function Flow() {
         {selected > 0 && here.denominator > 0 && <span className="obs-branch-loss" style={{ left: `${(stations[selected] - 10) / 1176 * 100}%` }}>
           <FigureValue key={here.denominator} value={here.drop} format={(value) => `${Math.round(value)} / ${here.denominator}`} kind="synthetic" />
         </span>}
-        <div className="obs-flow-select">{stages.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === selected} onClick={() => inspectFlowStage(useOnRamp.getState(), i, label)}>
+        <div className="obs-flow-select">{stages.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === selected} onClick={() => {
+          inspectFlowStage(useOnRamp.getState(), i, label)
+          if (stageFile.current) stageFile.current.open = true
+        }}>
           <span className="obs-flow-name">{label}</span>
           <FigureValue value={flow[i].count} kind="synthetic" />
         </button>)}</div>
       </div>
       <figcaption className="obs-flow-key mono">{flow[0].count ? <><span><i /> Reached stage</span><span><i /> Did not advance</span></> : <span>No demo participants at this campus</span>}</figcaption>
     </figure>
+    <details className="studio-fold" ref={stageFile}><summary>{stages[selected].label} · stage record</summary>
     <div className="obs-flow-detail" aria-live="polite">
       <div className="obs-detail-title"><p className="mono"><Stop state="current" /> Selected stage</p><h3>{stages[selected].label}</h3><p>{stages[selected].definition}</p></div>
       <dl className="obs-detail-data">
@@ -90,7 +91,15 @@ export function Flow() {
       </dl>
       <div className="obs-detail-action"><p className="mono">Intervention</p><p>{stages[selected].intervention}</p></div>
     </div>
+    </details>
+    <details className="studio-fold"><summary>Cohort sources{effects && ' & financial scenario'}</summary>
+    {effects && <aside className="obs-forecast">
+      <p className="mono">Financial Lab / network-wide scenario</p>
+      <p><FigureValue value={effects.unserved} kind="illustrative" /> waitlisted · <FigureValue value={effects.continuationCapacity} kind="illustrative" /> continuing builders</p>
+      <p>The operating scenario does not change the cohort below.</p>
+    </aside>}
     <div className="obs-source"><Ripple match={(event) => event.source === 'student' && event.type === 'student.milestone.completed'} />
       Flow includes <FigureValue value={flow[0].count - liveStages.filter((stage) => stage >= 0).length} kind="synthetic" /> fixed example attendees and <FigureValue value={liveStages.filter((stage) => stage >= 0).length} kind="synthetic" /> live demo attendees in this scope. The longitudinal ledger uses the fixed example cohort only.</div>
+    </details>
   </section>
 }

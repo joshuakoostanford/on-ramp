@@ -197,3 +197,28 @@
   .campus-heading { margin-bottom: 1.35rem; }
   .campus-heading h2 { font-size: clamp(3rem, 5vw, 5.8rem); }
 }
+
+.composer-workspace { max-width: 94rem; margin-inline: auto; }
+.composer-workspace .campus-heading { align-items: center; margin-bottom: .8rem; }
+.composer-workspace .campus-heading h2 { font: 600 1rem/1.2 var(--display); letter-spacing: 0; text-transform: none; }
+.composer-workspace .composer-title-row { padding: .5rem 0 1.35rem; align-items: end; }
+.composer-workspace .campus-title-input { font: 610 clamp(2.25rem, 4.65vw, 5.25rem)/.99 var(--poster); letter-spacing: -.061em; }
+.composer-workspace .composer-total { white-space: nowrap; padding-bottom: .4em; }
+.composer-workspace .campus-form { border: 0; }
+.composer-score { list-style: none; margin: 0 0 1rem; padding: 0; }
+.composer-score li { border-top: 1px solid var(--rule); }
+.composer-score li:last-child { border-bottom: 1px solid var(--rule); }
+.composer-score li > button {
+  display: grid; width: 100%; grid-template-columns: minmax(6rem, .23fr) 1fr auto;
+  align-items: baseline; gap: 1rem; padding: .75rem .15rem; text-align: left; color: inherit;
+  background: transparent; border: none; cursor: pointer;
+}
+.composer-score strong { font: 570 clamp(1.22rem, 1.85vw, 2.15rem)/1.14 var(--poster); letter-spacing: -.032em; }
+.composer-score button > .mono { text-transform: none; font-size: .85rem; }
+.composer-score li > button:hover strong, .composer-score li > button[aria-expanded=true] strong { color: var(--green); }
+.composer-score li > button > :last-child { font-size: 1.3rem; }
+.composer-workspace .composer-edit { animation: studio-unfold .34s var(--ease-out); border-left: 2px solid var(--tan); max-width: 58rem; margin: 0 0 1rem; }
+.composer-workspace .composer-library { padding: 0 0 1rem; }
+.composer-workspace .composer-follow { padding-inline: 0; }
+@media (max-width: 960px) { .composer-workspace .composer-brief { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .composer-workspace .composer-brief, .composer-workspace .composer-title-row { grid-template-columns: 1fr; } }

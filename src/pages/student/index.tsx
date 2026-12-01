@@ -1,9 +1,7 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { RouteShell } from '../RouteShell'
-import { SignBand } from '../../ui/SignBand'
+import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
-import { Stop } from '../../ui/Stop'
-import { RouteBullet } from '../../ui/RouteBullet'
 import { useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
@@ -34,15 +32,9 @@ export default function StudentStudio() {
   const setup = pathname.endsWith('/start')
   const home = /^\/student\/?$/.test(pathname)
   return <main id="main-content" className="student-studio">
-    {!setup && <>
-      {home && <SignBand code="S" title="Student Studio" subtitle="Access line" actions={id === 'maya' ? <Button to="/student/start" variant="quiet">Start my own route ↗</Button> : undefined} />}
-      <nav className={`student-branch${home ? '' : ' student-branch-compact'}`} aria-label="Student line stations">
-        {home ? <span className="mono branch-label">S / Student line</span> : <h1 className="branch-label branch-title"><RouteBullet code="S" />Student Studio</h1>}
-        <div>{stations.map(({ path, label }) => <NavLink to={path ? `/student/${path}` : '/student'} end key={label} className="mono">
-          {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{label}</>}
-        </NavLink>)}</div>
-      </nav>
-    </>}
+    {!setup && <StudioBar code="S" title="Student Studio" links={stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
+      {home && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my own route' : 'New route'}</Button>}
+    </StudioBar>}
     <Routes>
       <Route index element={<RouteHome />} />
       <Route path="start" element={<Onboarding />} />

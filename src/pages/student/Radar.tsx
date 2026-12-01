@@ -39,7 +39,7 @@ export function Radar() {
 
   return <section className="student-content radar" aria-labelledby="radar-title">
     <div className="radar-header">
-      <div><p className="mono route-kicker">Problem signals <Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Look for a person to talk to before you decide what to build.</p></div>
+      <div><p className="mono route-kicker">Problem signals <Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Choose a problem to see who you could talk to.</p></div>
       <div className="radar-filters">
         <label className="mono">Interest<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}><option value="all">All interests</option>{interests.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
         <label className="mono">Experience<select value={skill} onChange={(event) => setSkill(event.target.value as Experience)}><option value="none">New to building</option><option value="low">No-code experience</option><option value="code">Can code</option></select></label>
@@ -92,7 +92,7 @@ export function Radar() {
               {confirmSwitch && <p className="radar-confirm" role="status">This starts a new route and replaces your current milestone progress.</p>}
               <Button onClick={start}>{confirmSwitch ? 'Replace my route' : 'Start route from this problem'} <span aria-hidden="true">→</span></Button>
             </> : <>
-              <p className="mono">No signal selected</p><h3>Pick a signal.</h3><p>Each point opens a brief: who’s affected, what to ask, and what you can try.</p>
+              <h3>Choose a point to read the brief</h3>
             </>}
           </motion.div>
         </AnimatePresence>

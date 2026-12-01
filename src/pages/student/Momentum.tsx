@@ -36,7 +36,7 @@ export function Momentum() {
 
   return <section className="student-content momentum" aria-labelledby="momentum-title">
     <div className="momentum-main">
-      <header><p className="mono route-kicker">Follow-up timetable <Prov kind="illustrative" /></p><h2 id="momentum-title">Keep it moving.</h2><p>Check in when you can. The route is still here when you come back.</p></header>
+      <header><p className="mono route-kicker">Follow-up timetable <Prov kind="illustrative" /></p><h2 id="momentum-title">Project check-ins</h2><p>Advance the clock to open a check-in.</p></header>
       <div className="momentum-clock">
         <StationClock day={clock.simDay} term={term} />
         <div><Button variant="quiet" onClick={() => advance(1, 'student')}>Advance a day</Button><Button variant="quiet" onClick={() => advance(7, 'student')}>Advance a week</Button></div>
@@ -71,7 +71,7 @@ export function Momentum() {
       </div>
       <div className="mentor-box">
         <h3>Ask a mentor</h3>
-        {mentor ? <p role="status">Request logged for Campus Studio. No message has been sent.</p> :
+        {mentor ? <p role="status">Saved in Campus Studio. No message sent.</p> :
           <form onSubmit={(event) => { event.preventDefault(); requestMentor(mentorNote); setMentorNote('') }}>
             <label htmlFor="mentor-note">What would you like a second opinion on?</label>
             <input id="mentor-note" value={mentorNote} onChange={(event) => setMentorNote(event.target.value)} maxLength={280} required />

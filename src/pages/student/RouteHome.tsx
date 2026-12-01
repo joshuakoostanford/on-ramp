@@ -28,17 +28,17 @@ export function RouteHome() {
 
   if (!student.profile.hasIdea) {
     return <section className="student-content route-awaiting">
-      <p className="mono">A route starts with a problem</p>
-      <h2>Find something worth changing.</h2>
-      <p>Radar has starting points you can explore before you choose what to build.</p>
+      <p className="mono">Opportunity Radar</p>
+      <h2>Choose a problem</h2>
+      <p>Browse problems by interest, experience and time.</p>
       <Button to="/student/radar">Open Radar ↗</Button>
     </section>
   }
 
   const noticeCopy = {
-    'credits-expired': `Lovable is not on the route now. ${plan.path.find(({ phase }) => phase === 'Prototype')?.label ?? 'Continue at the next stop'}.`,
+    'credits-expired': `Lovable credits expired. ${plan.path.find(({ phase }) => phase === 'Prototype')?.label ?? 'Continue at the next stop'}.`,
     'no-laptop': 'The remaining stops use a phone or paper.',
-    feedback: 'The feedback stop now starts with one message, instead of a meeting.',
+    feedback: 'Ask for feedback by message.',
   }
 
   return <section className="student-content route-home" aria-labelledby="route-title">
@@ -49,7 +49,7 @@ export function RouteHome() {
     </div>
     <div className="route-dispatch">
       <div className="dispatch-board">
-        <div className="dispatch-meta mono"><span><i /> {action ? 'Next departure' : 'End of the line'}</span>{action && <span>{action.minutes} min</span>}</div>
+        <div className="dispatch-meta mono"><span><i /> {action ? 'Next step' : 'All steps finished'}</span>{action && <span>{action.minutes} min</span>}</div>
         <h3><FlapBoard text={action?.title ?? 'Your route is complete.'} /></h3>
         {action && <Button onClick={() => logRouteAction(action)}>{action.finishes ? 'Finish this stop' : 'Log this step'} <span aria-hidden="true">→</span></Button>}
         {!action && <Button to="/student/give">Give it forward <span aria-hidden="true">→</span></Button>}
@@ -62,7 +62,7 @@ export function RouteHome() {
           <p className="mono">Why this step</p>
           <p>{plan.reasons[0]}</p>
           {plan.reasons.slice(1).map((reason) => <p key={reason}>{reason}</p>)}
-          {action && !action.finishes && <p>This is one part of the {action.stop.phase.toLowerCase()} stop. Finish it in a longer session.</p>}
+          {action && !action.finishes && <p>Finish the {action.stop.phase.toLowerCase()} step in a longer session.</p>}
         </motion.div>
       </aside>
     </div>
@@ -71,7 +71,7 @@ export function RouteHome() {
         <span className="mono">Simulate an interruption</span>
         {blockers.map(({ id, label }) => <button type="button" aria-pressed={student.blockers.includes(id)} key={id} onClick={() => updateBlocker(id)}>{label}</button>)}
       </div>
-      {notice && <ServiceNotice key={`${notice.id}-${notice.restored}`} kind={notice.restored ? 'restored' : 'change'}>{notice.restored ? 'That interruption is lifted. The map reflects the resources you have now.' : noticeCopy[notice.id]}</ServiceNotice>}
+      {notice && <ServiceNotice key={`${notice.id}-${notice.restored}`} kind={notice.restored ? 'restored' : 'change'}>{notice.restored ? 'Interruption cleared. Your route is updated.' : noticeCopy[notice.id]}</ServiceNotice>}
     </div>
     <div className="route-map-target">
       <Ripple match={(event) => event.type === 'student.milestone.completed'} />

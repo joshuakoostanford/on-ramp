@@ -84,7 +84,7 @@ export function Director({children}:{children:ReactNode}){
     return ()=>clearTimeout(id)
   },[run,go])
   useEffect(()=>{
-    if(!run)return
+    if(!run||run.done)return
     function key(e:KeyboardEvent){
       if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement && (e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))))return
       if(e.code==='Space' && e.target instanceof HTMLButtonElement)return
@@ -98,8 +98,13 @@ export function Director({children}:{children:ReactNode}){
   const act=acts[run?.index??0]
   return <DirectorContext.Provider value={{start,restore,canRestore:!!run}}>
     <div ref={node=>node?.toggleAttribute('inert',!!run?.done)} className="director-stage">{children}</div>
+    {run&&!run.done&&<svg key={run.index} aria-hidden="true" focusable="false" className="director-aperture" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">
+      <defs><mask id="gate-punch"><rect x="-100" y="-100" width="200" height="200" fill="white"/><circle className="gate-hole" r="4" fill="black"/></mask></defs>
+      <g mask="url(#gate-punch)"><rect x="-100" y="-100" width="200" height="200" fill="#192d3b"/><path d="M-100 0H100M0 -100V100" stroke="#6a7c81" strokeWidth=".12"/>
+        <circle r="6" fill="none" stroke="#ddeb86" strokeWidth=".22"/>{Array.from({length:12},(_,i)=><path key={i} d="M0 -7v2" transform={`rotate(${i*30})`} stroke="#f5f1e6" strokeWidth=".18"/>)}</g>
+    </svg>}
     {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Demo Mode controls">
-      <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} className={i<=run.index?'played':''}/>)}</div>
+      <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} style={{flexGrow:a.seconds}}><b style={{transform:`scaleX(${i<run.index?1:i>run.index?0:1-run.remaining/a.seconds})`}}/></i>)}</div>
       <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Demo　{run.index+1}/8　{collapsed?'＋':'−'}</button>
         <div className="director-cue" key={run.index}><strong>{act.title}</strong>{!collapsed&&<p>{act.cue}</p>}</div>
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
@@ -109,19 +114,29 @@ export function Director({children}:{children:ReactNode}){
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}
-    {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration"><p className="mono">End of the line · Demo Mode</p><p>One student becomes a builder.<br/>One builder becomes a mentor.<br/>One campus becomes a network.</p><h2>Every campus is an on-ramp.</h2><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay from the start</button></section>}
+    {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration">
+      <svg aria-hidden="true" className="end-linework" viewBox="0 0 600 800" preserveAspectRatio="xMinYMax slice"><path pathLength="1" d="M600 -80 402 118v100L218 402v75L-16 711"/><path pathLength="1" d="M720 -80 482 158v100L298 442v75L64 751"/><path pathLength="1" d="M840 -80 562 198v100L378 482v75L144 791"/>{[[402,118],[218,402],[298,442],[378,482]].map(([x,y])=><circle key={x} cx={x} cy={y} r="12"/>)}</svg>
+      <p><span>One student becomes a builder.</span><span>One builder becomes a mentor.</span><span>One campus becomes a network.</span></p><h2>Every campus is an on-ramp.</h2><div><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay</button></div></section>}
   </DirectorContext.Provider>
 }
 export function DemoHub(){
   const api=useContext(DirectorContext)!
+  const [cue,setCue]=useState<number|null>(null)
+  const seconds=cue===null?90:acts.slice(0,cue).reduce((t,a)=>t+a.seconds,0)
   return <main id="main-content" className="demo-hub">
     <header className="demo-heading"><h1>Demo Mode<span>.</span></h1>
-      <p>One student. Two workshop leads. A year without the founders.</p></header>
+      <p>A year without the founders.</p></header>
     <div className="demo-program"><div className="demo-start">
-      <button className="demo-play" onClick={()=>api.start(true)}><span className="demo-duration" aria-hidden="true">1:30</span><span>Start 90-second run　→</span></button>
+      <button className="demo-play" onClick={()=>api.start(true)} aria-label="Start 90-second run">
+        <span className="cue-instrument" aria-hidden="true"><svg viewBox="0 0 400 310" focusable="false">
+          <g className="cue-graduations">{Array.from({length:91},(_,i)=><path key={i} d={`M200 9v${i%5===0?13:5}`} transform={`rotate(${-135+i*3} 200 152)`}/>)}</g>
+          <g className="cue-arm" style={{transform:`rotate(${-135+seconds*3}deg)`}}><path d="M196 3h8l-4 13z"/></g>
+          <path className="cue-guide" d="M9 152h23m336 0h23M200 278v14"/></svg>
+          <span className="demo-duration">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></span>
+        <span>Play 90 seconds　→</span></button>
       <button className="demo-explore" onClick={()=>api.start(false)}>Explore at my pace　↗</button>
       <p>Your workspace stays separate.</p></div>
-      <ol className="demo-manifest" aria-label="Start at a chapter">{acts.map((a,i)=><li key={a.stop}><button onClick={()=>api.start(false,i)}>
+      <ol className="demo-manifest" aria-label="Start at a chapter" onPointerLeave={()=>setCue(null)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setCue(null)}}>{acts.map((a,i)=><li key={a.stop}><button onFocus={()=>setCue(i)} onPointerEnter={()=>setCue(i)} onClick={()=>api.start(false,i)}>
         <span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></button></li>)}</ol>
     </div>
     <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span><Link to="/launch">Screening room　↗</Link></footer>

@@ -4,7 +4,7 @@ import { useOnRamp } from '../../state/store'
 
 export function demoFuture() {
   const actions = simulatorActions(useOnRamp.getState)
-  actions.seekSimulator(teamDepartures[1].month)
+  actions.seekSimulator(teamDepartures[teamDepartures.length - 1].month + 12)
   actions.requestSimulatorVerdict()
   return '/simulator'
 }

@@ -244,7 +244,7 @@ describe('continuity store events', () => {
     useOnRamp.getState().resetDemo()
     expect(demoFuture()).toBe('/simulator')
     const { sim, events } = useOnRamp.getState()
-    expect(sim.month).toBe(teamDepartures[1].month)
+    expect(sim.month).toBe(teamDepartures[teamDepartures.length - 1].month + 12)
     expect(run()[sim.month].teamRemaining).toBe(0)
     expect(events).toMatchObject([
       { type: 'simulator.timeline.sought', source: 'simulator', payload: { month: sim.month } },

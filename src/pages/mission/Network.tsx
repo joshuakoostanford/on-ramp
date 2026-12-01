@@ -76,7 +76,7 @@ function SignalBlocks({ path, delay }: { path: string; delay: number }) {
 
 export function Network() {
   const [params, setParams] = useSearchParams()
-  const [mode, setMode] = useState<Mode>('Geographic')
+  const [mode, setMode] = useState<Mode>(() => params.get('view') === 'people' ? 'Organization' : 'Geographic')
   const reduced = useReducedMotion()
   const realCampuses = useOnRamp((state) => state.campuses)
   const cohort = useOnRamp((state) => state.cohort)

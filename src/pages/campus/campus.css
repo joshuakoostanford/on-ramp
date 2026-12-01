@@ -27,12 +27,31 @@
 .campus-inline .ui-button { flex: none; }
 .campus-paired { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
 .campus-subtitle { font-size: 1.8rem; line-height: 1; letter-spacing: -.045em; }
-.composer-program { display: grid; grid-template-columns: 1fr 1.25fr; }
-.composer-agenda { padding: .9rem 1rem 0; }
+.composer-workspace .campus-heading h2 { font-size: clamp(2.15rem, 3.6vw, 4rem); }
+.composer-workspace .campus-heading { margin-bottom: 1.1rem; }
+.composer-split { grid-template-columns: 1fr; gap: 1rem; }
+.composer-brief { grid-template-columns: minmax(12rem, 1fr) minmax(9rem, .8fr) minmax(10rem, 1fr) minmax(12rem, 1.45fr) auto; align-items: end; }
+.composer-brief textarea { min-height: 3rem; }
+.composer-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.1rem; align-items: center; padding: .65rem 1rem; }
+.composer-total { font-weight: 750; }
+.composer-undo { display: flex; align-items: center; gap: 1rem; border-block: 1px solid var(--rule); padding: .4rem 1rem; background: #e9eddf; }
+.composer-program { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); border-top: 1px solid var(--rule); }
+.composer-agenda { padding: .72rem 1rem 1rem; }
+.composer-column-label { color: var(--green); font-weight: 730; }
+.composer-agenda .campus-tracklist { margin-top: .45rem; }
+.composer-agenda .campus-tracklist li { border-top: 1px solid var(--rule); }
+.composer-agenda .campus-tracklist li:last-child { border-bottom: 1px solid var(--rule); }
+.composer-library { margin-top: .75rem; }
+.composer-library label { flex: 1; max-width: 26rem; }
+.composer-order { flex-wrap: wrap; gap: .45rem; }
+.composer-order .ui-button { padding: .4rem .58rem; }
 .composer-edit { border-left: 1px solid var(--rule); gap: .6rem; }
-.composer-edit .campus-paired { grid-template-columns: minmax(0, 1fr) 5rem; }
-.campus-studio .campus-title-input { padding: 0; font-size: clamp(1.35rem, 2.35vw, 2.65rem); letter-spacing: -.055em; font-weight: 820; border: 0; }
-.campus-title-input:hover, .campus-title-input:focus { box-shadow: inset 0 -1px var(--ink); }
+.composer-edit .campus-paired { grid-template-columns: minmax(0, 1fr) 7rem; }
+.campus-title-wrap { display: grid; }
+.campus-studio .campus-title-input { grid-area: 1 / 1; padding: 0 0 .12em; min-height: 0; font: 820 clamp(1.35rem, 2.35vw, 2.65rem)/1.12 var(--display); letter-spacing: -.055em; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.campus-title-wrap span { visibility: hidden; pointer-events: none; }
+.campus-title-wrap textarea { resize: none; overflow: hidden; }
+.campus-title-wrap textarea:hover, .campus-title-wrap textarea:focus { box-shadow: inset 0 -1px var(--ink); }
 .composer-follow { padding: .8rem 1rem; border-top: 1px solid var(--rule); }
 .campus-tracklist { position: relative; list-style: none; margin: .7rem 0 0; padding: 0; }
 .campus-tracklist::before { position: absolute; content: ''; width: 4px; left: .65rem; top: 1.4rem; bottom: 1.4rem; background: var(--tan); }
@@ -96,6 +115,7 @@
 .cohort-detail, .handoff-register { grid-template-columns: 1fr 1fr; }
 .campus-manifest { padding: 0; margin: 0; list-style: none; }
 .campus-manifest li { display: flex; justify-content: space-between; gap: .6rem; border-top: 1px solid var(--rule); padding: .55rem 0; }
+.campus-manifest li[aria-current='true'] { box-shadow: inset 3px 0 var(--ink); background: var(--signal); padding-inline: .55rem; }
 .campus-support p { margin: .35rem 0; }
 .campus-support .ui-button { margin-top: .4rem; }
 

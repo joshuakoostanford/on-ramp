@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clockDisplay, composeWorkshop, defaultBrief, workshopTimeline } from './workshopComposer'
+import { addWorkshopModule, arrangeWorkshopModules, clockDisplay, composeWorkshop, defaultBrief, workshopTimeline, workshopWorksheets } from './workshopComposer'
 
 describe('workshop composer', () => {
   it('fits modular stops to the requested duration across the supported range', () => {
@@ -32,5 +32,33 @@ describe('workshop composer', () => {
   it('formats the countdown display', () => {
     expect(clockDisplay(605)).toBe('10:05')
     expect(clockDisplay(0)).toBe('00:00')
+  })
+
+  it('gives interview and website briefs different activities, instructions and worksheets', () => {
+    const brief = { ...defaultBrief, duration: 75 }
+    const interview = composeWorkshop({ ...brief, objective: 'Conduct a user interview without a device' })
+    const website = composeWorkshop({ ...brief, objective: 'Create a live-coded website' })
+    for (const field of ['exercise', 'facilitator'] as const) {
+      const shared = interview.modules.filter((a) => website.modules.some((b) => a[field] === b[field]))
+      expect(shared.length).toBeLessThan(interview.modules.length / 2)
+    }
+    expect(interview.modules.some(({ facilitator }) => facilitator.includes('“What happened next?”'))).toBe(true)
+    expect(workshopWorksheets(interview)[0]).toMatchObject({ title: 'Paired interview rehearsal', fields: expect.arrayContaining([expect.stringContaining('Record observations')]) })
+    expect(website.modules.map(({ exercise }) => exercise).join(' ')).toMatch(/Build one HTML page.*Watch where they click/)
+  })
+
+  it('adds, reorders and removes library stops without duplicates or an empty timetable', () => {
+    const program = composeWorkshop(defaultBrief)
+    const withInterview = addWorkshopModule(program, 'interview-rehearsal')
+    expect(withInterview.modules.at(-1)?.id).toBe('interview-rehearsal')
+    expect(addWorkshopModule(withInterview, 'interview-rehearsal')).toBe(withInterview)
+    expect(arrangeWorkshopModules(withInterview, 'interview-rehearsal', 'earlier').modules.at(-2)?.id).toBe('interview-rehearsal')
+    expect(arrangeWorkshopModules(withInterview, 'interview-rehearsal', 'remove')).toEqual(program)
+    expect(arrangeWorkshopModules(program, 'arrive', 'earlier')).toBe(program)
+    expect(arrangeWorkshopModules(program, 'unknown', 'remove')).toBe(program)
+    const single = { ...program, modules: program.modules.slice(0, 1) }
+    expect(arrangeWorkshopModules(single, 'arrive', 'remove')).toBe(single)
+    expect(workshopWorksheets(single)).toHaveLength(1)
+    expect(workshopWorksheets({ ...program, modules: [] })).toEqual([])
   })
 })

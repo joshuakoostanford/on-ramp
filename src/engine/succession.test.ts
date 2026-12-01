@@ -60,6 +60,6 @@ describe('campus cohort', () => {
     student.validation.push({ id: 'trial', feedback: 'Needs sign-in copy', simDay: 7 })
     expect(first()).toBe('validated')
     student.mentorStatus = 'mentoring'
-    expect(first()).toBe('mentoring')
+    expect(first()).toBe('validated')
   })
 })

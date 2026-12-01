@@ -4,9 +4,9 @@ import { planExpansion } from '../../engine/replication'
 import { outstandingMentorRequests, workshopForCampus } from '../../state/slices/campus'
 import { beginStudent, logCheckIn, requestMentor, startMayaRoute } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
-import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, loadExpansionDraft, openCampusWorkshop, saveCampusDraft, transferCampusItem } from './commands'
+import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, loadExpansionDraft, openCampusWorkshop, regenerateCampusDraft, saveCampusDraft, transferCampusItem, undoCampusDraftGeneration } from './commands'
 import { demoHandoff } from './demo'
-import { handoverKit } from './Exports'
+import { handoverKit, ticketNumber, workshopKit } from './Exports'
 
 const state = useOnRamp.getState
 const foothill = () => state().campuses.find(({ id }) => id === 'foothill')
@@ -147,8 +147,45 @@ describe('shared student evidence', () => {
     expect(sam()?.stage).toBe('first-project')
     expect(maya()?.stage).toBe('attended')
     emit('student.mentor.joined', 'student', identity)
+    expect(sam()?.stage).toBe('first-project')
+    emit('student.milestone.completed', 'student', { ...identity, phase: 'Validate' })
+    emit('student.mentor.joined', 'student', { ...identity, role: 'Peer mentor' })
+    expect(sam()).toMatchObject({ stage: 'validated', mentorOffered: true })
+    emit('student.mentor.delivered', 'campus', identity)
+    emit('student.mentor.delivered', 'student', { ...identity, campusId: 'menlo' })
+    expect(sam()?.stage).toBe('validated')
+    emit('student.mentor.delivered', 'student', identity)
     expect(sam()?.stage).toBe('mentoring')
   })
+})
+
+it('undoes one regeneration and restores all facilitator edits', () => {
+  expect(undoCampusDraftGeneration(null)).toBeUndefined()
+  const program = regenerateCampusDraft({ ...defaultBrief, duration: 75 }, null)
+  const edited = { ...program, title: 'Bike checkout', followUp: 'Return with a paper draft.',
+    modules: [{ ...program.modules[0], minutes: 1 }, ...program.modules.slice(1)] }
+  saveCampusDraft(edited, 'campus.workshop.edited', 'test', null)
+  regenerateCampusDraft(edited.brief, null)
+  regenerateCampusDraft(edited.brief, null)
+  expect(state().campusProgram).toEqual(program)
+  expect(undoCampusDraftGeneration(null)).toEqual(edited)
+  expect(state().campusProgram).toEqual(edited)
+  expect(undoCampusDraftGeneration(null)).toBeUndefined()
+})
+
+it('includes real sheets, raw print CSS and legible content IDs in standalone exports', () => {
+  const program = composeWorkshop({ ...defaultBrief, objective: 'Conduct a user interview without a device' })
+  const html = workshopKit(program, 17)
+  for (const content of ['Participant worksheet', 'Record observations', 'Feedback sheet', 'Follow-up sheet', "content:''", 'border-right:2px dashed']) {
+    expect(html).toContain(content)
+  }
+  expect(html).toMatch(/WK-[A-Z0-9]{7} \/ Day 17/)
+  expect(workshopKit(program, 17)).toBe(html)
+  expect(ticketNumber('WK', 17, { ...program, title: 'New title' })).not.toBe(ticketNumber('WK', 17, program))
+  expect(ticketNumber('WK', 17, { b: 2, a: 1 })).toBe(ticketNumber('WK', 17, { a: 1, b: 2 }))
+  expect(handoverKit('menlo', state())).toMatch(/TX-[A-Z0-9]{7} \/ Day 0/)
+  expect(handoverKit('menlo', state())).not.toBe(handoverKit('foothill', state()))
+  expect(handoverKit('unknown', state())).toBeNull()
 })
 
 it('stages one successor-led Foothill workshop and leaves accepted receipts on retry', () => {

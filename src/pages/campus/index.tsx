@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useLayoutEffect } from 'react'
 import { SignBand } from '../../ui/SignBand'
 import { Composer } from './Composer'
@@ -26,14 +26,17 @@ function ExpansionKitPreview() {
 
 export default function CampusPage() {
   const { pathname, search } = useLocation()
+  const params = new URLSearchParams(search)
+  const campus = params.get('campus')
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <main className="campus-studio">
     <SignBand code="C" title="Campus Studio" subtitle="Host a workshop. Leave a program." />
     <nav className="campus-nav mono" aria-label="Campus Studio stops">
-      {stops.map(([path, label]) => <NavLink key={path} end={!path} to={path ? '/campus/' + path : '/campus'}>{label}</NavLink>)}
+      {stops.map(([path, label]) => <NavLink key={path} end={!path} to={(path ? '/campus/' + path : '/campus') +
+        (campus ? '?campus=' + encodeURIComponent(campus) : '')}>{label}</NavLink>)}
     </nav>
     <Routes>
-      <Route index element={<Composer key={search} />} />
+      <Route index element={params.has('student') ? <Navigate replace to={'/campus/cohort' + search} /> : <Composer key={search} />} />
       <Route path="live" element={<Live />} />
       <Route path="cohort" element={<Cohort />} />
       <Route path="succession" element={<SuccessionStudio />} />

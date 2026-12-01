@@ -65,18 +65,20 @@ export function ReplicationStudio() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [joining, setJoining] = useState<string>()
-  const [brief, setBrief] = useState<ExpansionBrief>({ sourceId: 'foothill', target: '', focus: 'Help first-time builders test a campus idea.', attendance: 24 })
+  const [brief, setBrief] = useState<Omit<ExpansionBrief, 'sourceId'>>({ target: '', focus: 'Help first-time builders test a campus idea.', attendance: 24 })
   const [error, setError] = useState(false)
-  const plan = plans.find(({ station }) => station.id === params.get('plan')) ?? plans.at(-1)
   const sources = campuses.filter(({ status }) => status === 'documented-active')
-  function change<K extends keyof ExpansionBrief>(key: K, value: ExpansionBrief[K]) {
+  const requested = params.get('campus')
+  const sourceId = sources.find(({ id }) => id === requested)?.id ?? 'foothill'
+  const plan = plans.find(({ station }) => station.id === (params.get('plan') ?? requested)) ?? plans.at(-1)
+  function change<K extends keyof typeof brief>(key: K, value: (typeof brief)[K]) {
     setBrief({ ...brief, [key]: value })
     setError(false)
   }
   return <section className="campus-content replication-studio">
     <header className="campus-heading">
       <div><h2>Campus replication</h2><p>Start from a campus that has hosted a workshop.</p></div>
-      {plans.length > 1 && <label className="campus-field">Saved plans<select value={plan?.station.id} onChange={(e) => setParams({ plan: e.target.value }, { replace: true })}>
+      {plans.length > 1 && <label className="campus-field">Saved plans<select value={plan?.station.id} onChange={(e) => setParams({ campus: sourceId, plan: e.target.value }, { replace: true })}>
         {plans.map(({ station }) => <option key={station.id} value={station.id}>{station.name}</option>)}
       </select></label>}
     </header>
@@ -86,7 +88,7 @@ export function ReplicationStudio() {
     <div className="campus-split replication-work">
       <form className="campus-panel campus-form" onSubmit={(e) => {
         e.preventDefault()
-        const next = planExpansion(useOnRamp.getState().campuses, brief)
+        const next = planExpansion(useOnRamp.getState().campuses, { ...brief, sourceId })
         if (!next) { setError(true); return }
         commit('campus.replication.station.added', 'campus', { campusId: next.station.id, sourceId: next.sourceId, name: next.station.name, provenance: 'illustrative' },
           ({ campuses, campusExpansions }) => ({
@@ -94,12 +96,15 @@ export function ReplicationStudio() {
             campusExpansions: [...campusExpansions, next],
           }))
         setJoining(next.station.id)
-        setParams({ plan: next.station.id }, { replace: true })
+        setParams({ campus: sourceId, plan: next.station.id }, { replace: true })
         setBrief({ ...brief, target: '' })
       }}>
         <h3 className="campus-plate mono">Expansion brief <Prov kind="illustrative" /></h3>
         <div className="campus-fields">
-          <label>Established campus<select value={brief.sourceId} onChange={(e) => change('sourceId', e.target.value)}>
+          <label>Established campus<select value={sourceId} onChange={(e) => {
+            setError(false)
+            setParams({ ...(plan ? { plan: plan.station.id } : {}), campus: e.target.value }, { replace: true })
+          }}>
             {sources.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select></label>
           <label>New campus<input required maxLength={64} value={brief.target} onChange={(e) => change('target', e.target.value)} placeholder="Campus name" /></label>

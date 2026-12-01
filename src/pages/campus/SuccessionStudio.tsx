@@ -1,5 +1,6 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { effectiveCustody } from '../../engine/succession'
 import type { Succession } from '../../engine/succession'
 import { useOnRamp } from '../../state/store'
@@ -91,14 +92,16 @@ export function SuccessionStudio() {
   const campuses = useOnRamp((s) => s.campuses)
   const handoffs = useOnRamp((s) => s.campusHandoffs)
   const partners = useOnRamp((s) => s.org.partners)
-  const [campusId, setCampus] = useState('foothill')
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('campus')
+  const campusId = requested && campuses.some(({ id }) => id === requested && handoffs[id]) ? requested : 'foothill'
   const campus = campuses.find(({ id }) => id === campusId)
   if (!campus) return null
   return <section className="campus-content">
     <header className="campus-heading">
       <div><p className="mono campus-eyebrow">Continuity desk / Succession</p><h2>Pass the torch.</h2><p>Keep the program running when its first lead leaves.</p></div>
       <div className="campus-inline">
-        <label className="campus-field">Handoff station<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
+        <label className="campus-field">Handoff station<select value={campusId} onChange={(e) => setParams({ campus: e.target.value })}>
           {campuses.filter(({ id }) => handoffs[id]).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select></label>
         <Button variant="quiet" to={'/campus/handover/' + campusId}>Preview handover ticket →</Button>

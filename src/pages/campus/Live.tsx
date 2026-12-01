@@ -182,14 +182,15 @@ export function Live() {
   const plans = useOnRamp((s) => s.campusExpansions)
   const campuses = useOnRamp((s) => s.campuses)
   const [params, setParams] = useSearchParams()
-  const [campusId, setCampus] = useState(session?.campusId ?? 'foothill')
+  const requested = params.get('campus')
+  const campusId = campuses.some(({ id }) => id === requested) && requested ? requested : session?.campusId ?? 'foothill'
   const [open, setOpen] = useState(false)
   const program = workshopForCampus(campusId, draft, plans)
   const savedCampus = campuses.find(({ id }) => id === session?.campusId)?.name ?? 'Unknown campus'
   const newCampus = campuses.find(({ id }) => id === campusId)?.name ?? 'Unknown campus'
   function exit() {
     setOpen(false)
-    if (params.has('session')) setParams({}, { replace: true })
+    if (params.has('session')) setParams(campusId ? { campus: campusId } : {}, { replace: true })
   }
   return <section className="campus-content live-setup">
     <header className="campus-heading">
@@ -211,7 +212,7 @@ export function Live() {
         if (openCampusWorkshop(campusId, program)) setOpen(true)
       }}>
         <h3 id="new-workshop" className="campus-plate mono">New workshop <Prov kind="illustrative" /></h3>
-        <div className="campus-fields"><label>Host campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
+        <div className="campus-fields"><label>Host campus<select value={campusId} onChange={(e) => setParams({ campus: e.target.value }, { replace: true })}>
           {campuses.map((campus) => <option value={campus.id} key={campus.id}>{campus.name}</option>)}
         </select></label>
           <strong className="campus-subtitle">{program.title}</strong>

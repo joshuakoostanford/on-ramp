@@ -1,8 +1,9 @@
 import { assignSuccessor, effectiveCustody, transferNext } from '../../engine/succession'
 import type { Succession } from '../../engine/succession'
 import { withExpansionWorkshop } from '../../engine/replication'
-import type { WorkshopProgram } from '../../engine/workshopComposer'
-import { applyCohortEvent, cohortSnapshot, recordAttendance, remainingWorkshopSeconds, syncCampusRecords } from '../../state/slices/campus'
+import { composeWorkshop } from '../../engine/workshopComposer'
+import type { WorkshopBrief, WorkshopProgram } from '../../engine/workshopComposer'
+import { applyCohortEvent, cohortSnapshot, recordAttendance, remainingWorkshopSeconds, syncCampusRecords, withoutUnverifiedMentoring, workshopForCampus } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
 
 function syncCampus() {
@@ -14,7 +15,7 @@ function syncCampus() {
 function syncCohort(eventStart: number) {
   const { cohort, student, events } = useOnRamp.getState()
   const recent = events.slice(eventStart)
-  const next = recent.reduce((rows, event) => applyCohortEvent(rows, event, student), cohort)
+  const next = recent.reduce((rows, event) => applyCohortEvent(rows, event, student), withoutUnverifiedMentoring(cohort))
   const latest = recent.at(-1)
   const payload = latest?.payload
   const eventIdentity = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
@@ -115,15 +116,40 @@ export function loadExpansionDraft(campusId: string) {
   const { campusExpansions, commit } = useOnRamp.getState()
   const plan = campusExpansions.find(({ station }) => station.id === campusId)
   if (!plan) return false
-  commit('campus.replication.curriculum.loaded', 'campus', { campusId }, () => ({ campusProgram: plan.curriculum }))
+  commit('campus.replication.curriculum.loaded', 'campus', { campusId }, ({ campusDraftUndo: { '': _global, ...campusDraftUndo } }) =>
+    ({ campusProgram: plan.curriculum, campusDraftUndo }))
   return true
 }
 
+function updateCampusDraft(program: WorkshopProgram, type: string, field: string, campusId: string | null, previous?: WorkshopProgram) {
+  useOnRamp.getState().commit(type, 'campus', { field, campusId }, (state) => {
+    const key = campusId ?? ''
+    const { [key]: _used, ...remainingUndo } = state.campusDraftUndo
+    if (campusId) delete remainingUndo['']
+    return {
+      campusProgram: program,
+      campusDraftUndo: previous ? { ...remainingUndo, [key]: previous } : remainingUndo,
+      campusExpansions: campusId ? state.campusExpansions.map((plan) => plan.station.id === campusId
+        ? { ...plan, curriculum: program, station: withExpansionWorkshop(plan.station, program.brief.objective, plan.sourceName) }
+        : plan) : state.campusExpansions,
+    }
+  })
+}
+
 export function saveCampusDraft(program: WorkshopProgram, type: string, field: string, campusId: string | null) {
-  useOnRamp.getState().commit(type, 'campus', { field, campusId }, ({ campusExpansions }) => ({
-    campusProgram: program,
-    campusExpansions: campusId ? campusExpansions.map((plan) => plan.station.id === campusId
-      ? { ...plan, curriculum: program, station: withExpansionWorkshop(plan.station, program.brief.objective, plan.sourceName) }
-      : plan) : campusExpansions,
-  }))
+  updateCampusDraft(program, type, field, campusId)
+}
+
+export function regenerateCampusDraft(brief: WorkshopBrief, campusId: string | null) {
+  const { campusProgram, campusExpansions } = useOnRamp.getState()
+  const previous = campusId ? workshopForCampus(campusId, campusProgram, campusExpansions) : campusProgram
+  const program = composeWorkshop(brief)
+  if (JSON.stringify(previous) !== JSON.stringify(program)) updateCampusDraft(program, 'campus.workshop.composed', 'brief', campusId, previous)
+  return program
+}
+
+export function undoCampusDraftGeneration(campusId: string | null) {
+  const previous = useOnRamp.getState().campusDraftUndo[campusId ?? '']
+  if (previous) updateCampusDraft(previous, 'campus.workshop.generation.undone', 'brief', campusId)
+  return previous
 }

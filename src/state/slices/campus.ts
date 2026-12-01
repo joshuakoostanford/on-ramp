@@ -26,6 +26,7 @@ export type CampusSlice = {
   campuses: CampusRecord[]
   cohort: CohortMember[]
   campusProgram: WorkshopProgram
+  campusDraftUndo: Record<string, WorkshopProgram>
   campusLive: LiveSession | null
   campusLiveHistory: LiveSession[]
   campusHandoffs: Record<string, Succession>
@@ -40,6 +41,8 @@ type CampusRecord = ExpansionStation & {
 export type CohortMember = typeof seed.cohort[number] & {
   attendance?: string[]
   prototypeDay?: number
+  mentorOffered?: boolean
+  mentorDelivered?: boolean
   blockers?: StudentBlocker[]
   checkIn?: { day: number; note: string }
 }
@@ -92,6 +95,7 @@ export const createCampusSlice = (): CampusSlice => {
     campuses: syncCampusRecords(structuredClone(seed.campuses), campusHandoffs, seed.clock.simDay),
     cohort: structuredClone(seed.cohort),
     campusProgram: composeWorkshop(defaultBrief),
+    campusDraftUndo: {},
     campusLive: null,
     campusLiveHistory: [],
     campusHandoffs,
@@ -116,6 +120,12 @@ function laterStage(a: CohortStage, b: CohortStage) {
   return cohortStages.findIndex(({ id }) => id === a) > cohortStages.findIndex(({ id }) => id === b) ? a : b
 }
 
+export function withoutUnverifiedMentoring(cohort: CohortMember[]): CohortMember[] {
+  if (!cohort.some((row) => row.stage === 'mentoring' && !row.mentorDelivered)) return cohort
+  return cohort.map((row) => row.stage === 'mentoring' && !row.mentorDelivered
+    ? { ...row, stage: 'validated', mentorOffered: true } : row)
+}
+
 function saveMember(cohort: CohortMember[], next: CohortMember) {
   const current = cohort.find((row) => sameMember(row, next))
   if (current && JSON.stringify(current) === JSON.stringify(next)) return cohort
@@ -132,7 +142,6 @@ export function cohortSnapshot(cohort: CohortMember[], student: typeof seed.stud
   const prototypeDay = current?.prototypeDay ?? completed.Prototype?.day
   const returned = prototypeDay !== undefined && Math.max(checkIn?.day ?? -1, returningDay ?? -1) > prototypeDay
   const stage = prototypeDay === undefined ? 'registered'
-    : student.mentorStatus === 'mentoring' ? 'mentoring'
     : student.validation.length || completed.Validate ? 'validated'
     : returned ? 'continued' : 'first-project'
   return saveMember(cohort, {
@@ -156,11 +165,17 @@ export function applyCohortEvent(cohort: CohortMember[], event: AppEvent, active
     return saveMember(cohort, { ...current, ...key, name, provenance: 'synthetic',
       stage: laterStage(current?.stage ?? 'registered', 'first-project'), prototypeDay: current?.prototypeDay ?? event.t })
   }
-  if (current?.prototypeDay === undefined) return cohort
+  if (!current) return cohort
+  if (event.type === 'student.mentor.delivered' || (event.type === 'student.mentor.joined' && payload.delivered === true)) {
+    return saveMember(cohort, { ...current, stage: 'mentoring', mentorDelivered: true })
+  }
+  if (event.type === 'student.mentor.offered' || (event.type === 'student.mentor.joined' && typeof payload.role === 'string' && payload.role.trim())) {
+    return saveMember(cohort, { ...current, mentorOffered: true })
+  }
+  if (current.prototypeDay === undefined) return cohort
   if (event.type === 'student.milestone.completed' && payload.phase === 'Validate') {
     return saveMember(cohort, { ...current, stage: laterStage(current.stage, 'validated') })
   }
-  if (event.type === 'student.mentor.joined') return saveMember(cohort, { ...current, stage: 'mentoring' })
   return cohort
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { blockers } from '../../data/student'
 import { cohortStages, outstandingMentorRequests } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
@@ -19,8 +19,18 @@ export function Cohort() {
   const student = useOnRamp((s) => s.student)
   const events = useOnRamp((s) => s.events)
   const emit = useOnRamp((s) => s.emit)
-  const [campusId, setCampus] = useState('all')
-  const [selected, setSelected] = useState(1)
+  const [params, setParams] = useSearchParams()
+  const requestedCampus = params.get('campus')
+  const person = params.get('student')
+  const campus = campuses.some(({ id }) => id === requestedCampus) ? requestedCampus : null
+  const focused = person ? cohort.find((row) => row.id === person && (!campus || row.campusId === campus)) : undefined
+  const campusId = campus ?? focused?.campusId ?? 'all'
+  const requestedStop = focused?.stage ?? params.get('stop')
+  const stopIndex = cohortStages.findIndex(({ id }) => id === requestedStop)
+  const selected = stopIndex < 0 ? 1 : stopIndex
+  function select(campus: string, stop: string) {
+    setParams({ ...(campus === 'all' ? {} : { campus }), stop })
+  }
   const rows = cohort.filter((row) => campusId === 'all' || campusId === row.campusId)
   const atStop = rows.filter((row) => row.stage === cohortStages[selected].id)
   const requests = outstandingMentorRequests(events, student.mentorRequests).filter((request) => campusId === 'all' || campusId === request.campusId)
@@ -30,7 +40,7 @@ export function Cohort() {
   return <section className="campus-content">
     <header className="campus-heading">
       <div><p className="mono campus-eyebrow">Student flow / Cohort intelligence</p><h2>See where builders stop.</h2><p>Select a station to see who is there and what would move them forward.</p></div>
-      <label className="campus-field">Campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
+      <label className="campus-field">Campus<select value={campusId} onChange={(e) => select(e.target.value, cohortStages[selected].id)}>
         <option value="all">All campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
     </header>
@@ -38,7 +48,7 @@ export function Cohort() {
       <h3 className="campus-plate mono">Current stop / {rows.length} students <Prov kind="synthetic" /></h3>
       <ol className="cohort-line">{cohortStages.map(({ id, label }, index) => {
         const count = rows.filter((row) => row.stage === id).length
-        return <li key={id}><button type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
+        return <li key={id}><button type="button" aria-pressed={index === selected} onClick={() => select(campusId, id)}>
           <span className="cohort-count mono">{count}</span><span className="track-disc">
             {studentVisible && id === cohort.find((row) => row.id === student.profile.id && row.campusId === student.profile.campusId)?.stage &&
               <Ripple match={(e) => e.source === 'student' && ['student.milestone.completed', 'student.mentor.requested', 'student.check-in.logged'].includes(e.type)} />}
@@ -50,8 +60,10 @@ export function Cohort() {
       <div className="campus-panel">
         <h3 className="campus-plate mono">{cohortStages[selected].label} <Prov kind="synthetic" /></h3>
         <div className="campus-fields"><p>{cohortStages[selected].prompt}</p>
-          {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={JSON.stringify([row.campusId, row.id])}><strong>{row.name}</strong>
-            <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}</span></li>)}</ul> : <p>No students at this stop.</p>}
+          {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={JSON.stringify([row.campusId, row.id])}
+            aria-current={row === focused ? 'true' : undefined}><strong>{row.name}</strong>
+            <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}
+              {row.stage === 'validated' && row.mentorOffered && ' · offered to mentor'}</span></li>)}</ul> : <p>No students at this stop.</p>}
         </div>
       </div>
       <aside className="campus-panel">

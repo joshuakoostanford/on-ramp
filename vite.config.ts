@@ -45,16 +45,20 @@ self.addEventListener('fetch',e=>{
   }
 }
 
-export default defineConfig({
+export default defineConfig(({mode})=>({
   base: './',
   define:{__FILM_INCLUDED__:existsSync(join(publicDir,'film/on-ramp-launch.mp4'))},
   server: { allowedHosts: ['.preview.devinapps.com'] },
   preview: { allowedHosts: ['.preview.devinapps.com'] },
-  plugins: [react(), offlineEntry()],
+  plugins: [mode === 'public' && {
+    name:'exclude-classroom-photography', enforce:'pre',
+    resolveId(id) { if (id.includes('/assets/photos/')) return '\0classroom-photo' },
+    load(id) { if (id === '\0classroom-photo') return 'export default null' },
+  }, react(), offlineEntry()],
   build: {
     cssCodeSplit: false,
     assetsInlineLimit: (name) => /\.woff2?$/.test(name) ? true : undefined,
     modulePreload: false,
     rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } },
   },
-})
+}))

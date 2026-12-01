@@ -1,6 +1,6 @@
 # At the projector
 
-Start in **Demo Mode → Play 90 seconds**. The controls stay live. The timing below is for the product demonstration, not the preceding launch film.
+Start in **Guided demo → Play 90 seconds**. The controls stay live. The timing below is for the product demonstration, not the preceding launch film.
 
 | Clock | Screen | Say |
 | --- | --- | --- |
@@ -39,4 +39,4 @@ Choose **Explore at my pace**. Use **Next** to bring the next scene into view; f
 | Escape | Pause the run and show its controls; close a native dialog first. |
 | Tab / Shift+Tab | Move between controls. Use Enter or Space to activate a focused button. |
 
-If the film is absent or does not play, enter the live demo from the screening room. On the home screen, **Index → Demo Mode** skips the film. The transfer die, workshops and exports do not need WebGL.
+If the film is absent or does not play, choose **Guided demo** on the home screen. The transfer die, workshops and exports do not need WebGL.

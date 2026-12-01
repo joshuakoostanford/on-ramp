@@ -25,6 +25,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
   const [decision, setDecision] = useState('')
   const [message, setMessage] = useState('')
   const [assembly, setAssembly] = useState(firstBuildScene && Boolean(studio.iterations.length) && !reduced)
+  const [animateDocument,setAnimateDocument] = useState(assembly)
   const previewRef = useRef<HTMLDivElement>(null)
   const latest = studio.iterations.at(-1)
   const locked = Boolean(studio.handoff)
@@ -35,7 +36,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
     return () => window.clearTimeout(timeout)
   }, [draft.site, preview])
   const focusPreview = (selector: string) => window.setTimeout(() => previewRef.current?.querySelector<HTMLElement>(selector)?.focus(), 0)
-  const skip = () => { setAssembly(false); focusPreview('[data-download]') }
+  const skip = () => { setAssembly(false); setAnimateDocument(false); focusPreview('[data-download]') }
   useEffect(() => {
     if (!assembly) return
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') skip() }
@@ -43,7 +44,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
     window.addEventListener('keydown', key)
     return () => { window.removeEventListener('keydown', key); window.clearTimeout(timeout) }
   }, [assembly])
-  const sourceDocument = useMemo(() => generateSite(preview, assembly && !reduced, true), [preview, assembly, reduced])
+  const sourceDocument = useMemo(() => generateSite(preview, animateDocument && !reduced, true), [preview, animateDocument, reduced])
   const text = draft.site.title.trim() || 'Untitled project'
   const changed = Boolean(latest && JSON.stringify(draft.site) !== JSON.stringify(latest.site))
   const exportSite = () => {
@@ -70,12 +71,13 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
     setDesk('Prototype')
     setShowSite(true)
     setDecision('')
+    setAnimateDocument(!latest && !reduced)
     if (!latest && !reduced) { setAssembly(true); focusPreview('[data-skip]') } else focusPreview('[data-download]')
     setMessage(latest ? `Version ${latest.number + 1} saved.` : 'Prototype ready. Try it in the preview.')
   }
   const launchReady = draft.checked.length === Object.keys(checklist).length
   return <section className="student-content studio-workspace build-workspace">
-    <div className="build-top">
+    {!showSite && <div className="build-top">
       <header className="studio-heading">
         <p className="mono">{student.project.name} {student.project.provenance && <Prov kind={student.project.provenance} />}</p>
         <h2>{showSite ? 'Prototype preview' : desk === 'Idea' ? 'Write the brief' : desk === 'Prototype' ? 'Edit the prototype' : desk === 'Field test' ? 'Plan the test' : 'Pitch & launch'}</h2>
@@ -84,7 +86,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
         {desks.map((item) => <button key={item} type="button" aria-pressed={!showSite && item === desk} onClick={() => { setDesk(item); setShowSite(false); setMessage('') }}><Stop state={!showSite && item === desk ? 'current' : 'upcoming'} />{item}</button>)}
         {latest && <button type="button" aria-pressed={showSite} onClick={() => setShowSite(true)}>Preview</button>}
       </div>
-    </div>
+    </div>}
     <div className="studio-split build-split">
       {!showSite && <StudioPanel title={desk === 'Idea' ? 'Project brief' : desk === 'Prototype' ? 'Prototype' : desk === 'Field test' ? 'First test' : 'Pitch and launch'}>
         <div className="studio-form build-form">
@@ -129,8 +131,9 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
         </div>
       </StudioPanel>}
       {showSite && latest && <div className="build-preview" ref={previewRef}>
-        <header className="build-preview-head"><div><span className="mono">{!latest ? 'Not built yet' : changed ? `Draft / V${latest.number} saved` : `Version ${latest.number} / Offline`}</span><h3>{text}</h3></div>
-          {latest && (assembly ? <Button variant="quiet" data-skip onClick={skip}>Skip</Button> : <Button variant="quiet" data-download onClick={exportSite}>Download V{latest.number} ↓</Button>)}</header>
+        <header className="build-preview-head"><div><span className="preview-lamp" aria-hidden="true"/><h2>{student.project.provenance === 'synthetic' ? 'Sample project' : 'Your project'}</h2><span className="preview-version">{changed ? 'Unsaved preview' : 'Interactive preview'}</span></div>
+          <div className="preview-tools"><button type="button" className="preview-edit" onClick={()=>{setDesk('Prototype');setShowSite(false)}}>Edit project</button>
+          {assembly ? <Button variant="quiet" data-skip onClick={skip}>Skip</Button> : <Button variant="quiet" data-download onClick={exportSite}>Download V{latest.number} ↓</Button>}</div></header>
         <motion.div className="build-viewport" initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: reduced ? 0 : .7, ease: [.2, .8, .2, 1] }}>
           <iframe title={`Preview of ${text}`} srcDoc={sourceDocument} sandbox="allow-scripts allow-forms" />
         </motion.div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { blockers, timeBlocks } from '../../data/student'
 import type { StudentBlocker } from '../../data/student'
-import { planRoute, projectTemplates } from '../../engine/routeEngine'
+import { planRoute } from '../../engine/routeEngine'
 import { changeTime, logRouteAction, reopenRoute, toggleBlocker } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
@@ -23,7 +23,7 @@ const workbench = {
 function SavedRoutes() {
   const routes = useOnRamp((s) => s.savedRoutes)
   if (!routes.length) return null
-  return <details className="route-shelf"><summary>Saved routes ({routes.length})</summary><ul>
+  return <details {...{name:'route-inspector'}} className="route-shelf"><summary>Saved routes ({routes.length})</summary><ul>
     {routes.map(({id,student,day})=><li key={id}><button onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');reopenRoute(id)}}>
       <strong>{student.project.name}</strong><span>{student.profile.goal}</span>
       <small>Day {day}　{student.profile.provenance && <Prov kind={student.profile.provenance}/>}</small></button></li>)}
@@ -36,7 +36,6 @@ export function RouteHome() {
   const [notice, setNotice] = useState<{ id: StudentBlocker; restored: boolean } | null>(null)
   const plan = planRoute(student.profile, student.routeProgress, { simDay: day, blockers: student.blockers })
   const action = plan.nextAction(student.minutesAvailable)
-  const template = projectTemplates[student.profile.category]
 
   function updateBlocker(id: StudentBlocker) {
     setNotice({ id, restored: student.blockers.includes(id) })
@@ -77,18 +76,17 @@ export function RouteHome() {
         {!action && <Button to="/student/give">Give it forward</Button>}
       </div>
     </div>
-    <details className="studio-fold"><summary>Your route</summary>
+    <details {...{name:'route-inspector'}} className="studio-fold"><summary>Your route</summary>
       <p className="route-goal">{student.profile.goal}</p>
       <div className="route-map-target">
         <Ripple match={(event) => event.type === 'student.milestone.completed'} />
         <RouteMap stops={plan.path} minutes={student.minutesAvailable} />
       </div>
-      <p className="route-template mono">Build toward / {template.artifact}</p>
     </details>
-    <details className="studio-fold"><summary>Why this step?</summary>
+    <details {...{name:'route-inspector'}} className="studio-fold"><summary>Why this step?</summary>
       {plan.reasons.map(reason => <p key={reason}>{reason}</p>)}
     </details>
-    <details className="studio-fold"><summary>Simulate an interruption{student.blockers.length > 0 && ` (${student.blockers.length} active)`}</summary>
+    <details {...{name:'route-inspector'}} className="studio-fold"><summary>Adjust for a setback{student.blockers.length > 0 && ` (${student.blockers.length} active)`}</summary>
       <div className="blocker-controls" aria-label="Simulated blockers">
         {blockers.map(({ id, label }) => <button type="button" aria-pressed={student.blockers.includes(id)} key={id} onClick={() => updateBlocker(id)}>{label}</button>)}
       </div>

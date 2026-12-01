@@ -46,7 +46,7 @@ export function RouteMap({ stops, minutes, serial = 'Route diagram', first = fal
 
   return (
     <figure className="planned-map">
-      <figcaption className="mono"><span>{serial}</span><span>Access line / Student Studio</span></figcaption>
+      <figcaption className="mono"><span>{first ? serial : 'Project progress'}</span><span>{stations.filter(({stop})=>stop.done).length} / {stations.length}</span></figcaption>
       <svg viewBox={`0 0 ${mapWidth} 236`} role="img" aria-label={stations.map(({ stop, current }) => `${stop.phase}: ${stop.label}${current ? ', next' : stop.done ? ', finished' : ''}`).join('; ')}>
         {[48, 80, 112, 144, 176, 208].map((y) => <path key={y} d={`M40 ${y}H1080`} className="planned-rule" />)}
         {ghost && ghost !== path && <motion.path key={ghost} className="planned-path planned-ghost" d={ghost}
@@ -61,9 +61,9 @@ export function RouteMap({ stops, minutes, serial = 'Route diagram', first = fal
             {current && <circle r="17" className="planned-active-ring" />}
             <circle r="10" className="planned-disc" />
             <text y="-23" textAnchor="middle" className="planned-phase">{stop.phase}</text>
-            <text y="33" textAnchor="middle" className="planned-label">{stationText(stop.label).map((line, index) => (
+            {(current || first) && <text y="33" textAnchor="middle" className="planned-label">{stationText(stop.label).map((line, index) => (
               <tspan key={line} x="0" dy={index ? '1.1em' : 0}>{line}</tspan>
-            ))}</text>
+            ))}</text>}
           </motion.g>
         ))}
       </svg>

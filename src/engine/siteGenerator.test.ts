@@ -34,7 +34,11 @@ describe('standalone site generator', () => {
       const html = generateSite({ ...draft, template: name, listings: exampleListings(name) })
       expect(parseListings(name, exampleListings(name)).errors).toEqual([])
       expect(html).toContain(control)
-      if (name === 'matching') expect(html).toContain('The after-hours study line')
+      if (name === 'matching') {
+        expect(html).toContain('id="clock-hand"')
+        expect(html).toContain('Synthetic listings')
+        expect(html).toContain('<details class="match-filters">')
+      }
       if (name === 'directory') expect(html).toContain(templateNames[name])
       expect(html).toContain(`"add":"${action}"`)
     }

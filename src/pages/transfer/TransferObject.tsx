@@ -45,6 +45,6 @@ export function TransferObject() {
           onClick={()=>{if(!suppress.current)setLifted(value=>!value);suppress.current=false}}/>
       </div>
     </div>
-    <div className="press-exposure" aria-hidden="true"><img src={foothill} alt=""/></div>
+    {foothill && <div className="press-exposure" aria-hidden="true"><img src={foothill} alt=""/></div>}
   </div>
 }

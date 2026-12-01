@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { CommandPalette } from './CommandPalette'
 import { workspaces } from './Workspaces'
 import { OpticalPass } from './OpticalPass'
+declare const __FILM_INCLUDED__: boolean
 
 export function IndexMenu({ label = 'Index' }: { label?: string }) {
   const { pathname } = useLocation()
@@ -25,7 +26,7 @@ export function IndexMenu({ label = 'Index' }: { label?: string }) {
           <NavLink key={slug} to={`/${slug}`} onPointerEnter={()=>select(i)} onFocus={()=>select(i)} onClick={close} style={{animationDelay:`${i * 22}ms`}}>
             <span>{title}</span><small>{action}</small>
           </NavLink>)}</nav>
-        <footer><NavLink to="/present" onClick={close}>Demo Mode</NavLink><NavLink to="/film" onClick={close}>Screening room</NavLink><CommandPalette onSelect={close}/></footer>
+        <footer><NavLink to="/present" onClick={close}>Guided demo</NavLink>{__FILM_INCLUDED__ && <NavLink to="/film" onClick={close}>Launch film</NavLink>}<CommandPalette onSelect={close}/></footer>
       </div>
     </dialog>
   </>

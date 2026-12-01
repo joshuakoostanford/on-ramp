@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Phase } from '../../../engine/routeEngine'
 import { phaseEvidence, recordExternalWork } from '../../../state/slices/student'
 import { useOnRamp } from '../../../state/store'
@@ -18,26 +18,23 @@ const placeholders: Partial<Record<Phase, string>> = {
 export function EvidenceGate({ phase }: { phase: Phase }) {
   const student = useOnRamp((state) => state.student)
   const evidence = phaseEvidence(student, phase)
-  const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const [message, setMessage] = useState('')
-  const field = useRef<HTMLTextAreaElement>(null)
-  const id = useId()
   if (phase === 'Give') return <Button to={evidence.href}>{evidence.cta} <span aria-hidden="true">→</span></Button>
   return <div className="evidence-gate">
     <p className="evidence-need"><span className="mono">To finish</span>{evidence.need}</p>
     <div className="evidence-actions">
       <Button to={evidence.href}>{evidence.cta} <span aria-hidden="true">→</span></Button>
-      <button type="button" className="evidence-toggle" aria-expanded={open} aria-controls={id} onClick={() => { setOpen(!open); window.setTimeout(() => field.current?.focus(), 0) }}>I did this outside the Studio</button>
     </div>
-    {open && <form id={id} className="evidence-form" onSubmit={(event) => {
+    <details className="outside-work" {...{name:'route-inspector'}}><summary>Log work from another tool</summary>
+    <form className="evidence-form" onSubmit={(event) => {
       event.preventDefault()
       if (note.trim().length < 8) { setMessage('Describe what you made in a few words.'); return }
       setMessage(recordExternalWork(phase, note) ? 'Recorded. The stop is finished.' : 'This stop is not ready yet.')
     }}>
-      <label>What did you make, and where is it?<textarea ref={field} rows={2} maxLength={280} value={note} onChange={(event) => setNote(event.target.value)} placeholder={placeholders[phase]} /></label>
+      <label>What did you finish?<textarea rows={2} maxLength={280} value={note} onChange={(event) => setNote(event.target.value)} placeholder={placeholders[phase]} /></label>
       <Button type="submit" variant="quiet">Record and finish</Button>
       {message && <p role="status">{message}</p>}
-    </form>}
+    </form></details>
   </div>
 }

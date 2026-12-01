@@ -15,6 +15,8 @@
 .cover-stage {position:relative;isolation:isolate;min-height:0}
 .press-foot {position:relative;min-height:5.7rem;font-size:clamp(.82rem,1vw,1.05rem)}
 .press-foot>span {color:#bec6c8}
+.press-demo {color:#d1dae0;font-size:.92rem;padding:.65rem 0}
+@media(max-width:700px){.press-foot .press-demo{order:1}.press-foot .press-demo~button{display:none}}
 .press-foot button,.field-footer button,.edition-link {border:0;background:none;color:inherit;font:inherit}
 .press-foot button {display:flex;align-items:center;gap:.6em;padding:.8em 0}
 .press-foot .press-enter {position:absolute;left:50%;transform:translateX(-50%);padding:.85em 1.85em;background:var(--sheet);color:var(--edition-ink);font-weight:550;transition:background .2s}
@@ -80,6 +82,9 @@
 .college-switch button,.field-record {color:inherit;font:inherit;border:0;padding:.55em 0;background:none}
 .college-switch button[aria-pressed=true],.field-record:hover,.field-footer :is(button,a):hover {text-decoration:underline;text-underline-offset:.3em}
 .field-prints {display:flex;min-height:0;align-items:center;justify-content:center;gap:clamp(1.5rem,4vw,5rem)}
+.field-public-note {align-self:center;animation:mount-print .45s var(--ease-out)}
+.field-public-note h3 {font:550 clamp(3.2rem,8vw,8rem)/.98 var(--poster);letter-spacing:-.055em;margin:0}
+.field-public-note p {margin-top:1.4rem;max-width:40ch}
 .field-prints figure {--print-width:546px;margin:0;padding:.55rem .55rem .9rem;background:#f9f8f3;box-shadow:0 2px 2px #26272332,0 7px 18px #2627231e;animation:mount-print .48s var(--ease-out) backwards}
 .field-prints figure+figure {animation-delay:65ms}
 .field-frame[data-campus=menlo] figure:first-child {--print-width:303px}

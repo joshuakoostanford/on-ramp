@@ -53,21 +53,21 @@ function FieldNotes() {
   const [index, setIndex] = useState(0)
   const album = useRef<HTMLDialogElement>(null)
   const record = workshops[index]
-  const chooser = <div className="college-switch" aria-label="Workshop photographs" role="group">
+  const chooser = <div className="college-switch" aria-label="Workshop records" role="group">
     {workshops.map(({ campus }, i) => <button type="button" key={campus} aria-pressed={index === i} onClick={() => setIndex(i)}>{campus}</button>)}
   </div>
 
   return <section className="field-scene" aria-labelledby="field-title" id="field-notes" tabIndex={-1}>
     <div className="field-frame" data-campus={index === 0 ? 'foothill' : 'menlo'}>
       <div className="field-head"><h2 id="field-title" className="edition-label">Field notes</h2>{chooser}</div>
-      <div key={record.campus} className="field-prints">
+      {record.photo ? <div key={record.campus} className="field-prints">
         {record.prints.map((src, i) => <figure key={src}>
           <img src={src} loading="lazy" alt={`${record.campus} workshop ${i ? 'group' : 'room'}`} />
         </figure>)}
-      </div>
+      </div> : <div key={record.campus} className="field-public-note"><h3>{record.campus}</h3><p>{record.note}</p></div>}
       <div className="field-legend">
         <span>{record.club}</span>
-        <button type="button" className="field-record" onClick={() => album.current?.showModal()} aria-label={`Open original photographs and field record for ${record.campus}`}>Field record ↗</button>
+        <button type="button" className="field-record" onClick={() => album.current?.showModal()} aria-label={`Open field record for ${record.campus}`}>Field record ↗</button>
       </div>
     </div>
     <footer className="field-footer">
@@ -76,12 +76,12 @@ function FieldNotes() {
       <button onClick={() => scrollToPanel('boarding')}>Back to top ↑</button>
     </footer>
     <dialog ref={album} className="edition-dialog field-album paper" aria-labelledby="album-title">
-      <header><span>Original photographs</span><button autoFocus onClick={() => album.current?.close()}>Close <span aria-hidden="true">×</span></button></header>
+      <header><span>{record.photo ? 'Original photographs' : 'Field record'}</span><button autoFocus onClick={() => album.current?.close()}>Close <span aria-hidden="true">×</span></button></header>
       <div className="album-inner">
         <Prov kind="documented"/><h2 id="album-title">{record.campus}</h2>
         <p>{record.club}. {record.note}</p>
-        <div className="album-prints">{[record.room, record.photo].map((src, i) =>
-          <img key={src} src={src} alt={`${record.campus} workshop ${i ? 'participants' : 'room'}`}/>)}</div>
+        {record.photo && <div className="album-prints">{[record.room, record.photo].map((src, i) =>
+          <img key={src} src={src} alt={`${record.campus} workshop ${i ? 'participants' : 'room'}`}/>)}</div>}
         <dl className="album-facts">
           <div><dt>Students reached</dt><dd>300+</dd><small>NGF team count</small></div>
           <div><dt>Colleges</dt><dd>20+</dd><small>NGF site</small></div>
@@ -111,8 +111,8 @@ export function Landing() {
       const smooth=(a:number,b:number)=>{const t=Math.max(0,Math.min(1,(travel-a)/(b-a)));return t*t*(3-2*t)}
       section.style.setProperty('--lift',(smooth(.08,.40)*(1-smooth(.48,.73))).toFixed(4))
       section.style.setProperty('--print',smooth(.51,.79).toFixed(4))
-      section.style.setProperty('--photo',smooth(.71,.94).toFixed(4))
-      section.dataset.exposed=String(travel>.73)
+      section.style.setProperty('--photo',foothill ? smooth(.71,.94).toFixed(4) : '0')
+      section.dataset.exposed=String(Boolean(foothill) && travel>.73)
     }
     function queue() { if (!frame) frame = requestAnimationFrame(paint) }
     paint()
@@ -138,10 +138,10 @@ export function Landing() {
           <TransferObject/>
           <h1 id="edition-title" className="impression-line">Every idea deserves a way in.</h1>
           <div className="die-annotation" aria-hidden="true"><i/>Paper impression</div>
-          <p className="press-credit" aria-hidden="true">Foothill College</p>
+          {foothill && <p className="press-credit" aria-hidden="true">Foothill College</p>}
         </div>
         <div className="press-foot">
-          <span>Next Generation Founders</span>
+          <Link to="/present" className="press-demo">Guided demo ↗</Link>
           <Link to="/student" className="press-enter">Enter Student Studio</Link>
           <button onClick={() => scrollToPanel('field-notes')} aria-label="Scroll to field notes">Field notes <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 1v10M1 7l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
         </div>

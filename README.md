@@ -18,7 +18,9 @@ npm run check
 npm run preview
 ```
 
-Open the local URL printed by Vite. **Demo Mode** starts a 90-second timed run or an untimed rehearsal. It uses the same commands as the studios in a separate copy of the workspace.
+Open the local URL printed by Vite. **Enter Student Studio** opens your workspace. **Guided demo** uses a separate copy of the same studios with Maya’s sample project. NightShift is the prototype she builds, not a second NGF service.
+
+Vercel uses `npm run build:public`. This edition keeps the workshop records but omits the classroom photographs and their prints.
 
 **No terminal at the venue:** take the entire `dist` folder, unzip it and open its `index.html` in Chrome. Never move just the HTML. This copy needs no server, network, sign-in, API key or installed fonts. On an HTTPS site or localhost, the production app also caches its essential files after the first successful online visit. The film, if included, travels with the downloaded folder rather than the web cache.
 
@@ -41,7 +43,7 @@ See [the presentation cues](docs/PRESENTING.md), [the model notes](docs/MODELS.m
 
 - Work is stored by this browser, not sent to a campus or to NGF. Use one tab per workspace. A local file, a hosted site and different browser profiles need not share data.
 - **Local notebook** in a studio footer can export JSON or reset this copy to the sample. A reset requires confirmation. Avoid private browsing for work you intend to keep.
-- Press **Exit** in Demo Mode to leave the rehearsal. Reloading a rehearsal tab pauses it. Closing the tab ends that session; demo edits do not replace the ordinary workspace.
+- Press **Exit demo** to return to Student Studio. Reloading a rehearsal tab pauses it. Closing the tab ends that session; demo edits do not replace the ordinary workspace.
 - The generator produces standalone HTML with its own styles, type and interactions. Prototype form and join actions work inside the exported page; they do not create accounts or sync between visitors.
 - Starting another project keeps your previous brief, versions and feedback under **Student Studio → Route → Saved routes**. Switching back does not rewind the campus or its calendar.
 - Workshop kits, handover records and project briefs are portable documents, not links to a backend. Print or save a PDF from the browser.

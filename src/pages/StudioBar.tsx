@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { BrandLink } from '../ui/Workspaces'
 import { IndexMenu } from '../ui/IndexMenu'
+import { useDirector } from '../present/Director'
 import type { RouteCode } from '../ui/RouteBullet'
 import './studio-focus.css'
 
@@ -13,6 +14,7 @@ export function StudioBar({ code, title, links, children }: {
 }) {
   const menu = useRef<HTMLDetailsElement>(null)
   const { pathname } = useLocation()
+  const demo = useDirector().canRestore
   const current = links?.find(([to]) => to.split('?')[0] === pathname.replace(/\/$/, ''))?.[1]
   useEffect(() => {
     const el = menu.current
@@ -26,7 +28,7 @@ export function StudioBar({ code, title, links, children }: {
   }, [pathname])
 
   return <header className="studio-bar" data-code={code}>
-    <div className="studio-identity"><BrandLink/><h1>{title}</h1></div>
+    <div className="studio-identity"><BrandLink/><div className="studio-address"><small data-demo={demo}>{demo ? 'Guided demo' : 'My workspace'}</small><h1>{title}</h1></div></div>
     <div className="studio-bar-tools">
       {children}
       {links && <details ref={menu} className="studio-stops" onKeyDown={event => {

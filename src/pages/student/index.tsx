@@ -3,6 +3,7 @@ import { RouteShell } from '../RouteShell'
 import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
 import { OpticalPass } from '../../ui/OpticalPass'
+import { useDirector } from '../../present/Director'
 import { useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
@@ -29,6 +30,7 @@ const stations = [
 
 export default function StudentStudio() {
   const { pathname, search } = useLocation()
+  const demo = useDirector()
   const id = useOnRamp((state) => state.student.profile.id)
   const fresh = useOnRamp(s => s.student.profile.id === 'maya' && !s.savedRoutes.length && !s.events.some(e => e.source === 'student' || e.type === 'demo.act.opened'))
   const setup = pathname.endsWith('/start')
@@ -36,13 +38,13 @@ export default function StudentStudio() {
   const entry = home && fresh && !new URLSearchParams(search).has('student')
   return <main id="main-content" className="student-studio">
     <StudioBar code="S" title="Student Studio" links={setup || entry ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
-      {home && !entry && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my own route' : 'New route'}</Button>}
+      {home && !entry && !demo.canRestore && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my project' : 'New route'}</Button>}
     </StudioBar>
     <Routes>
       <Route index element={entry ? <section className="student-entry">
         <div className="entry-copy"><h2>Build your<br/>first project.</h2>
           <div className="entry-actions"><Button to="/student/start">Start my project <span aria-hidden="true">→</span></Button>
-            <button type="button" onClick={()=>useOnRamp.getState().emit('student.example.opened','student')}>Open Maya’s example</button></div>
+            <button type="button" onClick={()=>demo.start(false)}>Try the guided demo</button></div>
         </div>
         <OpticalPass/>
       </section> : <RouteHome />} />

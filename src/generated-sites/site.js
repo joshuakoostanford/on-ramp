@@ -117,7 +117,8 @@
       const row = element('li', '', 'row' + (count(entry) ? ' chosen' : ''))
       row.dataset.item = entry.id
       const stamp = element('p', view.stamp, 'stamp')
-      stamp.append(tag(kind === 'matching' ? 'synthetic' : 'illustrative'))
+      if (kind !== 'matching') stamp.append(tag('illustrative'))
+      else if (entry.id.startsWith('created-')) stamp.append(tag('Your group'))
       const details = element('div')
       details.append(element('h3', view.title), element('p', view.detail, 'detail'))
       if (view.note) details.append(element('p', view.note, 'note micro'))
@@ -142,12 +143,20 @@
       rows.append(row)
     }
     const shift = kind === 'matching' && field('shift')
+    if (kind === 'matching') {
+      const angle = (shift ? toMinutes(shift) : 0) / 4
+      document.querySelector('.night-clock').style.visibility = shift ? 'visible' : 'hidden'
+      for (const id of ['clock-hand','clock-window']) document.getElementById(id).style.transform = `rotate(${angle}deg)`
+      document.querySelector('.clock-arc').setAttribute('stroke-dasharray', Number(field('within')) * 60 + ' 1440')
+      const active = ['subject','campus','format','mine'].filter(name => field(name)).length
+      document.getElementById('filter-count').textContent = active ? ` · ${active}` : ''
+    }
     result.replaceChildren(document.createTextNode(visible.length + ' ' + data.labels.item + (shift ? ' start within ' + field('within') + ' h of ' + timeLabel(shift) : '') + ' '))
     empty.hidden = visible.length !== 0
     drawSummary()
     if (focusId) {
       const next = rows.querySelector('[data-item="' + focusId + '"] button:not([disabled])')
-      ;(next ?? filters.elements.namedItem('mine'))?.focus()
+      ;(next ?? filters.querySelector('summary') ?? filters.elements.namedItem('mine'))?.focus()
     }
   }
   filters.addEventListener('input', () => draw())

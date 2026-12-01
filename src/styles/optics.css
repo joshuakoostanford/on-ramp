@@ -24,6 +24,10 @@
   -webkit-backdrop-filter:blur(18px) saturate(1.35); backdrop-filter:blur(18px) saturate(1.35);
 }
 .studio-identity {display:flex;align-items:center;gap:.78rem}
+.studio-address{display:grid;gap:.17rem}
+.studio-address small{font:590 .67rem/1 var(--display);letter-spacing:.045em}
+.studio-address small[data-demo=true]{display:flex;align-items:center;gap:.36rem}
+.studio-address small[data-demo=true]::before{content:"";height:.5rem;width:.5rem;border-radius:50%;background:#3486b4;box-shadow:inset 0 1px #cbf2ff,0 0 0 2px #4894c32b}
 .studio-identity .imprint {font-size:0;display:grid;place-items:center;width:2.5rem;height:2.5rem}
 .studio-identity .imprint svg {width:1.55rem;height:1.3rem}
 .studio-identity h1 {font:625 clamp(1.03rem,1.42vw,1.45rem)/1.08 var(--poster);letter-spacing:-.035em}

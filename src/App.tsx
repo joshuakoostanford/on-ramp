@@ -24,7 +24,16 @@ const studios = new Map([
 function EnvironmentRoutes() {
   const { pathname } = useLocation()
   const environment = environments.find(({ path, nested }) => matchPath(nested ? `${path}/*` : path, pathname))
-  useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const surface=document.querySelector('.studio-bar + :is(section,div):not(.studio-bar-tools)')
+    const animation=surface?.animate([
+      {opacity:.65,transform:'perspective(1200px) translateY(14px) rotateX(2deg)',transformOrigin:'50% 0'},
+      {opacity:1,transform:'none',transformOrigin:'50% 0'},
+    ],{duration:490,easing:'cubic-bezier(.16,.84,.2,1)'})
+    return ()=>animation?.cancel()
+  }, [pathname])
 
   return (
     <div className={`page-shell ${environment?.paper ? 'paper' : 'dark'}`}>

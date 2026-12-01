@@ -3,6 +3,8 @@ import css from '../generated-sites/site.css?raw'
 import rules from '../generated-sites/match.js?raw'
 import behavior from '../generated-sites/site.js?raw'
 import { diagramPath } from '../ui/diagram'
+import { nightDial } from '../generated-sites/nightDial'
+import nightCss from '../generated-sites/night.css?raw'
 
 export const templateNames = {
   matching: 'Community matching platform',
@@ -10,7 +12,7 @@ export const templateNames = {
   event: 'Event or workshop page',
   storefront: 'Small-business storefront',
 } as const
-export const themeNames = { access: 'Access sage', ignite: 'Ignite tan', community: 'Community green' } as const
+export const themeNames = { access: 'Midnight blue', ignite: 'Burnished brass', community: 'Forest glass' } as const
 export type SiteTemplate = keyof typeof templateNames
 export type SiteTheme = keyof typeof themeNames
 export type SiteDraft = {
@@ -70,10 +72,10 @@ const labels = {
   storefront: { heading: 'Shop catalog', item: 'products', add: 'Add to basket', remove: 'Remove one', added: 'Added', removed: 'Removed', mine: 'Basket only' },
 } as const
 const kickers: Record<SiteTemplate, string> = {
-  matching: 'The after-hours study line', directory: 'Resource directory', event: 'Workshop timetable', storefront: 'Shop and pickup',
+  matching: 'After hours', directory: 'Resource directory', event: 'Workshop timetable', storefront: 'Shop and pickup',
 }
 const themes: Record<SiteTheme, string> = {
-  access: '--dark:#0e2a19;--light:#f4f5f0;--line:#8db27a;--ignite:#a88450;--action:#2e5b3c;--paper:#f4f5f0;--white:#fff;--ink:#0f1a13;--rule:#bdc9ba;--dark-rule:#3b5442',
+  access: '--dark:#101b2c;--light:#eef3fa;--line:#afd7f5;--ignite:#cebca6;--action:#244c70;--paper:#f3f5f8;--white:#fff;--ink:#182737;--rule:#c0cbd6;--dark-rule:#37495b',
   ignite: '--dark:#2e251a;--light:#f4f5f0;--line:#c4a571;--ignite:#8db27a;--action:#694d2b;--paper:#faf4e9;--white:#fff;--ink:#241e17;--rule:#c9baa6;--dark-rule:#614f3b',
   community: '--dark:#183b2a;--light:#f4f5f0;--line:#cfdfc7;--ignite:#a88450;--action:#215242;--paper:#eef4eb;--white:#fff;--ink:#11271d;--rule:#bacbbc;--dark-rule:#4c6e5b',
 }
@@ -143,7 +145,7 @@ function filtersFor(template: SiteTemplate, entries: Listing[], mine: string) {
     const groups = entries as Group[]
     return `<label>Shift ends at<input type="time" name="shift" value="${sampleShift}"></label>
 <label>Can start within<select name="within"><option value="1">1 hour</option><option value="2">2 hours</option><option value="4" selected>4 hours</option><option value="8">8 hours</option></select></label>
-${select('Subject', 'subject', [...subjects, ...groups.map(({ subject }) => subject)], 'All subjects')}${select('Campus', 'campus', [...campuses, ...groups.map(({ campus }) => campus)].filter((name) => name !== 'Any campus'), 'All campuses')}${select('Format', 'format', [...formats, ...groups.map(({ format }) => format)], 'Any format')}${show}`
+<details class="match-filters"><summary>Filters<span id="filter-count"></span></summary><div>${select('Subject', 'subject', [...subjects, ...groups.map(({ subject }) => subject)], 'All subjects')}${select('Campus', 'campus', [...campuses, ...groups.map(({ campus }) => campus)].filter((name) => name !== 'Any campus'), 'All campuses')}${select('Format', 'format', [...formats, ...groups.map(({ format }) => format)], 'Any format')}${show}</div></details>`
   }
   const categories = entries.flatMap((entry) => 'category' in entry ? [entry.category] : [])
   if (template === 'directory') return `${select('Category', 'category', categories, 'All categories')}<label>Open at<input type="time" name="open"></label>${show}`
@@ -172,14 +174,14 @@ export function generateSite(draft: SiteDraft, assemble = false, embedded = fals
   const bodyClass = [assemble && 'assemble', embedded && 'embedded'].filter(Boolean).join(' ')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>${title}</title><style>@font-face{font-family:Overpass;src:url('${face}') format('woff2');font-weight:100 900;font-display:swap}:root{${themes[draft.theme]}}${css}</style></head>
+<title>${title}</title><style>@font-face{font-family:Overpass;src:url('${face}') format('woff2');font-weight:100 900;font-display:swap}:root{${themes[draft.theme]}}${css}${matching ? nightCss : ''}</style></head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
-<header class="site-nav"><div class="wrap"><span class="brand"><b aria-hidden="true">${letter}</b><span>${title}</span></span><a class="micro" href="#board">${matching ? 'Group timetable' : 'Browse ' + label.item} ↓</a></div></header>
+${matching ? '' : `<header class="site-nav"><div class="wrap"><span class="brand"><b aria-hidden="true">${letter}</b><span>${title}</span></span><a class="micro" href="#board">Browse ${label.item} ↓</a></div></header>`}
 <main><section class="hero"><div class="wrap"><div class="hero-copy"><span class="micro kicker">${kickers[template]}</span><h1${draft.title.trim().length > 26 ? ' class="long"' : ''}>${title}</h1>${promise ? `<p class="seed">${promise}</p>` : ''}</div>
-<svg class="network" viewBox="0 0 306 232" aria-hidden="true"><path class="branch" pathLength="1" d="${upperPath}"/><path class="branch ignite" pathLength="1" d="${lowerPath}"/><path pathLength="1" d="${mainPath}"/><circle cx="16" cy="152" r="8"/><circle cx="88" cy="152" r="8"/><circle class="live" cx="288" cy="80" r="10"/><circle cx="280" cy="32" r="7"/><circle cx="288" cy="208" r="7"/>
-${matching ? '<text x="16" y="181">SHIFT ENDS</text><text x="288" y="108" text-anchor="end">STUDY STARTS</text>' : ''}</svg></div></section>
-<section id="board" class="board wrap" aria-labelledby="board-title"><div class="board-head"><h2 id="board-title">${label.heading}</h2><span class="micro">Sample data <span class="tag">${kind}</span></span></div>
-<div class="tools"><form id="filters" class="filters">${filtersFor(template, entries, label.mine)}</form>${extra}</div>
+${matching ? nightDial() : `<svg class="network" viewBox="0 0 306 232" aria-hidden="true"><path class="branch" pathLength="1" d="${upperPath}"/><path class="branch ignite" pathLength="1" d="${lowerPath}"/><path pathLength="1" d="${mainPath}"/><circle cx="16" cy="152" r="8"/><circle cx="88" cy="152" r="8"/><circle class="live" cx="288" cy="80" r="10"/><circle cx="280" cy="32" r="7"/><circle cx="288" cy="208" r="7"/></svg>`}</div></section>
+<section id="board" class="board wrap" aria-labelledby="board-title"><div class="board-head"><h2 id="board-title">${label.heading}</h2>${matching ? extra : `<span class="micro">Sample data <span class="tag">${kind}</span></span>`}</div>
+<div class="tools"><form id="filters" class="filters">${filtersFor(template, entries, label.mine)}</form>${matching ? '' : extra}</div>
+${matching ? '<span class="sample-key">Synthetic listings · practice only</span>' : ''}
 <div class="meta micro"><p id="result" aria-live="polite"></p><p id="status" role="status"></p></div>
 <p id="summary" class="summary" hidden></p>
 <ul class="rows"></ul><p class="empty" hidden>${matching ? 'No groups fit these filters. Try a longer wait or start a group.' : 'Nothing matches. Try another filter.'}</p></section></main>

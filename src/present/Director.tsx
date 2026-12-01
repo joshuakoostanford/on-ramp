@@ -12,6 +12,7 @@ const shotTargets=['','.build-preview','.route-dispatch','.handoff-map','.handof
 const runKey='onramp:rehearsal',backupKey='onramp:before-rehearsal'
 type DirectorAPI={start:(timed:boolean,index?:number)=>void;restore:()=>void;canRestore:boolean}
 const DirectorContext=createContext<DirectorAPI|null>(null)
+export const useDirector = () => useContext(DirectorContext)!
 type Rehearsal = Playback & { chaptersByEntry: Record<string, number> }
 function readRun(entryKey: string): Rehearsal | null {
   try{
@@ -68,7 +69,7 @@ export function Director({children}:{children:ReactNode}){
     setError('')
     return true
   },[])
-  const restore=()=>{if(restoreWorkspace())nav('/present')}
+  const restore=()=>{if(restoreWorkspace())nav('/student',{replace:true})}
   const go=useCallback((index:number,source:'controls'|'history'='controls')=>{
     if(!run)return
     if(index>=acts.length){setRun({...run,playing:false,done:true});return}
@@ -139,13 +140,13 @@ export function Director({children}:{children:ReactNode}){
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
         <button onClick={()=>setRun({...run,timed:true,playing:!run.playing})}>{run.playing?`Pause · ${run.remaining}s`:run.timed?'Resume':'Auto'}</button>
         <button onClick={()=>go(run.index+1)}>{run.index===7?'Finish':'Next'} →</button>
-        {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start(run.timed)}>Restart</button></>}<button onClick={restore}>Exit</button></div>
+        {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start(run.timed)}>Restart</button></>}<button onClick={restore}>Exit demo</button></div>
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}
     {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration">
       <svg aria-hidden="true" className="end-linework" viewBox="0 0 600 800" preserveAspectRatio="xMinYMax slice"><path pathLength="1" d="M600 -80 402 118v100L218 402v75L-16 711"/><path pathLength="1" d="M720 -80 482 158v100L298 442v75L64 751"/><path pathLength="1" d="M840 -80 562 198v100L378 482v75L144 791"/>{[[402,118],[218,402],[298,442],[378,482]].map(([x,y])=><circle key={x} cx={x} cy={y} r="12"/>)}</svg>
-      <p><span>One student becomes a builder.</span><span>One builder becomes a mentor.</span><span>One campus becomes a network.</span></p><h2>Every campus is an on-ramp.</h2><div><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay</button></div></section>}
+      <p>Guided demo</p><h2>End of the walkthrough.</h2><div><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay</button></div></section>}
   </DirectorContext.Provider>
 }
 export function DemoHub(){
@@ -153,8 +154,8 @@ export function DemoHub(){
   const [cue,setCue]=useState<number|null>(null)
   const seconds=cue===null?90:acts.slice(0,cue).reduce((t,a)=>t+a.seconds,0)
   return <main id="main-content" className="demo-hub">
-    <header className="demo-heading"><h1>Demo Mode<span>.</span></h1>
-      <p>A year without the founders.</p></header>
+    <header className="demo-heading"><h1>Guided demo<span>.</span></h1>
+      <p>Try On-Ramp with Maya’s sample project.</p></header>
     <div className="demo-program"><div className="demo-start">
       <button className="demo-play" onClick={()=>api.start(true)} aria-label="Start 90-second run">
         <span className="cue-instrument" aria-hidden="true"><svg viewBox="0 0 400 310" focusable="false">
@@ -168,7 +169,7 @@ export function DemoHub(){
       <ol className="demo-manifest" aria-label="Start at a chapter" onPointerLeave={()=>setCue(null)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setCue(null)}}>{acts.map((a,i)=><li key={a.stop}><button onFocus={()=>setCue(i)} onPointerEnter={()=>setCue(i)} onClick={()=>api.start(false,i)}>
         <span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></button></li>)}</ol>
     </div>
-    <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span><Link to="/launch">Screening room　↗</Link></footer>
+    <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span><Link to="/student">Open my workspace　↗</Link></footer>
   </main>
 }
 export function LaunchScreen(){

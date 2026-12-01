@@ -5,7 +5,7 @@ import { interests } from '../../data/student'
 import type { StudentProfile } from '../../data/student'
 import { tools } from '../../data/tools'
 import { phases, planRoute, projectTemplates } from '../../engine/routeEngine'
-import { beginStudent, startMayaRoute } from '../../state/studentActions'
+import { beginStudent } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
@@ -158,7 +158,7 @@ export function Onboarding() {
       </AnimatePresence>
       <footer className="onboard-footer">
         {step > 0 ? <button type="button" onClick={() => { setError(''); setStep(step - 1) }}>← Previous question</button>
-          : <button type="button" onClick={() => { startMayaRoute(); setFinished(true) }}>Use Maya’s demo answers <span aria-hidden="true">↗</span></button>}
+          : null}
         <Button to="/student" variant="quiet">Exit setup</Button>
       </footer>
     </div>

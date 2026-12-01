@@ -185,7 +185,12 @@ export function Network() {
         <span className="mono mc-map-id">{stageLabels[mode]} <Prov kind="illustrative" /></span>
       </div>
       <div className="mc-network-grid" data-inspecting={inspect}>
-        <div className="mc-map-view">
+        <div className="mc-map-view" onPointerMove={e => {
+          if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+          const box = e.currentTarget.getBoundingClientRect()
+          e.currentTarget.style.setProperty('--ry', ((e.clientX - box.left) / box.width - .5) * 12 + 'deg')
+          e.currentTarget.style.setProperty('--rx', (.5 - (e.clientY - box.top) / box.height) * 8 + 'deg')
+        }} onPointerLeave={e => { e.currentTarget.style.removeProperty('--ry'); e.currentTarget.style.removeProperty('--rx') }}>
           <svg viewBox={`0 0 1024 ${height}`} aria-labelledby="network-title network-desc">
             <title id="network-title">Campus network</title>
             <desc id="network-desc">Select a campus for details. Lines show illustrative connections.</desc>

@@ -1,9 +1,48 @@
-import { RouteShell } from '../RouteShell'
-import { SignBand } from '../../ui/SignBand'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { StudioBar } from '../StudioBar'
+import { Composer } from './Composer'
+import { Live } from './Live'
+import { Cohort } from './Cohort'
+import { SuccessionStudio } from './SuccessionStudio'
+import { ReplicationStudio } from './ReplicationStudio'
+import { ExportPreview } from './Exports'
+import './campus.css'
+
+const stops = [
+  ['', 'Workshop composer'], ['live', 'Live workshop'], ['cohort', 'Student roster'],
+  ['succession', 'Succession'], ['replication', 'Replication kit'],
+]
+
+function HandoverPreview() {
+  const { id } = useParams()
+  return <ExportPreview campusId={id} />
+}
+
+function ExpansionKitPreview() {
+  const { id } = useParams()
+  return <ExportPreview expansionId={id} />
+}
 
 export default function CampusPage() {
-  return <>
-    <SignBand code="C" title="Campus Studio" />
-    <RouteShell title="Campus Studio" label="campus" description="Plan a workshop and leave a playbook for the next lead." />
-  </>
+  const { pathname, search } = useLocation()
+  const params = new URLSearchParams(search)
+  const campus = params.get('expansion') ?? params.get('campus')
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return <main id="main-content" className="campus-studio">
+    <StudioBar code="C" title="Campus Studio" links={stops.map(([path, label]) => [
+      (path ? '/campus/' + path : '/campus') + (campus ? '?campus=' + encodeURIComponent(campus) : ''), label,
+    ])} />
+    <Routes>
+      <Route index element={params.has('student') ? <Navigate replace to={'/campus/cohort' + search} /> : <Composer key={search} />} />
+      <Route path="live" element={<Live />} />
+      <Route path="cohort" element={<Cohort />} />
+      <Route path="succession" element={<SuccessionStudio />} />
+      <Route path="replication" element={<ReplicationStudio />} />
+      <Route path="kit" element={<ExportPreview />} />
+      <Route path="kit/expansion/:id" element={<ExpansionKitPreview />} />
+      <Route path="handover/:id" element={<HandoverPreview />} />
+      <Route path="*" element={<Composer />} />
+    </Routes>
+  </main>
 }

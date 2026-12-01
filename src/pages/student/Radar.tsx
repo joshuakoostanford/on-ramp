@@ -6,7 +6,7 @@ import type { ProblemBrief } from '../../data/problems'
 import { interests, timeBlocks } from '../../data/student'
 import type { Category, Experience } from '../../data/student'
 import { radarFit } from '../../engine/radar'
-import { chooseProblem } from '../../state/studentActions'
+import { chooseProblem, hasRouteWork } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
@@ -29,17 +29,17 @@ export function Radar() {
 
   function start() {
     if (!brief) return
-    if (Object.keys(student.routeProgress.completed).length && student.problemId !== brief.id && !confirmSwitch) {
+    if (hasRouteWork(student) && student.problemId !== brief.id && !confirmSwitch) {
       setConfirmSwitch(true)
       return
     }
     if (student.problemId !== brief.id) chooseProblem(brief)
-    navigate('/student')
+    navigate('/student/build')
   }
 
   return <section className="student-content radar" aria-labelledby="radar-title">
     <div className="radar-header">
-      <div><p className="mono route-kicker">Problem signals <Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Look for a person to talk to before you decide what to build.</p></div>
+      <div><p className="mono route-kicker"><Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Choose a problem to see who you could talk to.</p></div>
       <div className="radar-filters">
         <label className="mono">Interest<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}><option value="all">All interests</option>{interests.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
         <label className="mono">Experience<select value={skill} onChange={(event) => setSkill(event.target.value as Experience)}><option value="none">New to building</option><option value="low">No-code experience</option><option value="code">Can code</option></select></label>
@@ -48,7 +48,7 @@ export function Radar() {
     </div>
     <div className="radar-layout">
       <figure className="radar-instrument">
-        <figcaption className="mono"><span>Signal field</span><span>Closer to center = better fit</span></figcaption>
+        <figcaption className="mono"><span>Closer to center = better fit</span></figcaption>
         <svg viewBox="0 0 688 488" role="group" aria-label="Curated problems by fit. Use Tab to move between signals.">
           {rings.map((radius, index) => <rect key={radius} x={center[0] - radius} y={center[1] - radius} width={2 * radius} height={2 * radius}
             rx={radius * .30} transform={`rotate(45 ${center.join(' ')})`} className={`radar-ring ring-${index}`} />)}
@@ -89,10 +89,10 @@ export function Radar() {
                 <div><dt>What’s been tried</dt><dd>{brief.tried}</dd></div>
                 <div><dt>First field note</dt><dd>{brief.firstStep}</dd></div>
               </dl>
-              {confirmSwitch && <p className="radar-confirm" role="status">This starts a new route and replaces your current milestone progress.</p>}
-              <Button onClick={start}>{confirmSwitch ? 'Replace my route' : 'Start route from this problem'} <span aria-hidden="true">→</span></Button>
+              {confirmSwitch && <p className="radar-confirm" role="status">Your current project will be in Saved routes.</p>}
+              <Button onClick={start}>{confirmSwitch ? 'Save and switch' : 'Use this problem'} <span aria-hidden="true">→</span></Button>
             </> : <>
-              <p className="mono">No signal selected</p><h3>Pick a signal.</h3><p>Each point opens a brief: who’s affected, what to ask, and what you can try.</p>
+              <h3>Choose a point to read the brief</h3>
             </>}
           </motion.div>
         </AnimatePresence>

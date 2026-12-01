@@ -55,3 +55,18 @@ describe('adaptive route planning', () => {
     expect(plan.nextAction(60)).toBeNull()
   })
 })
+
+describe('zero-dollar routing', () => {
+  it('drops paid tools and routes the prototype through the offline Studio', () => {
+    const plan = planRoute({ ...mayaProfile, zeroDollar: true }, progress, { simDay: 0 })
+    expect(plan.nextAction(30)?.stop.variant.id).toBe('prototype-studio')
+    expect(plan.path.every(({ variant }) => !variant.requires.includes('lovable'))).toBe(true)
+    expect(plan.reasons.join(' ')).toContain('Zero-Dollar Build is on')
+    expect(planRoute({ ...mayaProfile, zeroDollar: true }, progress, { simDay: 0, blockers: ['no-laptop'] }).nextAction(30)?.stop.variant.id).toBe('prototype-forms')
+  })
+
+  it('keeps the method a stop was actually finished with', () => {
+    const built = { ...progress, completed: { ...progress.completed, Prototype: { day: 1, variantId: 'prototype-studio' } } }
+    expect(planRoute(mayaProfile, built, { simDay: 1 }).path.find(({ phase }) => phase === 'Prototype')).toMatchObject({ label: 'Build in the Studio', done: true })
+  })
+})

@@ -1,0 +1,61 @@
+.studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 2rem;
+  padding: .6rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+.studio-bar h1, .studio-bar-tools { display: flex; align-items: center; gap: .7rem; }
+.studio-bar h1 { font: 630 clamp(1rem, 1.3vw, 1.45rem)/1 var(--poster); letter-spacing: -.035em; }
+.studio-bar h1 .route-bullet { width: 1.55rem; height: 1.55rem; font-size: .85rem; }
+.studio-bar-tools { flex-wrap: wrap; }
+.studio-bar-tools .ui-button { min-height: 2rem; padding: .35em .7em; border-color: var(--rule); font-size: .9rem; }
+.studio-stops { position: relative; }
+.studio-stops summary, .studio-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.studio-stops summary::-webkit-details-marker, .studio-fold > summary::-webkit-details-marker { display: none; }
+.studio-stops summary { min-height: 2rem; padding: .3em .6em; }
+.studio-stops summary::after, .studio-fold > summary::after {
+  content: '';
+  width: .52em;
+  height: .52em;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-22%) rotate(45deg);
+  transition: transform .32s var(--ease-out);
+}
+.studio-stops[open] > summary::after, .studio-fold[open] > summary::after { transform: translateY(15%) rotate(225deg); }
+.studio-stops nav {
+  position: absolute;
+  top: calc(100% + .6rem);
+  right: 0;
+  z-index: 10;
+  width: max-content;
+  min-width: 15rem;
+  padding: .35rem 1rem;
+  background: var(--surface);
+  color: var(--content);
+  border: 1px solid var(--rule);
+  box-shadow: 0 .6rem 1.4rem #0002;
+}
+.studio-stops a { display: block; padding: .62rem .25rem; border-bottom: 1px solid var(--rule); }
+.studio-stops a:last-child { border-bottom: 0; }
+.studio-stops a[aria-current=page] { color: var(--accent); font-weight: 750; }
+.studio-stops a:hover, .studio-fold > summary:hover { text-decoration: underline; text-underline-offset: .22em; }
+.studio-fold { border-top: 1px solid var(--rule); }
+.studio-fold > summary { min-height: 2.9rem; font-size: 1.02rem; font-weight: 610; padding: .6rem .18rem .6rem 0; }
+.studio-fold[open] > :not(summary), .studio-stops[open] nav { animation: studio-unfold .38s var(--ease-out) both; }
+@keyframes studio-unfold { from { opacity: .2; transform: translateY(-.45rem); } }
+@media print { .studio-bar { display: none; } }
+
+.studio-stops a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; white-space: nowrap; }
+.studio-stops a small { font-size: .74rem; font-weight: 400; opacity: .68; }

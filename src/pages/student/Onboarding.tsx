@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { interests } from '../../data/student'
 import type { StudentProfile } from '../../data/student'
 import { tools } from '../../data/tools'
-import { phases, planRoute, projectTemplates } from '../../engine/routeEngine'
-import { beginStudent, startMayaRoute } from '../../state/studentActions'
+import { planRoute, projectTemplates } from '../../engine/routeEngine'
+import { beginStudent } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
@@ -18,19 +18,19 @@ type Answers = Pick<StudentProfile, 'category' | 'goal' | 'experience' | 'minute
 const initial: Answers = { category: 'campus', goal: '', experience: 'none', minutesPerWeek: 60, device: 'phone', tools: [], hasIdea: false }
 const availableTools = tools.filter(({ id }) => ['lovable', 'replit', 'google-forms', 'google-sheets', 'figma', 'github-pages'].includes(id))
 const questions = [
-  { name: 'Your interests', prompt: 'What do you care about?', detail: 'Pick the topic you would spend an afternoon on.', options: interests.map(([value, label]) => ({ value, label })) },
-  { name: 'What to change', prompt: 'What would you change?', detail: 'Name something that should work better. It does not have to be an idea for a product yet.' },
-  { name: 'Experience', prompt: 'What have you built before?', detail: 'We will start with the tools you already know.', options: [
+  { name: 'Your interests', prompt: 'What do you care about?', options: interests.map(([value, label]) => ({ value, label })) },
+  { name: 'What to change', prompt: 'What would you change?', detail: 'A problem is enough.' },
+  { name: 'Experience', prompt: 'What have you built before?', options: [
     { value: 'none', label: 'Nothing yet' }, { value: 'low', label: 'A form, site, or no-code project' }, { value: 'code', label: 'A project with code' },
   ] },
-  { name: 'Time each week', prompt: 'How much time can you set aside each week?', detail: 'Choose a week you actually have, not an ideal one.', options: [
+  { name: 'Time each week', prompt: 'How much time do you have each week?', options: [
     { value: 15, label: '15 minutes' }, { value: 30, label: '30 minutes' }, { value: 60, label: '1 hour' }, { value: 120, label: '2 hours' },
   ] },
-  { name: 'Device access', prompt: 'What can you build on?', detail: 'We can plan around a shared computer or a phone.', options: [
+  { name: 'Device access', prompt: 'What can you build on?', options: [
     { value: 'phone', label: 'My phone' }, { value: 'shared', label: 'A shared computer' }, { value: 'laptop', label: 'My own computer' },
   ] },
-  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select any you can sign in to, including any credits you can use. You can leave these blank.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
-  { name: 'First idea', prompt: 'Do you have an idea to try?', detail: 'You can start from your own idea or pick a problem in Radar.', options: [
+  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select any.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
+  { name: 'First idea', prompt: 'Do you have an idea to try?', options: [
     { value: true, label: 'Yes, draw my route' }, { value: false, label: 'Not yet, take me to Radar' },
   ] },
 ]
@@ -41,6 +41,9 @@ function RoutePreview({ count, log }: { count: number; log: string[] }) {
   const reduced = useReducedMotion()
   return <figure className="onboard-preview">
     <figcaption className="mono"><RouteBullet code="S" /> Route in progress</figcaption>
+    <dl className="sr-only">{log.slice(0, count).map((answer, index) =>
+      <div key={questions[index].name}><dt>{questions[index].name}</dt><dd>{answer}</dd></div>
+    )}</dl>
     <svg viewBox="0 0 350 516" aria-hidden="true">
       <path d={diagramPath(previewPoints, 15)} className="preview-guide" />
       {previewPoints.slice(1, count + 1).map((point, i) => <motion.path key={i}
@@ -48,7 +51,7 @@ function RoutePreview({ count, log }: { count: number; log: string[] }) {
         initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : .48 }} />)}
       {previewPoints.map(([x, y], index) => <g transform={`translate(${x} ${y})`} key={index} className={index < count ? 'preview-filled' : index === count ? 'preview-current' : ''}>
         <circle r="10" /><text x="22" y="-4">{questions[index].name}</text>
-        {log[index] && <motion.text x="22" y="15" className="preview-answer" initial={reduced ? false : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 22 }}>{log[index].length > 24 ? `${log[index].slice(0, 23)}…` : log[index]}</motion.text>}
+        {index < count && log[index] && <motion.text x="22" y="15" className="preview-answer" initial={reduced ? false : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 22 }}>{log[index].length > 24 ? `${log[index].slice(0, 23)}…` : log[index]}</motion.text>}
       </g>)}
     </svg>
   </figure>
@@ -88,7 +91,7 @@ export function Onboarding() {
   function advance() {
     if (step === 1) {
       const goal = answers.goal.trim()
-      if (!goal) { setError('Write a line or use the example below.'); return }
+      if (!goal) { setError('Describe one change or use the example.'); return }
       setAnswers({ ...answers, goal })
       setLog((previous) => [...previous.slice(0, step), goal])
     } else if (step === 5) {
@@ -107,7 +110,7 @@ export function Onboarding() {
         event.preventDefault()
         const option = current.options[index]
         pick(option.value, option.label)
-      } else if (event.key === 'Enter' && step === 5 && !(event.target instanceof HTMLButtonElement)) {
+      } else if (event.key === 'Enter' && step === 5 && event.target === document.body) {
         event.preventDefault()
         advance()
       }
@@ -129,12 +132,13 @@ export function Onboarding() {
 
   return <section className="onboarding">
     <div className="onboard-content">
-      <div className="onboard-meta mono"><span>Route intake</span><span>{String(step + 1).padStart(2, '0')} / {String(phases.length).padStart(2, '0')}</span></div>
+      <div className="onboard-meta mono"><div className="setup-stub"><img alt="" src={`${import.meta.env.BASE_URL}press/matrix.webp`}/><span>Project setup</span></div><span>{String(step + 1).padStart(2, '0')} / {String(questions.length).padStart(2, '0')}</span>
+        <div className="setup-register" aria-hidden="true">{questions.map((q,i)=><i key={q.name} data-filled={i<=step}/>)}</div></div>
       <AnimatePresence mode="wait">
         <motion.div key={step} className="onboard-question"
-          initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -8 }}
-          transition={{ duration: reduced ? 0 : .24, ease: [.2, .8, .2, 1] }}>
-          <h2>{current.prompt}</h2><p>{current.detail}</p>
+          initial={reduced ? false : { opacity: .1, rotateX: -12, y: 22 }} animate={{ opacity: 1, rotateX:0, y: 0 }} exit={reduced ? undefined : {opacity:0, rotateX:8, y:-10, transition:{duration:.12}}}
+          transition={{ duration: reduced ? 0 : .32, ease: [.17,.87,.22,1] }}>
+          <h2>{current.prompt}</h2>{current.detail && <p>{current.detail}</p>}
           {current.options ? <div className="onboard-choices">{current.options.map(({ value, label }, index) => (
             <button key={label} type="button" onClick={() => pick(value, label)}
               aria-pressed={step === 5 ? answers.tools.includes(String(value)) : undefined}>
@@ -155,10 +159,10 @@ export function Onboarding() {
       </AnimatePresence>
       <footer className="onboard-footer">
         {step > 0 ? <button type="button" onClick={() => { setError(''); setStep(step - 1) }}>← Previous question</button>
-          : <button type="button" onClick={() => { startMayaRoute(); setFinished(true) }}>Use Maya’s demo answers <span aria-hidden="true">↗</span></button>}
+          : null}
         <Button to="/student" variant="quiet">Exit setup</Button>
       </footer>
     </div>
-    <RoutePreview count={step} log={log} />
+    {step > 0 && <details className="answers-receipt"><summary>Your answers</summary><RoutePreview count={step} log={log} /></details>}
   </section>
 }

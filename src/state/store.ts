@@ -7,6 +7,8 @@ import { createMissionSlice } from './slices/mission'
 import { createObservatorySlice } from './slices/observatory'
 import { createSimulatorSlice } from './slices/simulator'
 import { createStudentSlice } from './slices/student'
+import type { StudentSlice } from './slices/student'
+import { withDefaults } from './rehydrate'
 
 export type Environment = 'landing' | 'student' | 'campus' | 'mission' | 'observatory' | 'finance' | 'simulator' | 'present' | 'launch' | 'film' | 'system'
 type JSONValue = null | boolean | string | number | JSONValue[] | { [key: string]: JSONValue }
@@ -21,9 +23,12 @@ export type AppState = AppData & {
   exportState: () => string
 }
 
+export const isFreshStudent = (s: AppState) => s.student.profile.id === 'maya' && !s.savedRoutes.length && !s.events.some(e => e.source === 'student' || e.type === 'demo.act.opened')
+
 function initial() {
   return {
     clock: structuredClone(seed.clock), demo: structuredClone(seed.demo), events: [] as AppEvent[],
+    savedRoutes: [] as { id: number; day: number; student: StudentSlice['student'] }[],
     ...createCampusSlice(),
     ...createFinanceSlice(),
     ...createMissionSlice(),
@@ -37,6 +42,15 @@ const snapshot = (state: AppState): AppData => {
   return data
 }
 const fallbackStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+export const workspaceKey='onramp-v1'
+export const rehearsalKey='onramp:rehearsal-v1'
+function rehearsalTab(){try{return !!sessionStorage.getItem('onramp:rehearsal')&&!!sessionStorage.getItem('onramp:before-rehearsal')}catch{return false}}
+export function useRehearsalStorage(active:boolean){
+  useOnRamp.persist.setOptions({
+    name:active?rehearsalKey:workspaceKey,
+    storage:createJSONStorage(()=>{try{return active?sessionStorage:localStorage}catch{return fallbackStorage}}),
+  })
+}
 
 export const useOnRamp = create<AppState>()(persist((set, get) => ({
   ...initial(),
@@ -65,25 +79,26 @@ export const useOnRamp = create<AppState>()(persist((set, get) => ({
     return json
   },
 }), {
-  name: 'onramp-v1',
+  name: rehearsalTab()?rehearsalKey:workspaceKey,
   version: 1,
   storage: createJSONStorage(() => {
-    try { return typeof window === 'undefined' ? fallbackStorage : window.localStorage }
+    try { return typeof window === 'undefined' ? fallbackStorage : rehearsalTab()?window.sessionStorage:window.localStorage }
     catch { return fallbackStorage }
   }),
   partialize: snapshot,
   merge: (persisted, current) => {
     const saved = persisted as Partial<AppData> | undefined
-    if (!saved?.student) return { ...current, ...saved }
-    const previous = saved.student
-    const legacy = !previous.routeProgress
-    return {
-      ...current, ...saved,
-      student: {
-        ...current.student, ...previous,
-        ...(legacy ? { blockers: current.student.blockers, tools: current.student.tools } : {}),
-        profile: { ...current.student.profile, ...previous.profile },
-      },
+    const baseline=snapshot(current)
+    const data=withDefaults(baseline,saved)
+    if(saved?.student?.routeProgress)data.student.routeProgress=saved.student.routeProgress
+    if(saved?.student?.progress)data.student.progress=saved.student.progress
+    if(saved?.student?.profile&&!saved.student.profile.provenance)delete data.student.profile.provenance
+    if(saved?.student?.project&&!saved.student.project.provenance)delete data.student.project.provenance
+    if(saved?.student?.problemId===null)data.student.problemId=null
+    if(saved?.student&&!saved.student.routeProgress){
+      data.student.blockers=baseline.student.blockers
+      data.student.tools=baseline.student.tools
     }
+    return Object.assign({},current,Object.fromEntries(Object.keys(baseline).map(k=>[k,data[k as keyof AppData]])))
   },
 }))

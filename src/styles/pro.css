@@ -1,0 +1,401 @@
+/* One system for every workspace: titles, surfaces, fields, lists, provenance marks and motion. */
+.page-shell {--r:1.25rem;--pro-panel:#ffffffa6;--pro-field:#1019200f;--pro-hair:#10192017;--pro-glow:#ffffffd9;
+  --pro-edge:inset 0 0 0 .5px #10192012,0 1px 1px #1019200a,0 14px 34px -22px #1c30414d}
+.page-shell.dark {--pro-panel:#ffffff0b;--pro-field:#ffffff14;--pro-hair:#ffffff1c;--pro-glow:#ffffff17;
+  --pro-edge:inset 0 .5px 0 #ffffff2b,inset 0 0 0 .5px #ffffff14,0 18px 40px -26px #000c}
+
+/* Titles */
+.page-shell .route-stage :is(.mc-heading,.obs-intro,.sim-brief-copy) > h2,.page-shell .route-stage .campus-studio h2 {
+  font:620 clamp(2rem,3.3vw,3.1rem)/1.04 var(--poster);letter-spacing:-.038em;max-width:none}
+
+/* Surfaces */
+.page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-archive-search,.mc-dossier,.mc-audit,.obs-theory,.obs-evidence,.sim-world) {
+  border:0;border-radius:var(--r);overflow:clip;box-shadow:var(--pro-edge);
+  background:radial-gradient(30rem circle at var(--mx,-40rem) var(--my,-40rem),var(--pro-glow),transparent 62%),var(--pro-panel)}
+.page-shell .route-stage :is(.handoff-box,.replication-map,.obs-fork,.finance-signal,.print-ticket,.mc-signal-box,.finance-ledger) {
+  border-radius:var(--r);overflow:clip}
+.page-shell .route-stage :is(.handoff-box,.obs-fork,.finance-signal) {
+  box-shadow:inset 0 .5px 0 #ffffff33,0 22px 44px -26px #0c1a26b3;
+  background-image:radial-gradient(34rem circle at var(--mx,-40rem) var(--my,-40rem),#9cc8f026,transparent 60%)}
+.page-shell .route-stage .print-ticket {border:0;box-shadow:0 22px 44px -26px #000c}
+.page-shell .route-stage .sim-worlds {gap:1rem;background:none}
+.page-shell .route-stage .sim-world {border-top:0}
+.page-shell .route-stage :is(.campus-plate,.mc-bank-title) {
+  background:none;color:inherit;border-bottom:.5px solid var(--pro-hair);padding:.85rem 1.1rem .75rem}
+.page-shell .route-stage :is(.obs-strip,.finance-stress-layout,.obs-model-detail,.obs-evidence) {border-color:var(--pro-hair)}
+.page-shell .route-stage .mc-audit,.page-shell .route-stage .mc-dossier {border-top:0}
+
+/* Fields */
+.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color],.campus-title-input)) {
+  border:0;border-radius:.7rem;background-color:var(--pro-field);color:inherit;padding:.55rem .8rem;
+  box-shadow:inset 0 0 0 .5px var(--pro-hair);transition:box-shadow .2s,background-color .2s}
+.page-shell .route-stage main select {
+  appearance:none;-webkit-appearance:none;padding-right:2.1rem;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%237b8b97' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .8rem center;background-size:.65rem}
+.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio])):focus-visible {
+  outline:0;box-shadow:inset 0 0 0 1px #2f7fd6,0 0 0 4px #2f7fd640}
+.page-shell.dark .route-stage main select option {background:#17222b;color:#eaf2f7}
+
+/* Grouped lists */
+.page-shell .route-stage .studio-fold {
+  border:0;margin-top:2px;padding-inline:1.15rem;background:var(--pro-panel);box-shadow:var(--pro-edge);border-radius:.35rem;
+  transition:background-color .25s}
+.page-shell .route-stage .studio-fold:not(.studio-fold + .studio-fold) {border-top-left-radius:var(--r);border-top-right-radius:var(--r);margin-top:1.2rem}
+.page-shell .route-stage .studio-fold:not(:has(+ .studio-fold)) {border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
+.page-shell .route-stage .studio-fold > summary {min-height:3.3rem;font-weight:560}
+.page-shell .route-stage .studio-fold > summary:hover {text-decoration:none}
+.page-shell .route-stage .studio-fold > summary::after {transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage .studio-fold[open] {padding-bottom:1.15rem}
+
+/* Provenance: a word in headings, a dot beside each value */
+.page-shell .route-stage main .prov {opacity:.85}
+@media screen{.page-shell .route-stage main :is(td,th,dd,dt,li,label,button,.mc-register) .prov {
+  width:.4rem;height:.4rem;padding:0;border:0;border-radius:50%;background:currentColor;font-size:0;vertical-align:middle;margin-left:.35rem;opacity:.7;overflow:hidden}}
+
+/* Simulator: title, readout, chart and scrubber on one dark surface */
+.page-shell .sim-page .sim-brief {grid-template-columns:1fr auto;align-items:center;padding-block:1.4rem .6rem}
+.page-shell .sim-page .sim-brief > .station-clock svg {width:5.6rem}
+.page-shell .sim-page .sim-calendar-readout {margin-top:.5rem}
+.page-shell .outcome {display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 2rem;margin-top:.8rem}
+.page-shell .outcome > * {grid-column:1/-1}
+.page-shell .outcome-instrument {display:contents}
+.page-shell .outcome-head {justify-content:flex-start;gap:.8rem}
+.page-shell .outcome-readout {grid-column:1;grid-row:2;margin-top:1rem}
+.page-shell .outcome-control {grid-column:2;grid-row:2;margin:0;gap:.6rem}
+.page-shell .outcome-chart {grid-column:1/-1;margin-top:1.4rem}
+.page-shell .outcome-path.future {opacity:.42}
+.page-shell .outcome-readout[data-ahead] dd {opacity:.62}
+.page-shell .outcome-when {grid-column:1/-1;margin:.5rem 0 0;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb0bb}
+.page-shell .outcome-readout dd {font-size:clamp(3rem,6vw,5.6rem);transition:opacity .3s}
+.page-shell .outcome-chart svg {height:clamp(11rem,32svh,22rem)}
+.page-shell .outcome .sim-timeline {
+  grid-template:"controls scrubber horizons" auto/auto 1fr auto;align-items:center;gap:1rem;
+  margin-top:.9rem;padding:.7rem .8rem;border:0;border-radius:999px;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .outcome .sim-timeline-controls {padding:0}
+.page-shell .outcome .sim-horizons {font-size:0;margin:0}
+.page-shell .outcome .sim-horizons select {font-size:.88rem}
+.page-shell .outcome .sim-scrubber {margin:0}
+.page-shell .outcome .sim-graduation-marks {height:1.1rem}
+.page-shell .outcome .outcome-record {border-color:var(--pro-hair)}
+.outcome-chart circle {animation:playhead 2.4s ease-out infinite}
+@keyframes playhead {0%{filter:drop-shadow(0 0 0 currentColor)}60%,100%{filter:drop-shadow(0 0 9px transparent)}}
+@media(max-width:700px){
+  .page-shell .outcome {grid-template-columns:1fr}
+  .page-shell .outcome-control {grid-column:1;grid-row:auto;margin-top:.9rem;flex-wrap:wrap}
+  .page-shell .outcome .sim-timeline {grid-template:"controls horizons" auto "scrubber scrubber" auto/1fr auto;border-radius:var(--r);padding:.8rem}
+  .page-shell .sim-page .sim-brief > .station-clock svg {width:4rem}
+}
+
+/* Motion */
+@media(prefers-reduced-motion:no-preference){
+  html.motion [data-rise=""] {opacity:0;translate:0 1.4rem;scale:.985;filter:blur(8px)}
+  html.motion [data-rise=in] {opacity:1;translate:none;scale:1;filter:none;
+    transition:opacity .7s var(--ease-out) var(--rise-delay,0s),translate .9s cubic-bezier(.16,.84,.2,1) var(--rise-delay,0s),scale .9s cubic-bezier(.16,.84,.2,1) var(--rise-delay,0s),filter .7s var(--rise-delay,0s)}
+  html.motion [data-rise=done] {transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+  html.motion [data-tilt] {transform:perspective(70rem) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+  .page-shell .route-stage .studio-fold::details-content {block-size:0;overflow:clip;opacity:0;
+    transition:block-size .5s cubic-bezier(.2,.8,.2,1),opacity .35s,content-visibility .5s allow-discrete}
+  .page-shell .route-stage .studio-fold[open]::details-content {block-size:auto;opacity:1}
+  :root {interpolate-size:allow-keywords}
+  .page-shell .route-stage :is(.mc-rank-row,.mc-file-row,.mc-list-switch,.finance-stress-layout button) {transition:background-color .25s,translate .35s cubic-bezier(.3,1.4,.5,1)}
+  .page-shell .route-stage :is(.mc-rank-row,.mc-file-row,.mc-list-switch,.finance-stress-layout button):hover {translate:.25rem 0}
+}
+@media(prefers-reduced-motion:reduce){.outcome-chart circle{animation:none}}
+
+/* Cards: large radius, no outline, one soft shadow, a plain title, and a lift on hover. */
+.page-shell {--r:1.75rem;--pro-panel:#fff;--pro-edge:0 1px 2px #1019200a,0 18px 40px -28px #1c304159}
+.page-shell.dark {--pro-panel:#ffffff0d;--pro-edge:inset 0 .5px 0 #ffffff24,0 22px 44px -30px #000}
+.page-shell:not(.dark):has(.studio-bar):not(:has(.student-entry)) {background:#f5f5f7}
+.page-shell .route-stage :is(.campus-plate,.mc-bank-title) {border-bottom:0;padding:1.25rem 1.5rem .5rem;min-height:0}
+.page-shell .route-stage .campus-plate,
+.page-shell .route-stage .mc-bank-title h3 {font:620 1.12rem/1.2 var(--poster);letter-spacing:-.015em;text-transform:none}
+.page-shell .route-stage .campus-panel > :not(.campus-plate,table,svg,.handoff-box,.replication-map) {padding-inline:1.5rem}
+.page-shell .route-stage .campus-panel > :last-child:not(.campus-plate) {padding-bottom:1.35rem}
+.page-shell .route-stage .studio-fold {padding-inline:1.5rem}
+.page-shell .route-stage .studio-fold > summary {min-height:3.7rem;font:600 1.02rem/1.2 var(--poster);letter-spacing:-.01em}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  html.motion .page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-dossier,.obs-theory,.obs-evidence,.sim-world)[data-rise=done] {transition:translate .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+  html.motion .page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-dossier,.obs-theory,.obs-evidence,.sim-world)[data-rise=done]:hover {translate:0 -3px;box-shadow:0 2px 4px #1019200f,0 30px 56px -30px #1c304180}
+}
+@media(max-width:700px){.page-shell {--r:1.35rem}}
+.page-shell .route-stage .campus-plate .prov {font:500 .62rem/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase}
+
+/* Roster: the pipeline is the page. */
+.roster-stage {position:relative;margin:1.2rem 0 2.2rem}
+.roster-total {margin:0 0 .6rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.page-shell .roster-stage .cohort-line {padding:0;gap:.4rem;isolation:isolate}
+.page-shell .roster-stage .cohort-line::before {top:auto;bottom:3.55rem;left:8.33%;width:83.33%;height:3px;border-radius:2px;background:#10192014}
+.page-shell .roster-stage .cohort-line::after {content:"";position:absolute;bottom:3.55rem;left:8.33%;height:3px;border-radius:2px;width:calc(83.33% * var(--at) / 5);
+  background:linear-gradient(90deg,#1d62ad,#58a9ff);box-shadow:0 0 14px #2f7fd680;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.page-shell .roster-stage .cohort-line button {justify-items:center;padding:1.6rem .5rem 1.3rem;min-height:0;gap:.9rem;border-radius:1.75rem;color:inherit;transition:scale .35s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .roster-stage .cohort-line button:hover {scale:1.03}
+.page-shell .roster-stage .cohort-line button:active {scale:.97}
+.page-shell .roster-stage .cohort-line button:hover strong {text-decoration:none}
+.roster-lens {position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff;box-shadow:0 1px 2px #1019200a,0 24px 48px -28px #1c304180}
+.page-shell .roster-stage .cohort-count {font:620 clamp(3.2rem,6.5vw,6rem)/1 var(--poster);letter-spacing:-.05em;font-variant-numeric:tabular-nums;opacity:.28;transition:opacity .4s,color .4s}
+.page-shell .roster-stage button[aria-pressed=true] .cohort-count {opacity:1;color:#1d62ad}
+.page-shell .roster-stage .cohort-line button .track-disc {position:relative;z-index:1;width:1rem;height:1rem;border:0;background:#c4ccd3;box-shadow:0 0 0 4px #f5f5f7;transition:background .4s,scale .4s cubic-bezier(.3,1.5,.5,1)}
+.page-shell .roster-stage .cohort-line li:nth-child(-n+6) .track-disc {background:#c4ccd3}
+.page-shell .roster-stage .cohort-line button[aria-pressed=true] .track-disc {background:#2f7fd6;scale:1.35;box-shadow:0 0 0 4px #fff,0 0 18px #2f7fd6}
+.page-shell .roster-stage .cohort-line strong {text-align:center;font:560 .95rem/1.2 var(--poster)}
+.roster-people > p {margin:0 0 1rem;opacity:.62;max-width:46ch}
+.roster-chips {list-style:none;display:flex;flex-wrap:wrap;gap:.7rem;margin:0;padding:0}
+.roster-chips li {display:grid;grid-template:"a n" auto "a c" auto/auto 1fr;column-gap:.8rem;align-items:center;padding:.7rem 1.3rem .7rem .7rem;border-radius:999px;background:#fff;box-shadow:0 1px 2px #1019200a,0 14px 30px -22px #1c304166}
+.roster-chips li[aria-current=true] {box-shadow:0 0 0 2px #2f7fd6,0 14px 30px -22px #1c304166}
+.roster-chips i {grid-area:a;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;font:620 1.05rem/1 var(--poster);font-style:normal;color:#fff;background:linear-gradient(145deg,#58a9ff,#1d62ad)}
+.roster-chips strong {grid-area:n;font:600 1rem/1.2 var(--poster)}
+.roster-chips span {grid-area:c;font-size:.82rem;opacity:.6}
+.roster-none {opacity:.5}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .roster-stage .cohort-line::before {animation:roster-draw 1.1s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:left}
+  html.motion .roster-stage .cohort-line li {animation:roster-in .8s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 70ms + .1s) backwards}
+}
+@keyframes roster-draw {from{transform:scaleX(0)}}
+@keyframes roster-in {from{opacity:0;translate:0 1.6rem;filter:blur(8px)}}
+@media(max-width:700px){
+  .page-shell .roster-stage .cohort-line {grid-template-columns:repeat(3,1fr);row-gap:.6rem}
+  .page-shell .roster-stage .cohort-line::before,.page-shell .roster-stage .cohort-line::after {display:none}
+  .page-shell .roster-stage .cohort-line button {padding:1rem .3rem;border-radius:1.2rem}
+  .page-shell .roster-stage .cohort-count {font-size:2.6rem}
+}
+@media(prefers-reduced-motion:reduce){.roster-stage *,.roster-stage *::after {transition:none!important}}
+
+/* Simulator chart in depth: a floor grid, each line extruded into a ribbon, and the whole stage turns with the pointer. */
+.page-shell .outcome-chart {perspective:1100px}
+.outcome-3d {position:relative;transform-style:preserve-3d;transform:rotateX(calc(9deg + var(--rx,0deg))) rotateY(calc(-11deg + var(--ry,0deg)));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.outcome-3d > svg {display:block;overflow:visible}
+.outcome-3d > svg:not(.outcome-depth) {position:relative;transform:translateZ(46px)}
+.outcome-depth {position:absolute;inset:0;width:100%;pointer-events:none;transform:translateZ(calc(46px - var(--z) * 7px));opacity:calc(.5 - var(--z) * .065)}
+.page-shell .outcome-depth .outcome-path {stroke-width:3;filter:none}
+.outcome-floor {position:absolute;left:2%;right:2%;bottom:9.4%;height:150px;transform-origin:bottom;transform:rotateX(90deg);
+  background:linear-gradient(#58a9ff2e,#58a9ff2e) 0 100%/100% 1px no-repeat,repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 8.33%),repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 25px);
+  mask:linear-gradient(0deg,#000,transparent)}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .outcome-chart[data-seen=true] .outcome-3d {animation:stage-turn 1.8s cubic-bezier(.2,.8,.2,1) backwards}
+}
+@keyframes stage-turn {from{transform:rotateX(58deg) rotateY(-38deg) scale(.86);opacity:0}}
+@media(prefers-reduced-motion:reduce){.outcome-3d {transition:none}}
+@media(max-width:700px){.outcome-3d {transform:rotateX(7deg) rotateY(-7deg)}}
+.month-lens > input:focus-visible,.sim-scrubber input:focus-visible {outline:0}
+.sim-scrubber:has(input:focus-visible) .month-lens {border-radius:999px;box-shadow:0 0 0 2px #58a9ffb3}
+
+/* Workspace bar: flat, full width, translucent. Name left, tabs centred, Workspaces right, one baseline. */
+.page-shell .studio-bar {
+  top:0;margin:0;min-height:3.25rem;padding:0 var(--gutter);border:0;border-radius:0;gap:1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#1d1d1f;background:#f5f5f7b8;box-shadow:inset 0 -.5px 0 #10192026;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
+.page-shell.dark .studio-bar,.page-shell .student-studio:has(.student-entry) .studio-bar {color:#f5f5f7;background:#0f181eb8;box-shadow:inset 0 -.5px 0 #ffffff24}
+.page-shell .studio-bar::after {display:none}
+.page-shell .studio-identity {gap:.6rem;flex:1 1 0;min-width:0}
+.page-shell .studio-identity .imprint {width:1.6rem;height:1.6rem}
+.page-shell .studio-identity .imprint svg {width:1.35rem;height:1.1rem}
+.page-shell .studio-address {display:flex;align-items:baseline;gap:.6rem;min-width:0}
+.page-shell .studio-identity h1 {font:600 1.06rem/1 var(--poster);letter-spacing:-.02em;white-space:nowrap}
+.page-shell .studio-address small {order:2;font:500 .72rem/1 var(--poster);letter-spacing:0;opacity:.55;white-space:nowrap}
+.page-shell .studio-address small:not([data-demo=true]) {display:none}
+.page-shell .studio-address small[data-demo=true] {opacity:1;padding:.28rem .55rem;border-radius:999px;background:#2f7fd61f;color:#1d62ad}
+.page-shell.dark .studio-address small[data-demo=true] {color:#8cc4ff}
+.page-shell .studio-bar-tools {flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:.4rem}
+.page-shell .studio-bar .studio-tabs {position:absolute;left:50%;top:50%;translate:-50% -50%;padding:0;gap:.15rem;background:none;box-shadow:none}
+.page-shell .studio-bar .studio-tabs a {padding:.48rem .85rem;font:500 .84rem/1 var(--poster);letter-spacing:-.005em;opacity:.66}
+.page-shell .studio-bar .studio-tabs a:hover,.page-shell .studio-bar .studio-tabs a[aria-current=page] {opacity:1}
+.page-shell .studio-bar .studio-tabs a[aria-current=page] {font-weight:600}
+.page-shell .studio-bar .studio-tabs i {top:0;bottom:0;background:color-mix(in srgb,currentColor 9%,transparent);box-shadow:inset 0 .5px 0 #ffffff80}
+.page-shell.dark .studio-tabs i {box-shadow:inset 0 .5px 0 #ffffff33}
+.page-shell .studio-bar .index-trigger,.page-shell .studio-stops summary {min-height:2rem;padding:.4rem .75rem;border-radius:999px;font:500 .84rem/1 var(--poster);color:inherit;background:none;box-shadow:none;border:0;transition:background-color .2s}
+.page-shell .studio-bar .index-trigger:hover,.page-shell .studio-stops summary:hover {background:color-mix(in srgb,currentColor 9%,transparent)}
+.page-shell .studio-bar~section,.page-shell .studio-bar~div,.page-shell .studio-fold {scroll-margin-top:4.2rem}
+@media(max-width:700px){.page-shell .studio-bar {top:0;margin:0;padding:.2rem .9rem;flex-wrap:nowrap}.page-shell .studio-identity h1 {font-size:.98rem}}
+@media(max-width:700px){
+  .page-shell .route-stage :is(.handoff-box,.finance-signal,.obs-fork):is(:has(> .handoff-track),:has(> .obs-theory),:has(> .finance-relay)) {overflow-x:auto}
+  .page-shell .roster-stage .cohort-line {min-width:0}
+  .page-shell .studio-bar-tools {flex:0 0 auto;flex-wrap:nowrap}
+  .page-shell .studio-stops summary {max-width:9.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media print {.page-shell .studio-bar {display:none}}
+@media(prefers-reduced-motion:reduce){.page-shell .outcome-3d {transform:rotateX(9deg) rotateY(-11deg)}}
+.page-shell .outcome-3d > .outcome-probe-chip {translate:0 0 60px}
+.page-shell .route-stage main .prov {color:inherit;opacity:.62}
+
+/* Segmented controls inside a page (Build stages, test material, versions). */
+.page-shell .route-stage main div.studio-tabs {display:inline-flex;flex-wrap:wrap;gap:.15rem;padding:.2rem;border:0;border-radius:999px;background:#1019200f;margin-bottom:1.4rem}
+.page-shell .route-stage main div.studio-tabs button {border:0;border-radius:999px;padding:.55rem 1rem;font:540 .9rem/1 var(--poster);background:none;color:inherit;opacity:.68;transition:opacity .2s,background-color .25s,box-shadow .25s,scale .3s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage main div.studio-tabs button:hover {opacity:1;background:#10192012}
+.page-shell .route-stage main div.studio-tabs button:active {scale:.96;transform:none}
+.page-shell .route-stage main div.studio-tabs button[aria-pressed=true] {opacity:1;font-weight:620;color:#1d1d1f;background:#fff;box-shadow:0 1px 2px #1019201f,0 6px 14px -8px #1c304166}
+
+/* Folds: separate cards with air between them. */
+.page-shell .route-stage .studio-fold,.page-shell .route-stage .studio-fold:not(.studio-fold + .studio-fold),.page-shell .route-stage .studio-fold:not(:has(+ .studio-fold)) {border-radius:1.35rem;margin-top:.7rem}
+.page-shell .route-stage .studio-fold > summary {transition:padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.page-shell .route-stage .studio-fold > summary:hover {padding-left:.35rem}
+.page-shell .route-stage .route-shelf {margin-top:.7rem;padding:0 1.5rem;border-radius:1.35rem;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .route-stage .route-shelf > summary {display:flex;align-items:center;justify-content:space-between;min-height:3.7rem;list-style:none;font:600 1.02rem/1.2 var(--poster);letter-spacing:-.01em;transition:padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.page-shell .route-stage .route-shelf > summary::-webkit-details-marker {display:none}
+.page-shell .route-stage .route-shelf > summary::after {content:"";width:.5rem;height:.5rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg;margin-right:.35rem;transition:rotate .45s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage .route-shelf[open] > summary::after {rotate:225deg}
+.page-shell .route-stage .route-shelf > summary:hover {text-decoration:none;padding-left:.35rem}
+.page-shell .route-stage .route-shelf ul {position:static;min-width:0;max-width:none;margin:0 0 1.2rem;border:0;border-radius:1rem;overflow:auto;background:#1019200a;box-shadow:none}
+.page-shell .route-stage .route-shelf button {border-radius:0;transition:background-color .2s,padding-left .3s}
+.page-shell .route-stage .route-shelf button:is(:hover,:focus-visible) {background:#2f7fd61a;color:inherit;padding-left:1.3rem}
+
+/* Setup answers: each row lifts into a card, the number lights and the arrow travels. */
+.page-shell .onboard-choices {gap:.35rem}
+.page-shell .onboard-choices button,.page-shell .onboard-choices button:last-child {position:relative;border:0;border-radius:1.1rem;min-height:3.6rem;padding-inline:1.1rem;background:#1019200a;
+  transition:background-color .25s,box-shadow .35s,translate .35s cubic-bezier(.2,.8,.2,1),scale .3s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .onboard-choices kbd {color:#1d62ad;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;transition:background-color .25s,color .25s,scale .35s cubic-bezier(.3,1.5,.5,1)}
+.page-shell .onboard-choices button > :last-child {opacity:.35;transition:translate .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.page-shell .onboard-choices button:is(:hover,:focus-visible),.page-shell .onboard-choices button[aria-pressed=true] {background:#fff;translate:.4rem 0;box-shadow:0 1px 2px #1019200f,0 18px 34px -22px #1c304180}
+.page-shell .onboard-choices button:is(:hover,:focus-visible) kbd,.page-shell .onboard-choices button[aria-pressed=true] kbd {background:#2f7fd6;color:#fff;scale:1.12}
+.page-shell .onboard-choices button:is(:hover,:focus-visible) > :last-child {opacity:1;translate:.45rem 0;color:#1d62ad}
+.page-shell .onboard-choices button:active {scale:.985;transform:none}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .onboard-choices button {animation:roster-in .6s cubic-bezier(.2,.8,.2,1) backwards}
+  html.motion .onboard-choices button:nth-child(2){animation-delay:60ms} html.motion .onboard-choices button:nth-child(3){animation-delay:120ms}
+  html.motion .onboard-choices button:nth-child(4){animation-delay:180ms} html.motion .onboard-choices button:nth-child(n+5){animation-delay:240ms}
+}
+@media(prefers-reduced-motion:reduce){.page-shell .onboard-choices button,.page-shell .onboard-choices button *,.page-shell .studio-tabs button,.page-shell .studio-fold > summary,.page-shell .route-shelf * {transition:none!important}}
+.page-shell .student-entry .studio-transfer .die-orbit {width:100%;max-width:100%}
+.page-shell .outcome-3d > .outcome-probe-chip {top:2.4rem}
+.page-shell .student-entry .studio-transfer .press-camera {grid-template-columns:minmax(0,1fr);place-items:center}
+.page-shell .outcome-chart {padding-inline:1% 5%}
+.page-shell:has(.outcome-chart) {overflow-x:clip}
+.page-shell .route-stage .studio-panel,.page-shell .tools-control,.page-shell .validation-lead,.page-shell .momentum-clock {border-radius:1.35rem;overflow:clip}
+.page-shell .route-stage .studio-panel:not(.studio-panel-dark) {border:0;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .tools-prompt {border-radius:.9rem}
+.page-shell main iframe {border-radius:1.35rem}
+@media(max-width:700px){
+  .page-shell .studio-identity {overflow:hidden}
+  .page-shell .studio-identity h1 {overflow:hidden;text-overflow:ellipsis}
+  .page-shell .studio-address small[data-demo=true] {font-size:0;padding:.3rem;gap:0;align-self:center}
+  .page-shell .studio-stops summary {max-width:7.5rem}
+}
+@media(max-width:700px){.page-shell .studio-bar .index-trigger {font-size:0;gap:0;padding:.5rem .6rem}}
+.page-shell .studio-stops nav {background:#fbfbfd;color:#1d1d1f;border:0;box-shadow:0 1px 2px #10192014,0 24px 50px -20px #1c304199}
+.page-shell.dark .studio-stops nav,.page-shell .student-studio:has(.student-entry) .studio-stops nav {background:#16212a;color:#f5f5f7;box-shadow:inset 0 .5px 0 #ffffff24,0 24px 50px -20px #000}
+.page-shell .studio-bar {z-index:40}
+.outcome-chart svg :is(.outcome-probe,.outcome-path,.outcome-area,.outcome-rule,.outcome-cursor,circle) {pointer-events:none}
+.page-shell .mc-map-view {perspective:1200px;overflow:clip}
+.page-shell .mc-map-view > svg {transform-origin:50% 60%;transform:rotateX(calc(22deg + var(--rx,0deg))) rotateY(var(--ry,0deg)) scale(1.04);transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 26px 22px #0009)}
+@keyframes map-rise {from{transform:rotateX(62deg) scale(.86);opacity:0}}
+@media(prefers-reduced-motion:no-preference){html.motion .page-shell .mc-map-view > svg {animation:map-rise 1.5s cubic-bezier(.2,.8,.2,1) backwards}}
+@media(prefers-reduced-motion:reduce){.page-shell .mc-map-view > svg {transition:none}}
+@media(max-width:700px){.page-shell .mc-map-view > svg {transform:rotateX(14deg)}}
+.page-shell .handoff-ready {display:grid;gap:.9rem;justify-items:start}
+.page-shell .build-form.studio-form {padding:1.6rem 1.75rem 1.75rem;max-width:none;gap:1.1rem}
+.page-shell .build-form .studio-actions {margin-top:.5rem;gap:.65rem}
+.page-shell .route-stage .mc-bank table :is(th,td):first-child {padding-left:1.5rem}
+.page-shell .route-stage .mc-bank table :is(th,td):last-child {padding-right:1.5rem}
+.page-shell .route-stage .mc-bank {padding-bottom:.75rem}
+.page-shell .route-stage .mc-register {padding-top:1.1rem}
+.page-shell .route-stage .sim-timeline {padding-bottom:1.25rem}
+.page-shell .route-stage .sim-world {padding-top:.5rem}
+@media(max-width:700px){.page-shell .build-form.studio-form {padding:1.15rem}}
+.page-shell .validation-lead .ui-button {background:#f5f5f7;color:#16212a;border:0;box-shadow:none}
+.page-shell .validation-lead {border-top:0;padding:1.5rem 1.75rem 1.6rem;gap:.9rem}
+.page-shell .route-stage .mc-bank > :not(.mc-bank-title,table,svg) {padding-inline:1.5rem}
+.page-shell .route-stage .mc-register > * {padding-inline:1.5rem}
+.page-shell .route-stage .sim-world > * {padding-inline:1.5rem}
+@media(max-width:700px){.page-shell .route-stage :is(.mc-bank > :not(.mc-bank-title,table,svg),.mc-register > *,.sim-world > *) {padding-inline:1rem}}
+.page-shell .handoff-ready > .evidence-gate {display:grid;gap:.9rem}
+.page-shell .handoff-ready {padding:1.25rem 1.5rem 1.5rem}
+.page-shell .route-stage .studio-panel:not(.studio-panel-dark) > .studio-panel-head {background:none;color:#1d1d1f;border-top:0;padding:1.35rem 1.5rem .35rem;min-height:0}
+.page-shell .route-stage .studio-panel:not(.studio-panel-dark) > .studio-panel-head > .mono {color:#6e6e73}
+.page-shell .route-stage .studio-panel-dark > .studio-panel-head {border-top:0;padding:1.25rem 1.5rem .9rem}
+.page-shell .mentor-roles {padding:.4rem 1rem 1rem}
+.page-shell .mentor-roles label {border-bottom:0;border-radius:.85rem;padding:.7rem .85rem;transition:background-color .25s}
+.page-shell .mentor-roles label:hover {background:#0000000a}
+.page-shell .mentor-roles label:has(:checked) {background:#e8f1fb}
+.page-shell .handoff-caption {padding-inline:1.5rem}
+.page-shell .route-stage .mc-archive-search {padding:1.1rem 1.5rem 1.25rem}
+@media(max-width:700px){.page-shell .route-stage main div.studio-tabs {flex-wrap:nowrap;overflow-x:auto;max-width:100%;border-radius:999px;scrollbar-width:none}
+.page-shell .route-stage main div.studio-tabs button {white-space:nowrap;flex:none}}
+/* final pass */
+@media screen{.page-shell .prov,.director .prov {display:none!important}}
+.page-shell .route-stage select {padding-right:2.4rem!important;background-position:right .9rem center}
+:root {interpolate-size:allow-keywords}
+@media(prefers-reduced-motion:no-preference){
+  .page-shell details::details-content {block-size:0;overflow:clip;opacity:0;transition:block-size .5s cubic-bezier(.2,.8,.2,1),opacity .4s,content-visibility .5s allow-discrete}
+  .page-shell details[open]::details-content {block-size:auto;opacity:1}
+  .page-shell .route-stage select {transition:box-shadow .25s,background-color .25s,translate .3s cubic-bezier(.3,1.4,.5,1)}
+  .page-shell .route-stage select:hover {translate:0 -1px;box-shadow:inset 0 0 0 .5px var(--pro-hair),0 8px 18px -10px #1c304180}
+  .page-shell .route-stage select:active {translate:0 1px}
+}
+.sim-drawer .ui-button--quiet {background:#1d1d1f;color:#fff;border:0;box-shadow:none}
+.page-shell .route-stage main input[type=number] {font:600 1.05rem/1.2 var(--display);font-variant-numeric:tabular-nums;background:none;box-shadow:none;border-radius:0;border-bottom:1.5px solid #0000001f;padding:.3rem .1rem;text-align:right;appearance:textfield;-moz-appearance:textfield;transition:border-color .25s}
+.page-shell .route-stage main input[type=number]::-webkit-inner-spin-button {appearance:none}
+.page-shell .route-stage main input[type=number]:is(:hover,:focus) {border-bottom-color:#2f6fd0}
+.page-shell.dark .route-stage main input[type=number] {border-bottom-color:#ffffff33}
+/* Simulator value graph */
+.page-shell .outcome-chart>svg circle,.page-shell .outcome-3d svg circle {transition:none;animation:none}
+.page-shell .outcome-chart path.outcome-area {opacity:1}
+.page-shell .outcome-grid {stroke:#ffffff0a}
+.page-shell .outcome [data-world=baseline] .outcome-path {stroke-dasharray:1 7;stroke-width:2.4}
+.page-shell .outcome [data-world=onRamp] .outcome-path:not(.future) {stroke-width:3.4;filter:drop-shadow(0 0 10px #4fa5ffcc)}
+.page-shell .outcome-path.future {opacity:.16}
+.page-shell .outcome-chart circle.outcome-halo {stroke:none;opacity:.35;transform-box:fill-box;transform-origin:center}
+.page-shell .outcome-when {display:flex;align-items:baseline;gap:.9rem;font:560 1rem/1 var(--poster);letter-spacing:0;text-transform:none}
+.page-shell .outcome-when b {font-weight:620;color:#8fa0ab;font-variant-numeric:tabular-nums}
+.page-shell .outcome-when b[data-up] {color:#5fd08a}
+.page-shell .outcome-when span {color:#7d8d98;font-size:.9rem}
+.page-shell .outcome-readout dd {font-family:var(--display);font-weight:620;letter-spacing:-.05em}
+@media(prefers-reduced-motion:no-preference){.page-shell .outcome-chart circle.outcome-halo {animation:halo 1.8s ease-out infinite}}
+@keyframes halo {from{transform:scale(1);opacity:.5}to{transform:scale(4.2);opacity:0}}
+/* Validate steps */
+.validation-steps {list-style:none;margin:0 0 1.4rem;padding:0;display:flex;gap:.5rem;align-items:center;overflow-x:auto;scrollbar-width:none}
+.validation-steps li {display:flex;align-items:center;gap:.5rem;flex:none}
+.validation-steps li+li::before {content:"";width:clamp(1rem,4vw,3rem);height:1.5px;background:#00000021}
+.validation-steps button {all:unset;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.4rem .95rem .4rem .4rem;border-radius:999px;font:560 .98rem/1 var(--poster);color:#6e6e73;transition:background-color .3s,color .3s,scale .35s cubic-bezier(.3,1.5,.5,1)}
+.validation-steps button b {display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#0000000f;font:620 .85rem/1 var(--poster);transition:background-color .3s,color .3s}
+.validation-steps button:hover {background:#0000000a;color:#1d1d1f}
+.validation-steps button:active {scale:.95}
+.validation-steps button:focus-visible {outline:2px solid #2f6fd0;outline-offset:2px}
+.validation-steps button[data-done] b {background:#1d1d1f;color:#fff}
+.validation-steps button[aria-current] {background:#fff;color:#1d1d1f;box-shadow:0 6px 18px -8px #0000004d}
+.validation-steps button[aria-current] b {background:#2f6fd0;color:#fff}
+.page-shell .validation-stage > .validation-section {background:#fff;border-radius:1.35rem;padding:1.6rem 1.75rem 1.75rem;max-width:52rem}
+.page-shell .validation-stage .validation-heading {border-top:0;padding-top:0;margin-bottom:1rem}
+.page-shell .validation-stage .validation-evidence {background:#fff;border-radius:1.35rem;padding:1.6rem 1.75rem 1.75rem}
+.page-shell .validation-stage .validation-lead {margin-bottom:1rem}
+.page-shell .validation-stage .test-sheet {margin-bottom:.6rem}
+@media(prefers-reduced-motion:no-preference){
+  .test-sheet li {animation:sheet-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .test-sheet li:nth-child(2){animation-delay:.08s}.test-sheet li:nth-child(3){animation-delay:.16s}.test-sheet li:nth-child(4){animation-delay:.24s}.test-sheet li:nth-child(n+5){animation-delay:.32s}
+}
+@keyframes sheet-in {from{opacity:0;translate:0 .8rem}}
+@media(max-width:700px){.page-shell .validation-stage > .validation-section,.page-shell .validation-stage .validation-evidence{padding:1.1rem 1rem 1.2rem}.validation-steps button{padding-right:.7rem;font-size:.9rem}}
+@media print{.validation-steps{display:none}}
+dialog.sim-drawer .ui-button.ui-button--quiet {background:#1d1d1f!important;color:#fff!important;border:0;box-shadow:none;opacity:1}
+dialog.sim-drawer {border-left:0;border-radius:1.6rem 0 0 1.6rem;background:#f5f5f7;box-shadow:-30px 0 80px #0006}
+dialog.sim-drawer select {font:540 1rem/1.2 var(--poster);letter-spacing:0;border:0;border-radius:.7rem;background-color:#fff;padding:.6rem 2.4rem .6rem .9rem}
+/* Motion on every diagram and bar */
+.flow-pulse {fill:none!important;stroke:#fff!important;stroke-linecap:round;opacity:.9!important;pointer-events:none;filter:drop-shadow(0 0 3px #6fb7ff)}
+@media(prefers-reduced-motion:reduce){.flow-pulse{display:none}}
+@media print{.flow-pulse{display:none}}
+.page-shell :is(.obs-scale,.mc-gauge-track,.flow-level) {border-radius:999px;overflow:hidden}
+.page-shell :is(.obs-scale > *,.mc-gauge-track i,.flow-level i) {border-radius:999px}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .page-shell :is(.mc-gauge-track i,.flow-level i) {animation:bar-grow 1.2s cubic-bezier(.2,.8,.2,1) .2s backwards}
+  html.motion .page-shell .route-stage main svg :is(circle,ellipse) {transition:scale .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center}
+  html.motion .page-shell .route-stage main svg :is(g,a):hover > :is(circle,ellipse) {scale:1.35}
+  html.motion .page-shell .route-stage main .studio-heading h2 {animation:type-in .9s steps(26,end) backwards}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li,.assumption-list li,.iteration-list li) {animation:sheet-in .55s cubic-bezier(.2,.8,.2,1) backwards}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(2){animation-delay:.05s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(3){animation-delay:.1s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(4){animation-delay:.15s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(5){animation-delay:.2s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(6){animation-delay:.25s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(n+7){animation-delay:.3s}
+}
+@keyframes bar-grow {from{transform:scaleX(0)}}
+@keyframes type-in {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% -20% 0)}}
+/* Figures in the display face, no technical mono */
+.page-shell .route-stage main {--mono:var(--poster)}
+.page-shell .route-stage main :is(.flap-board,.academic-clock) {--mono:"Overpass Mono",monospace}
+.page-shell .route-stage main .mono {letter-spacing:.05em;font-weight:520}
+.page-shell .route-stage main :is(td,dd,.mc-reading,output) {font-variant-numeric:tabular-nums}
+.page-shell .mc-gauge .mc-reading > span:first-child {letter-spacing:-.04em;font-weight:620}
+@media screen{.page-shell :is(.obs-source,.obs-intro-aside,.mc-bank-note:not([role=status]),.sim-metric-caption) {display:none}}
+.validation-source {margin-left:.4rem;padding:.1rem .5rem;border-radius:999px;background:#0000000d;color:#6e6e73;font:560 .72rem/1.4 var(--poster);white-space:nowrap}

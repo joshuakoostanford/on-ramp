@@ -1,48 +1,63 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { RouteShell } from '../RouteShell'
-import { SignBand } from '../../ui/SignBand'
+import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
-import { Stop } from '../../ui/Stop'
-import { useOnRamp } from '../../state/store'
+import { toolById } from '../../data/tools'
+import { TransferObject } from '../transfer/TransferObject'
+import { useDirector } from '../../present/Director'
+import { isFreshStudent, useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
 import { Radar } from './Radar'
 import { Momentum } from './Momentum'
+import { Build } from './build'
+import { ToolReference, Tools } from './tools'
+import { Validate } from './validate'
+import { Portfolio } from './portfolio'
+import { Forward } from './forward'
 import './student.css'
+import './build/station.css'
 
 const stations = [
   { path: '', label: 'Route' },
   { path: 'radar', label: 'Radar' },
-  { path: 'build', label: 'Build', description: 'Develop your idea and make a first version.' },
-  { path: 'tools', label: 'Tools', description: 'Find a tool that works for your next stop.' },
+  { path: 'build', label: 'Build' },
+  { path: 'tools', label: 'Tools' },
   { path: 'momentum', label: 'Momentum' },
-  { path: 'validate', label: 'Validate', description: 'Ask someone to try what you made.' },
-  { path: 'portfolio', label: 'Portfolio', description: 'Show what you made and what you learned.' },
-  { path: 'give', label: 'Give Forward', description: 'Leave something useful for the next student.' },
+  { path: 'validate', label: 'Validate' },
+  { path: 'portfolio', label: 'Portfolio' },
+  { path: 'give', label: 'Give Forward' },
 ]
 
 export default function StudentStudio() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const demo = useDirector()
   const id = useOnRamp((state) => state.student.profile.id)
+  const fresh = useOnRamp(isFreshStudent) && !demo.canRestore
   const setup = pathname.endsWith('/start')
+  const home = /^\/student\/?$/.test(pathname)
+  const entry = home && fresh
+  const reference = fresh && pathname.replace(/\/$/, '') === '/student/tools' && toolById(new URLSearchParams(search).get('tool') ?? '')
+  if (fresh && !home && !setup && !reference) return <Navigate to="/student" replace/>
   return <main id="main-content" className="student-studio">
-    {!setup && <>
-      <SignBand code="S" title="Student Studio" subtitle="Access line" actions={id === 'maya' ? <Button to="/student/start" variant="quiet">Start my own route ↗</Button> : undefined} />
-      <nav className="student-branch" aria-label="Student line stations">
-        <span className="mono branch-label">S / Student line</span>
-        <div>{stations.map(({ path, label }) => <NavLink to={path ? `/student/${path}` : '/student'} end key={label} className="mono">
-          {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{label}</>}
-        </NavLink>)}</div>
-      </nav>
-    </>}
+    <StudioBar code="S" title="Student Studio" links={setup || fresh ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
+      {home && !entry && !demo.canRestore && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my project' : 'New route'}</Button>}
+    </StudioBar>
     <Routes>
-      <Route index element={<RouteHome />} />
+      <Route index element={entry ? <section className="student-entry">
+        <div className="entry-copy"><h2>Build your<br/>first project.</h2>
+          <div className="entry-actions"><Button to="/student/start">Start my project <span aria-hidden="true">→</span></Button></div>
+        </div>
+        <div className="studio-transfer"><TransferObject/></div>
+      </section> : <RouteHome />} />
       <Route path="start" element={<Onboarding />} />
       <Route path="radar" element={<Radar />} />
       <Route path="momentum" element={<Momentum />} />
-      {stations.filter(({ description }) => description).map(({ path, label, description }) => (
-        <Route path={path} key={path} element={<RouteShell nested title={label} label="Student Studio" description={description!} />} />
-      ))}
+      <Route path="build" element={<Build />} />
+      <Route path="tools" element={reference ? <ToolReference tool={reference}/> : <Tools />} />
+      <Route path="validate" element={<Validate />} />
+      <Route path="portfolio" element={<Portfolio />} />
+      <Route path="give" element={<Forward />} />
       <Route path="*" element={<RouteShell nested title="Stop not found" label="Student Studio" description="Choose a stop on the Student line." />} />
     </Routes>
   </main>

@@ -1,9 +1,50 @@
-import { RouteShell } from '../RouteShell'
-import { SignBand } from '../../ui/SignBand'
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { StudioBar } from '../StudioBar'
+import { createMissionSlice } from '../../state/slices/mission'
+import { useOnRamp } from '../../state/store'
+import { Network } from './Network'
+import { Expansion, Allocation } from './Planning'
+import { Partnerships, Memory } from './Records'
+import './mission.css'
+
+const stops = [
+  { path: '', label: 'Campus network' },
+  { path: '/expansion', label: 'Expansion' },
+  { path: '/allocation', label: 'Allocation' },
+  { path: '/partnerships', label: 'Partnerships' },
+  { path: '/memory', label: 'Memory' },
+]
+
+function Panel({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion()
+  return <motion.div initial={reduced ? false : { y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+    transition={{ duration: .38, ease: [.2, .8, .2, 1] }}>{children}</motion.div>
+}
 
 export default function MissionPage() {
-  return <>
-    <SignBand code="M" title="NGF Mission Control" />
-    <RouteShell title="NGF Mission Control" label="mission" description="See where NGF works and what it would take to reach another campus." />
-  </>
+  const [search] = useSearchParams()
+  const paletteMemory = search.has('memory')
+  useEffect(() => {
+    const { org, commit } = useOnRamp.getState()
+    if (!org.memory.length && !org.allocations.length && Object.values(org.pools).every((value) => value === 0)) {
+      const defaults = createMissionSlice().org
+      commit('mission.archive.initialized', 'mission', null, () => ({ org: { ...org, memory: defaults.memory, pools: defaults.pools } }))
+    }
+  }, [])
+  return <main id="main-content" className="mission">
+    <StudioBar code="M" title="NGF Mission Control" links={stops.map(({path, label}) => ['/mission' + path, label])} />
+    <div className="mc-frame">
+      <Routes>
+        <Route index element={paletteMemory ? <Navigate replace to={{ pathname: '/mission/memory', search: search.toString() }} /> : <Panel key="network"><Network /></Panel>} />
+        <Route path="expansion" element={<Panel key="expansion"><Expansion /></Panel>} />
+        <Route path="allocation" element={<Panel key="allocation"><Allocation /></Panel>} />
+        <Route path="partnerships" element={<Panel key="partnerships"><Partnerships /></Panel>} />
+        <Route path="memory" element={<Panel key="memory"><Memory /></Panel>} />
+        <Route path="*" element={<p>Page not found. Choose a Mission Control tab.</p>} />
+      </Routes>
+    </div>
+  </main>
 }

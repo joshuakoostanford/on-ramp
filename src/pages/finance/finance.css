@@ -1,0 +1,95 @@
+.finance-budget { padding-top: 1rem; }
+.finance-annual .obs-intro { padding-block: 1.75rem 1rem; }
+.finance-annual .obs-intro h2 { font-size: clamp(3.25rem, 5vw, 6rem); text-wrap: initial; }
+.finance-ledger { background: var(--alloy-90); padding: .85rem 1.2rem .4rem; border-top: 3px solid var(--green); }
+.finance-ledger figcaption { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: .45rem; }
+.finance-balance { display: flex; align-items: center; justify-content: space-between; gap: .85rem; padding: .6rem 0; }
+.finance-balance > .mono { font-size: .75rem; }
+.finance-balance > .obs-figure-value { font-size: clamp(2.8rem, 4.75vw, 5.5rem); line-height: .95; letter-spacing: -.09em; }
+.finance-balance[data-deficit=true] { color: #9d3422; }
+.finance-ledger-line { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 1.5fr) minmax(8.5rem, .9fr); align-items: center; gap: .8rem; padding: .31rem 0; border-bottom: 1px solid var(--rule); }
+.finance-ledger-line > .obs-figure-value { justify-content: flex-end; }
+.finance-ledger-line:nth-child(3) { margin-top: .25rem; }
+.finance-total { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: 0; }
+.finance-total .obs-readout { border-bottom: 0; }
+.finance-unfunded { margin: .5rem 0; border-left: 3px solid #9d3422; padding-left: .7rem; }
+.finance-method { margin-top: 1.35rem; padding: .75rem 0 0; border-top: 1px solid var(--ink); }
+.finance-method summary { cursor: pointer; font-size: 1.05rem; font-weight: 750; }
+.finance-method p { max-width: 84ch; margin: .5rem 0; line-height: 1.5; }
+.finance-stress .obs-intro { padding-block: 1.55rem 1rem; }
+.finance-stress .obs-intro h2 { font-size: clamp(3.25rem, 5vw, 6rem); text-wrap: initial; }
+.finance-stress-layout { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 2fr); gap: clamp(1.45rem, 3vw, 3.5rem); padding-top: .7rem; border-top: 1px solid var(--ink); }
+.finance-levers button { width: 100%; cursor: pointer; border: 0; border-bottom: 1px solid var(--rule); background: none; display: grid; grid-template-columns: 12px 1fr auto; gap: .6rem; text-align: left; align-items: center; padding: .68rem .6rem; font-weight: 690; transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+.finance-levers button:hover, .finance-levers button[data-focused=true] { background: var(--alloy-90); }
+.finance-levers button[aria-pressed=true] { box-shadow: inset 3px 0 #ac3524; }
+.finance-levers button small { color: var(--alloy-30); }
+.finance-levers button[aria-pressed=true] small { color: #9d3422; }
+.finance-review { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin-top: .6rem; }
+.finance-signal figcaption { justify-content: space-between; }
+.finance-signal .flap-cell { background: var(--alloy-15); }
+.finance-relay { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 320px; }
+.finance-relay svg { width: 232px; height: 320px; }
+.finance-relay-stops { display: grid; grid-template-rows: 80px 80px 96px 64px; padding-right: 1rem; }
+.finance-relay-stops > div { display: flex; flex-direction: column; justify-content: center; gap: .08rem; line-height: 1.23; min-width: 0; }
+.finance-relay-stops a { font-weight: 740; width: fit-content; }
+.finance-relay-stops a:hover { text-decoration: underline; }
+.finance-branch-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1rem; color: var(--alloy-80); font-size: .93rem; }
+.finance-relay-stops > div:nth-child(2) .finance-branch-readouts { grid-template-columns: 1fr; }
+.finance-branch-metric { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .35rem; }
+.finance-branch-metric > span:first-child { flex-basis: 100%; }
+.finance-branch-metric > .obs-figure-value { color: var(--cream); font-size: 2rem; line-height: 1; letter-spacing: -.055em; }
+.finance-branch-metric .prov { font-size: .66rem; }
+.finance-delta { font-size: .92rem; color: #ffd6c9; }
+.finance-relay-foot { border-top: 1px solid var(--alloy-30); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; padding: .7rem 1rem; }
+.finance-recovery { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .45rem; }
+.finance-recovery .ui-button { min-height: 2.2rem; }
+.finance-recovery ul { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin: 0; padding: 0; list-style: none; }
+.finance-stress .service-notice p + p { margin-top: .3rem; }
+@media (min-width: 1360px) {
+  .finance-relay-stops > div:nth-child(3) .finance-branch-readouts:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+}
+@media (max-width: 1350px) {
+  .finance-ledger-line { gap: .45rem; grid-template-columns: minmax(6rem, 1fr) minmax(0, 1fr) minmax(7.2rem, .9fr); }
+  .finance-branch-metric > .obs-figure-value { font-size: 1.55rem; }
+}
+
+.finance-annual { max-width: 100rem; }
+.finance-annual .obs-intro { display: block; padding: clamp(1.5rem, 4vh, 3.5rem) 0 .5rem; }
+.finance-annual .obs-intro h2 { font: 610 clamp(2.65rem, 4.8vw, 6rem)/1 var(--poster); letter-spacing: -.057em; }
+.finance-annual .finance-ledger { border-top: 1px solid var(--ink); background: transparent; padding: 0; }
+.finance-ledger figcaption { gap: 1rem; padding-block: .65rem; font-size: .98rem; }
+.finance-spread {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 3.5vw; align-items: center; padding: clamp(1.6rem, 5.4vh, 4.75rem) 0;
+}
+.finance-spread .finance-balance { flex-direction: column; align-items: start; gap: .6rem; }
+.finance-spread .finance-balance > .obs-figure-value { align-items: end; gap: .6rem; font: 580 clamp(3rem, 6.25vw, 7.5rem)/.88 var(--poster); letter-spacing: -.065em; }
+.finance-spread .prov, .finance-annual .obs-input .prov { font-size: .72rem; }
+.finance-spread .finance-ledger-line { padding-block: .75rem; }
+.finance-annual .obs-controls { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 3rem; padding: 0 0 1rem; }
+.finance-annual .obs-controls fieldset { margin: 0; }
+.finance-model-notes p { max-width: 75ch; margin-block: .7rem; }
+@media (max-width: 850px) { .finance-spread, .finance-annual .obs-controls { grid-template-columns: 1fr; gap: 1rem; } }
+
+.relay-stream { fill: none; stroke: #eaf2ec99; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 22; pointer-events: none; animation: relay-stream 1.9s linear infinite, relay-fade .6s ease-out calc(.9s + var(--i) * .1s) backwards; }
+.relay-stream[data-live=true] { stroke: #fff; stroke-dasharray: 3 13; animation-duration: .8s, .6s; }
+.relay-base { transition: stroke .25s, stroke-width .25s; }
+.relay-branch[data-hot=true] .relay-base { stroke: #c9d8cf; stroke-width: 6; }
+.relay-node { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.2,1.5,.35,1); }
+.relay-branch[data-hot=true] .relay-node { transform: scale(1.35); }
+.finance-relay-stops > div { transition: translate .35s cubic-bezier(.215,.61,.355,1); }
+.finance-relay-stops > div[data-hot=true] { translate: .3rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .relay-draw { stroke-dasharray: 1; animation: relay-draw .9s cubic-bezier(.215,.61,.355,1) calc(.25s + var(--i, -2) * .1s) backwards; }
+  .relay-node { animation: relay-pop .5s cubic-bezier(.2,1.5,.35,1) calc(1s + var(--i) * .1s) backwards; }
+  .finance-relay-stops > div { animation: relay-row .7s cubic-bezier(.215,.61,.355,1) calc(.75s + var(--i) * .1s) backwards; }
+  .finance-levers button { animation: relay-row .6s cubic-bezier(.215,.61,.355,1) backwards; }
+  .finance-levers button:nth-child(2) { animation-delay: .07s; } .finance-levers button:nth-child(3) { animation-delay: .14s; }
+  .finance-levers button:nth-child(4) { animation-delay: .21s; } .finance-levers button:nth-child(5) { animation-delay: .28s; }
+}
+@media (prefers-reduced-motion: reduce) { .finance-relay-stops > div, .relay-node, .relay-base { transition: none; } }
+@keyframes relay-stream { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+@keyframes relay-fade { from { opacity: 0; } }
+@keyframes relay-draw { from { stroke-dashoffset: 1; } }
+@keyframes relay-pop { from { transform: scale(0); } }
+@keyframes relay-row { from { opacity: 0; translate: -1rem 0; } }

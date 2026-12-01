@@ -1,0 +1,64 @@
+.hero{background:radial-gradient(ellipse at 76% 63%,#59789c60,transparent 37%),linear-gradient(104deg,#090e18,var(--dark) 58%,#263746);position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(112deg,transparent 0 64px,#b7d3e70c 65px,transparent 66px 97px);mask-image:linear-gradient(90deg,transparent,#000)}
+.hero .wrap,.embedded .hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,.75fr);align-items:center;align-content:stretch;gap:5%;min-height:clamp(200px,27vw,292px);padding-block:24px}
+.hero-copy{max-width:100%}.hero-copy .micro{font-size:.65rem;letter-spacing:.22em;color:#afc8df}
+h1{font-weight:585;letter-spacing:-.082em;font-size:clamp(3.15rem,8vw,6.5rem)}
+.hero-copy p{max-width:31ch;color:#d4dfea;font-size:clamp(.97rem,1.75vw,1.2rem);line-height:1.37}
+.night-clock{position:relative;perspective:680px;isolation:isolate;text-align:center;width:min(100%,235px);justify-self:center}
+.clock-seat{position:absolute;inset:73% 7% 1% 13%;border-radius:50%;background:#020711;filter:blur(10px);transform:rotate(-12deg)}
+.clock-crystal{position:relative;aspect-ratio:1;border-radius:50%;transform:rotateX(30deg) rotateY(-14deg) rotateZ(-11deg);box-shadow:1px 2px 0 #1b2f45,2px 3px 0 #a5b6c8,3px 5px 0 #465466,5px 8px 1px #182536,6px 10px 1px #708194}
+.clock-crystal svg{width:100%;display:block}.clock-crystal text{font:600 8px ui-monospace,monospace;fill:#d7e7f2;letter-spacing:.1em}
+.clock-crystal::after{content:"";position:absolute;inset:2%;border-radius:50%;box-shadow:inset 1px 3px 3px #ffffff47,inset -1px -2px 3px #afdeff75;background:linear-gradient(129deg,transparent 15%,#ffffff12 30%,transparent 41% 53%,#e9fbff14 55%,transparent 68%);pointer-events:none}
+#clock-hand,#clock-window{transform-origin:0 0;transition:transform .62s cubic-bezier(.19,.8,.25,1)}
+.clock-arc{transition:stroke-dasharray .48s ease}
+.board,.embedded .board{padding-block:clamp(1.4rem,3vw,2.8rem) 3rem}
+.board-head,.embedded .board-head{border:none;align-items:center;padding:0 0 .9rem}
+.board-head h2{font-weight:560;font-size:clamp(1.6rem,3vw,2.3rem)}
+.action,.action.secondary,input,select,.match-filters summary{border-radius:.72rem;min-height:42px}
+.action{background:var(--action);box-shadow:inset 0 1px #ffffff40,0 2px 4px #132c4315;padding:.6rem 1.12rem;font-weight:650}
+.action.secondary{color:var(--action);background:#e9f2f8}
+.board-head .action{background:transparent;color:var(--action);border-color:var(--rule);box-shadow:none}
+.tools,.embedded .tools{display:block;border:none;padding:.1rem 0 1rem}
+.filters{display:grid;grid-template-columns:minmax(95px,1fr) minmax(105px,1fr) auto;align-items:start;position:relative;gap:.8rem}
+.filters label,dialog label{font-size:.82rem;font-weight:560}
+input,select{padding:.48rem .65rem;min-width:0;width:100%;color:var(--ink);border-color:#bac7d1;background:linear-gradient(164deg,#fff,#edf1f5);box-shadow:inset 0 1px #fff}
+.match-filters{display:contents}
+.match-filters::details-content{grid-column:1/-1}
+.match-filters summary{list-style:none;align-self:end;display:flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;padding:.5rem .95rem;background:#e5ebf0;color:#2a4153}
+.match-filters[open] summary{background:#d6e3ed}.match-filters summary::-webkit-details-marker{display:none}
+.match-filters summary::after{content:"+"}.match-filters[open] summary::after{content:"−"}
+.match-filters>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;padding:.9rem;border-radius:.85rem;background:#e5ebf0}
+.sample-key{display:block;font-size:.77rem;color:#4d606e}
+.meta{font:570 .85rem/1.35 Overpass,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);align-items:center;flex-wrap:wrap}
+.rows{counter-reset:group}
+.row{grid-template-columns:minmax(6rem,.5fr) minmax(0,2fr) auto;gap:1.1rem;padding:.95rem .2rem;position:relative}
+.row.chosen{background:linear-gradient(95deg,#ddeaf34a,transparent);box-shadow:inset 2px 0 #7495b6}
+.row h3{font-size:clamp(1.08rem,2.2vw,1.5rem);font-weight:645;letter-spacing:-.045em}
+.row .stamp{font-variant-numeric:tabular-nums;font-weight:610;font-size:1.05rem;border:0;padding-left:.45rem}
+.row .note{font:490 .83rem/1.25 Overpass,sans-serif;letter-spacing:0;text-transform:none;color:#475d70}
+.row .detail{color:#465b6c}.summary{font:550 .9rem/1.3 Overpass,sans-serif;text-transform:none;letter-spacing:0;border-radius:.65rem}
+dialog{border:1px solid #d1dce4;border-radius:1.2rem;box-shadow:0 1rem 4rem #07101d55}
+dialog::backdrop{background:#07111e96;backdrop-filter:blur(5px)}
+@media(prefers-reduced-motion:no-preference){
+ .clock-crystal{animation:wind-dial 1s cubic-bezier(.16,.78,.18,1) backwards}
+ .clock-crystal::after{animation:crystal-pass 1.15s ease-out both;background-size:160% 100%}
+ .row{animation:list-in .34s cubic-bezier(.2,.8,.2,1) backwards}.row:nth-child(2){animation-delay:28ms}.row:nth-child(3){animation-delay:54ms}
+ .match-filters[open]>div,dialog[open]{animation:list-in .24s both}
+ .assemble .seed,.assemble .kicker,.assemble h1,.assemble .rows>li,.assemble .board-head,.assemble .tools,.assemble .meta{animation: list-in .45s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes wind-dial{from{opacity:.3;transform:rotateX(67deg) rotateY(-29deg) rotateZ(-48deg) translateY(12px)}}
+@keyframes crystal-pass{from{background-position:100%}to{background-position:0%}}
+@keyframes list-in{from{opacity:.2;transform:translateY(7px)}}
+@media(max-width:600px){
+ .hero .wrap,.embedded .hero .wrap{min-height:168px;gap:3%;grid-template-columns:minmax(0,1.6fr) minmax(70px,.8fr)}
+ .clock-crystal{box-shadow:1px 2px #778996,2px 4px #283748,3px 5px #5f7085}
+ h1{font-size:clamp(2.45rem,10vw,3.8rem)}.hero-copy p{font-size:.91rem}
+ .filters{gap:.45rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .match-filters summary{padding:.5rem}.match-filters>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board-head .action{font-size:.88rem;padding:.4rem .68rem}
+ .row{grid-template-columns:minmax(0,1fr) auto;gap:.25rem .45rem}
+ .row .stamp{grid-column:1;padding:0;color:var(--action);font-size:.83rem}
+ .row>div:not(.row-actions){grid-column:1}.row-actions{grid-column:2;grid-row:1/3}
+ .row .detail,.row .note{font-size:.85rem}.night-clock{max-width:142px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

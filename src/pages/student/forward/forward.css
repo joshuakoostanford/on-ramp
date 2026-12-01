@@ -1,0 +1,66 @@
+.handoff-map{padding:.25rem 1.15rem 0;position:relative}
+.handoff-map svg{display:block;width:100%;max-height:clamp(230px,27vh,304px)}
+.handoff-map .ui-ripple{top:39%;left:46%;--accent:var(--sage)}
+.handoff-grid{fill:none;stroke:var(--alloy-30);stroke-width:1}
+.handoff-trunk,.handoff-extension{fill:none;stroke:var(--sage);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.handoff-extension{stroke:var(--cream)}
+.handoff-extension.handoff-dormant{stroke:var(--alloy-30);stroke-width:9;stroke-dasharray:4 18}
+.handoff-map circle{fill:var(--forest);stroke:var(--sage);stroke-width:3}
+.handoff-map .handoff-complete{fill:var(--cream);stroke:var(--ink)}
+.handoff-map .handoff-live{fill:var(--signal);stroke:var(--ink)}
+.handoff-map text{fill:var(--cream);font:650 16px var(--display)}
+.handoff-map .handoff-name{fill:var(--alloy-85);font:790 23px var(--display);letter-spacing:-.03em}
+.handoff-caption{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--alloy-30);padding:.5rem 1rem;min-height:3.8rem}
+.handoff-skip{--surface:var(--forest);--content:var(--cream)}
+.handoff-choices{margin-top:1.1rem;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+.mentor-roles{margin:0;border:0;padding:.2rem .95rem .45rem}
+.mentor-roles label{display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(--desk-rule);padding:.5rem .5rem .42rem;cursor:pointer}
+.mentor-roles label:last-child{border:0}
+.mentor-roles label:has(:checked){background:var(--desk-paper)}
+.mentor-roles input{accent-color:var(--green);margin:0;width:1rem;height:1rem;flex-shrink:0}
+.mentor-roles label>span{display:grid;gap:.15rem}
+.mentor-roles strong{line-height:1.2}
+.mentor-roles label span span{line-height:1.24}
+.handoff-ready{display:grid;gap:.8rem;justify-items:start}
+.handoff-ready>div{display:flex;gap:.65rem;align-items:start}
+.handoff-ready .ui-stop{width:.75rem;height:.75rem;margin-top:.24rem;flex:none}
+.handoff-note{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-block:1px solid var(--desk-rule);background:var(--desk-paper);padding:.85rem 1rem;margin-top:1.1rem}
+.handoff-map .handoff-runner{fill:var(--signal);stroke:var(--ink);stroke-width:3}
+.handoff-lands{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1rem,2.4vw,2.5rem);margin-top:1.2rem;align-items:start}
+.handoff-task{display:grid;gap:.5rem;justify-items:start;border-top:3px solid var(--ink);padding-top:.6rem}
+.handoff-task .mono{font-size:.85rem;color:var(--green)}
+.handoff-task p{font-size:clamp(1.3rem,1.9vw,2rem);font-weight:780;letter-spacing:-.035em;line-height:1.12}
+.handoff-where{margin:0;border-top:3px solid var(--ink)}
+.handoff-where>div{padding:.6rem 0;border-bottom:1px solid var(--desk-rule)}
+.handoff-where dt{font-size:.82rem;color:var(--green)}
+.handoff-where dd{margin:.2rem 0 0;font-size:1.05rem}
+.handoff-ready .evidence-gate{color:var(--ink)}
+
+.handoff-map{perspective:1000px}
+.handoff-map svg{overflow:visible;transform:rotateX(calc(16deg + var(--rx,0deg))) rotateY(calc(-6deg + var(--ry,0deg)));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.handoff-map .handoff-trunk{stroke:url(#handoff-steel);stroke-dasharray:1;filter:drop-shadow(0 1px 0 #fff8)}
+.handoff-depth{fill:none;stroke:#0b1f33;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.handoff-halo{fill:none;stroke:#58a9ff;stroke-width:14;stroke-linecap:round;opacity:.45}
+.handoff-pulse{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:.07 1;stroke-dashoffset:.07;opacity:.9;filter:drop-shadow(0 0 6px #9fd0ff)}
+.handoff-extension.handoff-dormant{animation:handoff-march 1.6s linear infinite}
+.handoff-map .handoff-ring{fill:none;stroke:#8fc6ff;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.handoff-stop{cursor:default}
+.handoff-stop>circle:not(.handoff-ring){transform-box:fill-box;transform-origin:center;transition:scale .35s cubic-bezier(.3,1.5,.5,1)}
+.handoff-stop:hover>circle:not(.handoff-ring){scale:1.45}
+.handoff-stop>text{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.handoff-stop:hover>text{translate:0 5px}
+@keyframes handoff-march{to{stroke-dashoffset:-22}}
+@keyframes handoff-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes handoff-run{0%{stroke-dashoffset:.07;opacity:0}8%{opacity:.9}70%{stroke-dashoffset:-1;opacity:.9}71%,100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes handoff-ping{0%{scale:1;opacity:.8}100%{scale:3.2;opacity:0}}
+@keyframes handoff-pop{from{scale:0}to{scale:1}}
+@keyframes handoff-tilt{from{transform:rotateX(52deg) rotateY(-22deg) translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+  .handoff-map svg{animation:handoff-tilt 1.2s cubic-bezier(.2,.8,.2,1) backwards}
+  .handoff-map .handoff-trunk{animation:handoff-draw 1.3s cubic-bezier(.3,.7,.2,1) .25s backwards}
+  .handoff-halo{animation:outcome-fill 1s ease-out 1s backwards}
+  .handoff-pulse{animation:handoff-run 3.4s cubic-bezier(.4,0,.3,1) 1.6s infinite}
+  .handoff-stop>circle:not(.handoff-ring){animation:handoff-pop .5s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.3s) backwards}
+  .handoff-map .handoff-ring{animation:handoff-ping 2.6s ease-out calc(1.6s + var(--i)*.5s) infinite}
+}
+@media(prefers-reduced-motion:reduce){.handoff-map svg{transition:none}.handoff-extension.handoff-dormant{animation:none}.handoff-pulse{display:none}}

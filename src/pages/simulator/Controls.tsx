@@ -15,7 +15,7 @@ import { Stop } from '../../ui/Stop'
 import { shortDate } from './Network'
 
 const dateOf = (month: number) => shortDate.format(academicDate(month).date)
-const targetName = (target: Intervention['target']) => target === 'both' ? 'Both worlds' : worldNames[target]
+const targetName = (target: Intervention['target']) => target === 'both' ? 'Both scenarios' : worldNames[target]
 const { addSimulatorIntervention, removeSimulatorIntervention, saveSimulatorAssumptions } = simulatorActions(useOnRamp.getState)
 
 export function Timeline({ month, playing, seek, toggle }: {
@@ -52,7 +52,7 @@ function Drawer({ title, name, close, children }: { title: string; name: string;
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
   return <dialog ref={dialog} className="sim-drawer" aria-labelledby={`sim-drawer-${name}`} onClose={close}>
-    <header><div><p className="mono">Continuity Simulator / Signal box</p><h2 id={`sim-drawer-${name}`}>{title}</h2></div>
+    <header><div><p className="mono">Continuity Simulator</p><h2 id={`sim-drawer-${name}`}>{title}</h2></div>
       <Button variant="quiet" onClick={() => dialog.current?.close()}>Close</Button></header>
     {children}
   </dialog>
@@ -82,13 +82,13 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
   }
   return <Drawer title="Assumptions" name="assumptions" close={close}>
     <form className="sim-drawer-form" onSubmit={submit}>
-      <p>Both worlds start from the same campuses, resources and student draws. Only the infrastructure settings differ until you add a lever.</p>
-      <p>Cash and credit defaults come from the Financial Sustainability Lab baseline. <Prov kind="projected" /> These are not committed funds.</p>
+      <p>Both scenarios use the same campuses, starting resources and random draws. Only support settings differ until you intervene.</p>
+      <p>Starting cash and credits use the Financial Sustainability Lab projections. <Prov kind="projected" /> These are not committed funds.</p>
       <fieldset><legend>Shared inputs</legend>
         {sharedFields.map((field) => <Knob key={field.key} field={field}
           value={draft[field.key] ?? values[field.key]} change={(value) => setDraft((prior) => ({ ...prior, [field.key]: value }))} />)}
       </fieldset>
-      <fieldset><legend>Infrastructure by world</legend>
+      <fieldset><legend>Support by scenario</legend>
         <div className="sim-knob-worlds"><span />{worldIds.map((world) => <span key={world}>{worldNames[world]}</span>)}</div>
         {infrastructureFields.map((field) => <div key={field.key} className="sim-knob-worlds">
           <span>{field.label}</span>
@@ -102,12 +102,12 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
       </details>
       <details><summary>How months are calculated</summary>
         <ul className="sim-model-notes">
-          <li>Projected annual cash and credits accrue in monthly installments. Unspent balances roll forward; a sponsor loss cuts later cash installments only.</li>
-          <li>Builders get follow-up the next month. Without a mentor slot or local lead, follow-up is less effective.</li>
+          <li>Projected cash and credits arrive monthly. Unspent balances carry over. Sponsor loss cuts future cash only.</li>
+          <li>Follow-up starts the next month. It works less often without mentor time or a local lead.</li>
           <li>Campus handover odds average readiness and documented knowledge. A named successor takes over directly. Without one, a failed handover pauses workshops.</li>
-          <li>Existing shared campus records supply named successors, readiness and notes where available. Each workshop can improve readiness by adding to those notes.</li>
-          <li>Modeled campus conveners rotate in June. These are scenario dates, not estimates of named campus leaders’ graduations.</li>
-          <li>Expansion uses the hours left after workshops. A requested opening stays queued until it fits. New mentors start the month after they convert.</li>
+          <li>Campus records supply successors, readiness and notes when available. Workshop notes can improve readiness.</li>
+          <li>Campus leads rotate in June in the model. Actual graduation dates are unknown here.</li>
+          <li>New campuses wait for spare volunteer hours after workshops. New mentors start the following month.</li>
         </ul>
       </details>
       <footer><Button type="submit">Apply assumptions</Button><Button variant="quiet" onClick={() => setDraft({})}>Restore defaults</Button></footer>
@@ -141,25 +141,25 @@ export function LeverDrawer({ month, snapshots, interventions, close, seek }: {
     }
     close()
   }
-  return <Drawer title="Dispatch levers" name="levers" close={close}>
+  return <Drawer title="Interventions" name="levers" close={close}>
     <form className="sim-drawer-form sim-lever-form" onSubmit={submit}>
-      <p>Apply at <strong>{dateOf(month)}</strong> <Prov kind="illustrative" />. Later months replay from this point.</p>
-      <label>Lever<select aria-label="Lever" value={kind} onChange={(event) => { setKind(event.currentTarget.value as LeverKind); setValue(undefined) }}>
+      <p>Apply at <strong>{dateOf(month)}</strong> <Prov kind="illustrative" />. Later months recalculate.</p>
+      <label>Intervention<select aria-label="Intervention" value={kind} onChange={(event) => { setKind(event.currentTarget.value as LeverKind); setValue(undefined) }}>
         {Object.entries(leverDefinitions).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label>Apply to<select aria-label="Apply to" value={target} onChange={(event) => setTarget(event.currentTarget.value as Intervention['target'])}>
-        <option value="both">Both worlds</option>
+        <option value="both">Both scenarios</option>
         {worldIds.map((world) => <option key={world} value={world}>{worldNames[world]}</option>)}
       </select></label>
       {'campus' in definition ? <label>Campus<select aria-label="Campus" value={campus?.id ?? ''} onChange={(event) => setCampusId(event.currentTarget.value)} required>
         {!campus && <option value="">No eligible campus</option>}
         {campuses.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
       </select></label> : <Knob field={definition.value} value={value ?? definition.value.initial} change={setValue} />}
-      <Button type="submit" disabled={'campus' in definition && !campus}>Apply lever</Button>
+      <Button type="submit" disabled={'campus' in definition && !campus}>Apply intervention</Button>
     </form>
     <section className="sim-lever-log" aria-labelledby="sim-dispatch-log">
-      <h3 id="sim-dispatch-log">Dispatch log</h3>
-      {!interventions.length ? <p>No levers applied.</p> : <ol>{[...interventions].sort((a, b) => a.month - b.month).map((entry) => (
+      <h3 id="sim-dispatch-log">Intervention history</h3>
+      {!interventions.length ? <p>No interventions yet.</p> : <ol>{[...interventions].sort((a, b) => a.month - b.month).map((entry) => (
         <li key={entry.id}>
           <div><p><strong>{leverDefinitions[entry.kind].label}</strong></p>
             <p>{targetName(entry.target)} · {'campusId' in entry

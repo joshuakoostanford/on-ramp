@@ -116,8 +116,8 @@ export function Network({ world, history, month, maxima, signal }: {
     <p className="mono sim-metric-caption">Cumulative since Today</p>
     <CohortNumbers history={history} month={month} maxima={maxima} />
     <div className="sim-campus-board">
-      <p className="mono">Campus signals <Prov kind="illustrative" /></p>
-      {visible.length === 0 ? <p>No campuses staffed.</p> : <ul aria-label="Campuses in service or queued">
+      <p className="mono">Campus status <Prov kind="illustrative" /></p>
+      {visible.length === 0 ? <p>No campuses staffed.</p> : <ul aria-label="Active and queued campuses">
         {visible.map(({ id, name, leadership, queued, lastWorkshop }) => {
           const state = queued ? 'Waiting for hours' : leadership === 'vacant' ? 'No local lead' :
             lastWorkshop === month ? 'Workshop this month' : leadership === 'local' ? 'Local lead' : 'Team-supported'

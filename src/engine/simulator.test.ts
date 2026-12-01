@@ -135,7 +135,7 @@ describe('continuity simulation', () => {
     const failed = run({ volunteers: 0, teamHours: 0, grants: 0, sponsorship: 0, donations: 0, credits: 0 })
     expect(failed[MAX_MONTH].totals).toMatchObject({ workshops: 0, continued: 0 })
     expect(continuityVerdict(failed, MAX_MONTH)).toMatchObject({
-      headline: 'No independent service yet', independent: [],
+      headline: 'No independent activity yet', independent: [],
       interventions: expect.arrayContaining(['Raise volunteer capacity or reuse more curriculum.']),
     })
   })

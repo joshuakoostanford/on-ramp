@@ -24,8 +24,8 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
       <p className="mono">Continuity report <Prov kind="illustrative" /></p>
       <h2 id="sim-verdict-title">{month >= finalMonth ? 'After the team graduates' : 'Before the team leaves'}</h2>
       <p>{month >= finalMonth
-        ? 'Independent means a local team ran a workshop without the founders. It does not mean the workshop ran without resources.'
-        : 'Watch for the point when a campus can run its own workshop without founding team hours.'}</p>
+        ? 'Independent campuses ran a workshop without founders’ hours. They still used local resources.'
+        : 'Advance past graduation to see which campuses host another workshop.'}</p>
     </header>
     {graduates.length > 0 && <ol className="sim-departure-log">
       {graduates.map(({ month: when, people }) => <li key={when}>
@@ -40,10 +40,10 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
           <p className="mono">{worldNames[world]}</p>
           <h3>{verdict.headline}</h3>
           <dl className="sim-verdict-details">
-            <div><dt>Continues without founding team</dt><dd>{verdict.independent.length
+            <div><dt>Continued without the founders</dt><dd>{verdict.independent.length
               ? <ul>{verdict.independent.map((item) => <li key={item}>{item}</li>)}</ul>
-              : month >= finalMonth ? 'No local service observed at this date.' : 'The founding team has not fully departed.'}</dd></div>
-            <div><dt>Still needs resources</dt><dd><ul>{verdict.dependencies.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+              : month >= finalMonth ? 'No independent activity yet in this scenario.' : 'Founders still contribute hours.'}</dd></div>
+            <div><dt>Resources still needed</dt><dd><ul>{verdict.dependencies.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
             <div><dt>What to try next</dt><dd><ul>{verdict.interventions.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
           </dl>
           <details className="sim-world-ledger">
@@ -136,17 +136,17 @@ export default function SimulatorPage() {
   }
 
   return <main id="main-content" className="sim-page">
-    <SignBand code="X" title="Continuity Simulator" subtitle="Next Generation Founders / Academic signal box"
+    <SignBand code="X" title="Continuity Simulator" subtitle="Next Generation Founders"
       actions={<>
         <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
-        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Dispatch levers</Button>
+        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Interventions</Button>
       </>} />
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
-          <p className="mono">Paired futures <Prov kind="illustrative" /></p>
-          <h2>The route after the workshop.</h2>
-          <p>Same starting campuses. Different support after the workshop.</p>
+          <p className="mono">Two scenarios <Prov kind="illustrative" /></p>
+          <h2>Workshops after graduation</h2>
+          <p>Compare follow-up and handoffs at the same campuses.</p>
         </div>
         <div className="sim-date">
           <StationClock day={day} term={term} />
@@ -158,16 +158,16 @@ export default function SimulatorPage() {
       <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
       <div className="sim-dispatch" aria-live="polite">
         {departed.length > 0 && <ServiceNotice kind="change">
-          <span>{departed.length === 1 ? 'John Salvi graduates. His hours leave the rota.' : 'Joshua Koo, Callen Bronson and Wiley Kendall graduate. Local leads now run any remaining service.'}</span>
+          <span>{departed.length === 1 ? 'John Salvi graduates. His volunteer hours end.' : 'Joshua Koo, Callen Bronson and Wiley Kendall graduate. Local leads now run any remaining workshops.'}</span>
           <Button variant="quiet" className="sim-verdict-jump" onClick={() => {
             const verdict = document.getElementById('sim-verdict')
             verdict?.scrollIntoView({ block: 'start' })
             verdict?.focus({ preventScroll: true })
           }}>View continuity report</Button>
         </ServiceNotice>}
-        {sponsor && <ServiceNotice kind="change">Sponsor cash drops in {sponsor.target === 'both' ? 'both worlds' : worldNames[sponsor.target]}. The credit pool is unchanged.</ServiceNotice>}
+        {sponsor && <ServiceNotice kind="change">Sponsor cash drops in {sponsor.target === 'both' ? 'both scenarios' : worldNames[sponsor.target]}. The credit pool is unchanged.</ServiceNotice>}
         {!departed.length && !sponsor && applied.length > 0 && <p className="sim-dispatch-current">
-          <span className="mono">Lever set</span>{applied.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
+          <span className="mono">Applied</span>{applied.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
         </p>}
       </div>
       <div className="sim-worlds">

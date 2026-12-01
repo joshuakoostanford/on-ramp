@@ -199,7 +199,7 @@ export function simulateWorld(
       }
     }
     teamRemaining -= departed.length
-    if (departed.length) changes.push(`${departed.join(', ')} ${departed.length === 1 ? 'graduates' : 'graduate'}. Founding team hours leave the rota.`)
+    if (departed.length) changes.push(`${departed.join(', ')} ${departed.length === 1 ? 'graduates' : 'graduate'}. Their volunteer hours end.`)
     const { term } = academicDate(month)
     let hours = volunteers + teamRemaining * assumptions.teamHours
     if (month > 0) {
@@ -215,7 +215,7 @@ export function simulateWorld(
         campus.successor = false
         campus.graduation = nextGraduation(month, assumptions.leadTenure)
         campus.documented *= config.retention / 100
-        changes.push(`${campus.name}: ${handedOver ? 'local lead takes over' : 'no successor; workshops pause'}.`)
+        changes.push(`${campus.name}: ${handedOver ? 'local lead takes over' : 'no successor, workshops paused'}.`)
       }
     }
 
@@ -315,7 +315,7 @@ export function continuityVerdict(history: readonly Snapshot[], month: number): 
   if (snapshot.teamRemaining === 0 && history.slice(teamDepartures[1].month, month + 1).some(({ flow }) => flow.reused > 0)) {
     independent.push('Local teams reused the curriculum after handover.')
   }
-  const dependencies = ['Workshops still draw on cash and local volunteer hours.', 'First projects draw on the separate credit pool.', 'Follow-up still needs mentor time.']
+  const dependencies = ['Workshops need cash and local volunteer hours.', 'First projects use in-kind credits.', 'Follow-up needs mentor time.']
   const recent = history.slice(Math.max(0, month - 2), month + 1)
   const constrained = (key: keyof Snapshot['constraints']) => recent.some(({ constraints }) => constraints[key])
   const interventions: string[] = []
@@ -325,6 +325,6 @@ export function continuityVerdict(history: readonly Snapshot[], month: number): 
   if (constrained('credits')) interventions.push('Test restoring the in-kind credit pool in Assumptions.')
   if (constrained('mentors') || snapshot.mentors === 0) interventions.push('Add a mentor before asking more students to continue.')
   if (!interventions.length) interventions.push('Test a sponsor loss before committing to more workshops.')
-  const headline = snapshot.teamRemaining ? 'Handover pending' : independent.length ? 'Some service carried on' : 'No independent service yet'
+  const headline = snapshot.teamRemaining ? 'Handover pending' : independent.length ? 'Activity continued' : 'No independent activity yet'
   return { headline, independent, dependencies, interventions }
 }

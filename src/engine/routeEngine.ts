@@ -26,6 +26,7 @@ export const milestoneGraph: Milestone[] = [
     variant('prototype-forms', 'Build with Google Forms', 30, ['Draft a question your form needs to ask.', 'Write the form’s title and first three questions.', 'Build a form and send yourself a test response.'], ['google-forms']),
     variant('prototype-figma', 'Draw it in Figma', 30, ['List the items on the opening screen.', 'Sketch how someone gets from the first screen to the next.', 'Draw a two-screen prototype and try following it.'], ['figma'], 'low', 'computer'),
     variant('prototype-paper', 'Sketch on paper', 20, ['Draw the first thing someone should see.', 'Sketch two steps a person would take to use it.', 'Sketch both screens and walk a person through them.']),
+    variant('prototype-studio', 'Build in the Studio', 30, ['Write the problem, audience and promise in the brief.', 'Pick a site template and edit the sample listings.', 'Generate the site and try its main action.'], [], 'none', 'computer'),
   ] },
   { id: 'validate', phase: 'Validate', prereqs: ['Prototype'], variants: [
     variant('validate-interview', 'Ask one person to try it', 25, ['Write one thing you want to learn.', 'Send one person a specific question about the draft.', 'Watch a person try the draft, then write what surprised you.']),
@@ -69,7 +70,10 @@ const recovery = variant('recovery-reset', 'Pick back up', 15,
 export function planRoute(profile: StudentProfile, progress: RouteProgress, constraints: RouteConstraints): RoutePlan {
   const activeBlockers = constraints.blockers ?? []
   const device: Device = activeBlockers.includes('no-laptop') ? 'phone' : profile.device
-  const unavailable = activeBlockers.includes('credits-expired') ? ['lovable'] : []
+  const unavailable = [...new Set([
+    ...activeBlockers.includes('credits-expired') ? ['lovable'] : [],
+    ...profile.zeroDollar ? profile.tools.filter((id) => !toolById(id)?.publicFree) : [],
+  ])]
   const available = new Set(profile.tools.filter((id) => !unavailable.includes(id)))
   const fits = (option: Variant) => experienceRank[option.codeLevel] <= experienceRank[profile.experience] &&
     (option.deviceNeeds === 'any' || device !== 'phone') &&
@@ -89,6 +93,9 @@ export function planRoute(profile: StudentProfile, progress: RouteProgress, cons
     if (!chosen && next.phase === 'Validate') {
       chosen = next.variants[activeBlockers.includes('feedback') ? 1 : 0]
     }
+    if (!chosen && next.phase === 'Prototype' && profile.zeroDollar) {
+      chosen = next.variants.find((option) => option.id === 'prototype-studio' && fits(option))
+    }
     if (!chosen && next.phase === 'Prototype' && unavailable.length) {
       const alternative = toolById('lovable')?.freeAlternative
       chosen = next.variants.find((option) => alternative && option.requires.includes(alternative) && fits(option))
@@ -104,7 +111,10 @@ export function planRoute(profile: StudentProfile, progress: RouteProgress, cons
   if (profile.experience === 'none') reasons.push('This route takes you from an idea to a first version without writing code.')
   if (device === 'phone') reasons.push('The next unfinished stops work on a phone or on paper, so you need not wait for a laptop.')
   const prototype = path.find(({ phase }) => phase === 'Prototype')
-  if (unavailable.length && prototype && !prototype.done) {
+  if (profile.zeroDollar) reasons.push(prototype?.variant.id === 'prototype-studio' && !prototype.done
+    ? 'Zero-Dollar Build is on. The prototype uses the offline Studio templates; no paid plan or credit is needed.'
+    : 'Zero-Dollar Build is on. The remaining stops use free tools only.')
+  if (activeBlockers.includes('credits-expired') && prototype && !prototype.done && prototype.variant.id !== 'prototype-studio') {
     reasons.push(prototype.variant.id === 'prototype-forms'
       ? 'Your Lovable credits ran out. Try a Google Form to test the idea without those credits.'
       : `Your Lovable credits ran out. ${prototype.label} to keep testing the idea.`)

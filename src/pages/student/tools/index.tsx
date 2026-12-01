@@ -19,8 +19,8 @@ const method: Record<Phase | 'Recovery', { tool: string; destination: string; st
   Audience: { tool: 'paper', destination: '/student/build', steps: ['Name the people you want to reach.', 'Write down one place you can speak with someone.'] },
   Prototype: { tool: 'studio-html', destination: '/student/build', steps: ['Complete the brief and choose a site template.', 'Try its main action, then save a standalone HTML copy.'] },
   Validate: { tool: 'paper', destination: '/student/validate', steps: ['Ask someone to try the main action without instructions.', 'Record what they did and what they expected.'] },
-  Pitch: { tool: 'paper', destination: '/student/build', steps: ['Start with the problem and audience.', 'Use a feedback note to explain the change in your latest version.'] },
-  Launch: { tool: 'studio-html', destination: '/student/build', steps: ['Open the exported HTML file and test it.', 'Share the file and ask what worked.'] },
+  Pitch: { tool: 'paper', destination: '/student/build?desk=launch', steps: ['Start with the problem and audience.', 'Use a feedback note to explain the change in your latest version.'] },
+  Launch: { tool: 'studio-html', destination: '/student/build?desk=launch', steps: ['Open the exported HTML file and test it.', 'Share the file and ask what worked.'] },
   Give: { tool: 'paper', destination: '/student/give', steps: ['Pick a role that fits how you want to help.', 'Point another student to a first task they can try.'] },
   Recovery: { tool: 'paper', destination: '/student/momentum', steps: ['Read the last note you left yourself.', 'Choose the smallest useful action you can finish now.'] },
 }
@@ -40,39 +40,42 @@ const kinds = (tool: Tool) => tool.relationship === 'documented' ? 'NGF partner 
 export function Tools() {
   const { student, studio } = useProjectStation()
   const clock = useOnRamp((state) => state.clock)
-  const [restored, setRestored] = useState(false)
+  const [notice, setNotice] = useState<'credits' | 'restored' | 'zero' | 'paid' | null>(null)
   const expired = student.blockers.includes('credits-expired')
+  const zeroDollar = Boolean(student.profile.zeroDollar)
   const plan = planRoute(student.profile, student.routeProgress, { ...clock, blockers: student.blockers })
   const next = plan.path.find((stop) => !stop.done && stop.ready)
   const phase = next?.phase ?? 'Give'
   const info = method[phase]
-  const planned = toolById(next?.variant.requires[0] ?? '')
-  const ownDefault = info.tool === 'studio-html' ? studioHtml : toolById('paper')!
-  const fallback = toolById(planned?.freeAlternative ?? '')
+  const planned = next?.variant.id === 'prototype-studio' ? studioHtml : toolById(next?.variant.requires[0] ?? '')
   const freeMethod = phase === 'Prototype' || phase === 'Launch' ? studioHtml : phase === 'Validate' ? offlineForm : toolById('paper')!
-  const picked = studio.zeroDollar ? freeMethod : planned ?? ownDefault
+  const picked = planned ?? (zeroDollar ? freeMethod : info.tool === 'studio-html' ? studioHtml : toolById('paper')!)
+  const fallback = toolById(picked.freeAlternative ?? '')
   const alternate = picked.id !== freeMethod.id ? freeMethod : fallback?.publicFree ? fallback : toolById('paper')!
-  const prototype = plan.path.find((stop) => stop.phase === 'Prototype' && !stop.done)
-  const offerExpiry = Boolean(expired || prototype && prototype.variant.requires.includes('lovable'))
+  const prototype = plan.path.find((stop) => stop.phase === 'Prototype')
+  const prototypeOpen = Boolean(prototype && !prototype.done)
+  const offerExpiry = expired || Boolean(prototypeOpen && prototype?.variant.requires.includes('lovable'))
+  const showMap = Boolean(notice) || expired || zeroDollar
   const { site, problem } = studio.brief
   const prompt = phase === 'Prototype'
     ? `Make a prototype for ${site.audience || 'the people named in the brief'}. Use this problem: ${problem || 'the problem in the brief'}. Show one action that helps reach this outcome: ${site.promise || 'test the idea'}. Use sample data.`.replace(/\.\./g, '.')
     : `For ${site.title || 'this project'}, help me ${next?.label.toLowerCase() || 'leave a useful handoff'}. Use this audience: ${site.audience || 'the people in my brief'}. Keep the first step small enough to try today.`
+  const stopLabel = prototypeOpen ? `Prototype: ${prototype!.label}.` : 'Prototype already finished.'
   return <section className="student-content studio-workspace tool-workspace">
-    <StudioHeading line="Tools / AI Tool Navigator" title="Tools for this stop." synthetic={Boolean(student.project.provenance)}>
-      <p>The route picks a tool for the work in front of you.</p>
-    </StudioHeading>
+    <StudioHeading line="AI Tool Navigator" title="Recommended tools" synthetic={Boolean(student.project.provenance)} />
     <div className="tools-control">
-      <div className="tools-next"><span className="mono">Current milestone</span><FlapBoard text={next?.label ?? 'Route complete'} /></div>
+      <div className="tools-next"><span className="mono">This stop</span><FlapBoard text={next?.label ?? 'Route complete'} /></div>
       <div className="tools-controls-right">
-        {(offerExpiry || restored) && <Button variant="quiet" aria-pressed={expired} onClick={() => { setRestored(expired); toggleBlocker('credits-expired') }}>{expired ? 'Restore simulated credits' : 'Simulate credit expiry'}</Button>}
-        <label className="tools-switch"><input type="checkbox" role="switch" checked={studio.zeroDollar} onChange={(event) => setZeroDollar(event.target.checked)} /><span><strong>Zero-Dollar Build</strong><span className="mono">{studio.zeroDollar ? 'Free, offline route on' : 'Use free, offline tools'}</span></span></label>
+        {(offerExpiry || notice === 'restored') && <Button variant="quiet" aria-pressed={expired} onClick={() => { setNotice(expired ? 'restored' : 'credits'); toggleBlocker('credits-expired') }}>{expired ? 'Restore simulated credits' : 'Simulate credit expiry'}</Button>}
+        <label className="tools-switch"><input type="checkbox" role="switch" checked={zeroDollar} onChange={(event) => { setNotice(event.target.checked ? 'zero' : 'paid'); setZeroDollar(event.target.checked) }} /><span><strong>Zero-Dollar Build</strong><span className="mono">{zeroDollar ? 'On / free tools only' : 'Off'}</span></span></label>
       </div>
     </div>
-    {expired && <ServiceNotice kind="change">Simulated Lovable credits expired. <Prov kind="synthetic" /> {prototype ? `Prototype stop: ${prototype.label}.` : 'This route has already passed the prototype stop.'}</ServiceNotice>}
-    {!expired && restored && <ServiceNotice kind="restored">Simulated credits restored. The route reflects your available tools again. <Prov kind="synthetic" /></ServiceNotice>}
-    <div className="tools-content">
-      <div className="studio-split tools-split">
+    {notice === 'credits' && expired && <ServiceNotice key="credits" kind="change">Simulated Lovable credits expired. <Prov kind="synthetic" /> {stopLabel}</ServiceNotice>}
+    {notice === 'restored' && !expired && <ServiceNotice key="restored" kind="restored">Simulated credits restored. {stopLabel} <Prov kind="synthetic" /></ServiceNotice>}
+    {notice === 'zero' && <ServiceNotice key="zero" kind="change">Zero-Dollar Build on. Paid plans and credits leave the route. {stopLabel}</ServiceNotice>}
+    {notice === 'paid' && <ServiceNotice key="paid" kind="restored">Zero-Dollar Build off. {stopLabel}</ServiceNotice>}
+    {showMap && <div className="tools-reroute"><RouteMap stops={plan.path} minutes={student.minutesAvailable} serial={zeroDollar ? 'Zero-Dollar route' : 'Tool route'} /></div>}
+    <div className="studio-split tools-split">
       <StudioPanel title={picked.name} cue={kinds(picked)} dark>
         <div className="tools-detail">
           <h4>Try it</h4>
@@ -85,11 +88,9 @@ export function Tools() {
         <dl className="tools-facts">
           <div><dt>Eligibility</dt><dd>{picked.eligibility} {picked.relationship === 'documented' && <Prov kind="documented" />}{picked.relationship === 'prospective' && <> NGF prospect only. <Prov kind="documented" /></>}</dd></div>
           <div><dt>Limits</dt><dd>{picked.limitations}{picked.termsChecked && <details><summary>Reference</summary><span>{picked.termsUrl}</span></details>}</dd></div>
-          {alternate.id !== picked.id && <div><dt>Free alternative</dt><dd><strong>{alternate.name}</strong><br />{alternate.limitations}</dd></div>}
+          {alternate.id !== picked.id && <div><dt>Free option</dt><dd><strong>{alternate.name}</strong><br />{alternate.limitations}</dd></div>}
         </dl>
       </StudioPanel>
-      </div>
-      {(offerExpiry || restored) && <div className={`tools-reroute${expired || restored ? ' tools-reroute-active' : ''}`}><RouteMap stops={plan.path} minutes={student.minutesAvailable} serial="Tool route" /></div>}
     </div>
   </section>
 }

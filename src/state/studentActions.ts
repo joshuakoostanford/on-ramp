@@ -4,6 +4,7 @@ import { planRoute, projectTemplates } from '../engine/routeEngine'
 import type { RouteAction, RouteProgress, RouteStop } from '../engine/routeEngine'
 import { seed } from '../data/seed'
 import { useOnRamp } from './store'
+import { phaseEvidence } from './slices/student'
 
 type Student = typeof seed.student
 const routeIds = (path: RouteStop[]) => path.map(({ variant }) => variant.id)
@@ -69,6 +70,7 @@ export function logRouteAction(requested: RouteAction) {
   const { commit, student, clock } = useOnRamp.getState()
   const action = planRoute(student.profile, student.routeProgress, { ...clock, blockers: student.blockers }).nextAction(student.minutesAvailable)
   if (action?.id !== requested.id) return
+  if (action.finishes && action.stop.phase !== 'Recovery' && !phaseEvidence(student, action.stop.phase).met) return
   commit(action.finishes ? 'student.milestone.completed' : 'student.step.logged', 'student', {
     action: action.id, phase: action.stop.phase, minutes: action.minutes, campusId: student.profile.campusId,
   }, ({ clock, student }) => {

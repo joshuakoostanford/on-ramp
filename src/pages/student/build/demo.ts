@@ -1,8 +1,9 @@
+import { simulatedExample } from '../../../engine/feedback'
 import { useOnRamp } from '../../../state/store'
 import { checklist, joinMentor, projectStudio, recordObservation, saveLaunch, savePrototype, saveStudioBrief } from '../../../state/slices/student'
 import type { StudioBrief } from '../../../state/slices/student'
 
-export const nightShiftObservation = 'The student missed the after-midnight group because they expected the filter to stop at midnight.'
+export const nightShiftObservation = simulatedExample('matching').text
 
 export function demoFirstBuild() {
   const { student } = useOnRamp.getState()
@@ -19,7 +20,7 @@ export function demoGiveForward() {
   if (!studio.iterations.length) return false
   if (!current().routeProgress.completed.Validate) {
     saveStudioBrief({ ...studio.brief, plan: studio.brief.plan || 'Ask a participant whose shift ends after eleven to find a group they can join.' })
-    recordObservation({ text: nightShiftObservation, theme: 'Timing', impact: 3, origin: 'simulated' })
+    recordObservation(simulatedExample('matching'))
   }
   studio = projectStudio(current())
   if (studio.iterations.length === 1 && studio.brief.site.promise === 'Find a study group that starts when your shift ends.') {

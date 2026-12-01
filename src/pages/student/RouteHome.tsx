@@ -11,6 +11,8 @@ import { Prov } from '../../ui/Prov'
 import { Ripple } from '../../ui/Ripple'
 import { ServiceNotice } from '../../ui/ServiceNotice'
 import { RouteMap } from './RouteMap'
+import { EvidenceGate } from './build/evidence'
+import { phaseEvidence } from '../../state/slices/student'
 
 export function RouteHome() {
   const student = useOnRamp((state) => state.student)
@@ -51,7 +53,9 @@ export function RouteHome() {
       <div className="dispatch-board">
         <div className="dispatch-meta mono"><span><i /> {action ? 'Next departure' : 'End of the line'}</span>{action && <span>{action.minutes} min</span>}</div>
         <h3><FlapBoard text={action?.title ?? 'Your route is complete.'} /></h3>
-        {action && <Button onClick={() => logRouteAction(action)}>{action.finishes ? 'Finish this stop' : 'Log this step'} <span aria-hidden="true">→</span></Button>}
+        {action && (action.finishes && action.stop.phase !== 'Recovery' && !phaseEvidence(student, action.stop.phase).met
+          ? <EvidenceGate key={action.stop.phase} phase={action.stop.phase} />
+          : <Button onClick={() => logRouteAction(action)}>{action.finishes ? 'Finish this stop' : 'Log this step'} <span aria-hidden="true">→</span></Button>)}
         {!action && <Button to="/student/give">Give it forward <span aria-hidden="true">→</span></Button>}
       </div>
       <aside className="dispatch-context">

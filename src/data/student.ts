@@ -23,6 +23,7 @@ export type StudentProfile = {
   tools: string[]
   hasIdea: boolean
   startedDay: number
+  zeroDollar?: boolean
 }
 export type StudentBlocker = 'credits-expired' | 'no-laptop' | 'feedback'
 export type MentorRequest = { id: string; campusId: string; studentId: string; day: number; note: string; status: 'requested' | 'matched' }

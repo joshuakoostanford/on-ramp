@@ -102,3 +102,21 @@
   .page-shell .route-stage :is(.mc-rank-row,.mc-file-row,.mc-list-switch,.finance-stress-layout button):hover {translate:.25rem 0}
 }
 @media(prefers-reduced-motion:reduce){.outcome-chart circle{animation:none}}
+
+/* Cards: large radius, no outline, one soft shadow, a plain title, and a lift on hover. */
+.page-shell {--r:1.75rem;--pro-panel:#fff;--pro-edge:0 1px 2px #1019200a,0 18px 40px -28px #1c304159}
+.page-shell.dark {--pro-panel:#ffffff0d;--pro-edge:inset 0 .5px 0 #ffffff24,0 22px 44px -30px #000}
+.page-shell:not(.dark):has(.studio-bar) {background:#f5f5f7}
+.page-shell .route-stage :is(.campus-plate,.mc-bank-title) {border-bottom:0;padding:1.25rem 1.5rem .5rem;min-height:0}
+.page-shell .route-stage .campus-plate,
+.page-shell .route-stage .mc-bank-title h3 {font:620 1.12rem/1.2 var(--poster);letter-spacing:-.015em;text-transform:none}
+.page-shell .route-stage .campus-panel > :not(.campus-plate,table,svg,.handoff-box,.replication-map) {padding-inline:1.5rem}
+.page-shell .route-stage .campus-panel > :last-child:not(.campus-plate) {padding-bottom:1.35rem}
+.page-shell .route-stage .studio-fold {padding-inline:1.5rem}
+.page-shell .route-stage .studio-fold > summary {min-height:3.7rem;font:600 1.02rem/1.2 var(--poster);letter-spacing:-.01em}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  html.motion .page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-dossier,.obs-theory,.obs-evidence,.sim-world)[data-rise=done] {transition:translate .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+  html.motion .page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-dossier,.obs-theory,.obs-evidence,.sim-world)[data-rise=done]:hover {translate:0 -3px;box-shadow:0 2px 4px #1019200f,0 30px 56px -30px #1c304180}
+}
+@media(max-width:700px){.page-shell {--r:1.35rem}}
+.page-shell .route-stage .campus-plate .prov {font:500 .62rem/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase}

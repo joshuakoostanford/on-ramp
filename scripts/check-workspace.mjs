@@ -121,7 +121,7 @@ try {
   await page.getByText(/First meeting · Day/).waitFor()
   const logged = (await saved()).events.filter(e => e.type === 'campus.mentor.meeting.recorded')
   assert.deepEqual(logged.map(e => e.payload.assignmentId), [secondOffer])
-  await link('Student roster').click()
+  await page.locator('a.ui-button',{hasText:'Student roster'}).click()
   await page.getByRole('heading', { name: 'Student roster', exact: true }).waitFor()
   assert.equal(await page.locator('.mentor-pair').count(), 2)
   await page.getByText(/^Offer 1 ·/).waitFor()

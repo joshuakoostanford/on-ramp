@@ -97,7 +97,7 @@
 .mc-rank-list { margin: 0; list-style: none; padding: 0; }
 .mc-priority-status { display: flex; gap: .7rem; align-items: baseline; padding: .55rem .85rem; border-bottom: 1px solid var(--mc-edge); color: var(--mc-muted); }
 .mc-priority-status strong { color: var(--signal); font-size: 1.26rem; }
-.mc-rank-row { text-align: left; color: var(--cream); display: grid; width: 100%; min-height: 4rem; align-items: center; grid-template-columns: 6rem minmax(11rem, 1.5fr) minmax(7rem, .75fr) 6rem; gap: .75rem; padding: .5rem .85rem; border: 0; border-bottom: 1px solid var(--mc-edge); background: var(--alloy-10); }
+.mc-rank-row { text-align: left; color: var(--cream); display: grid; width: 100%; min-height: 4rem; align-items: center; grid-template-columns: 6rem minmax(0, 1.5fr) minmax(0, .75fr) 6rem; gap: .75rem; padding: .5rem .85rem; border: 0; border-bottom: 1px solid var(--mc-edge); background: var(--alloy-10); }
 .mc-rank-list li:last-child .mc-rank-row { border-bottom: 0; }
 .mc-rank-row:hover, .mc-rank-row[aria-pressed="true"] { background: var(--alloy-20); }
 .mc-rank-row[aria-pressed="true"] { box-shadow: inset 3px 0 var(--signal); }

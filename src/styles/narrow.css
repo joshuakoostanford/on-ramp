@@ -1,0 +1,22 @@
+/* Phone widths: stack every two-column studio layout and keep wide tables inside the page. */
+@media (max-width: 700px) {
+  .campus-split, .composer-program, .live-body, .live-setup-panels, .cohort-detail, .handoff-register, .handoff-desk,
+  .replication-map, .expansion-plan-body,
+  .mc-heading, .mc-dispatch, .mc-expansion, .mc-audit, .mc-allocation, .mc-cut-detail, .mc-partners, .mc-memory, .mc-archive-search,
+  .obs-intro, .obs-flow-detail, .obs-model-detail, .obs-evidence, .obs-trend-result, .obs-model-split,
+  .finance-stress-layout,
+  .studio-split, .handoff-choices, .handoff-lands, .portfolio-split, .tools-split, .validation-split, .validation-evidence-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .mc-rank-row { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+  .mc-rank-row > .mc-score { grid-area: 1 / 3; }
+  .mc-rank-row > .mc-row-verify { grid-column: 2 / -1; }
+  .mc-register { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .radar-filters, .campus-inline, .campus-heading, .evidence-gate, .handoff-calendar, .mc-switches, .mc-bank-title { flex-wrap: wrap !important; }
+  .mc-table, .obs-ledger, .print-timetable { display: block; max-width: 100%; overflow-x: auto; }
+  /* Track diagrams keep their shape and scroll sideways instead of squeezing their labels. */
+  .cohort-flow, :has(> .handoff-track), :has(> .obs-theory), :has(> .finance-relay) { overflow-x: auto; }
+  .cohort-line, .handoff-track { min-width: 36rem; }
+  .obs-theory { min-width: 40rem; }
+  .finance-relay { min-width: 30rem; }
+}

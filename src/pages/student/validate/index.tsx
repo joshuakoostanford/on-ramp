@@ -90,7 +90,7 @@ export function Validate() {
         <div>
           {priorities.length ? <ol className="validation-priority">{priorities.map((item) => <li key={item.theme}>
             <div className="validation-priority-label"><strong>{item.theme}</strong><span className="mono">{item.impact} × {item.confidence} = {item.score} <Prov kind={item.simulatedOnly ? 'synthetic' : recordedKind} /></span></div>
-            {item.entries.map(({ id, text, origin: source }) => <p key={id}>{text} {source === 'simulated' && <Prov kind="synthetic" />}</p>)}
+            {item.entries.map(({ id, text, origin: source }) => <p key={id}>{text} {source === 'simulated' && <span className="validation-source">Simulated</span>}</p>)}
           </li>)}</ol> : <p className="studio-empty">{scoped.length ? '' : `No feedback on ${latest ? `V${version}` : 'this project'} yet.`}</p>}
         </div>
         <ol className="iteration-list">{studio.iterations.map((entry) => {

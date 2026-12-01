@@ -92,7 +92,7 @@ n=int(.5*SR); put(bp(rng.standard_normal(n),200,3000)*env(n,.001,.09),T['press']
 # Wordmark: open D major-add9 pad with a slow tail.
 for n_,g,p in (('D2',.34,0),('A2',.26,-.2),('D3',.24,.2),('F3',0,0),('A3',.2,-.5),('D4',.16,.5),('E4',.12,-.3),('A4',.1,.3)):
     if not g: continue
-    m=int(2.8*SR); t=np.arange(m)/SR; f=notes[n_]; x=(np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.003*t)+.2*np.sin(2*np.pi*f*3.001*t))*np.minimum(t/.12,1)*np.exp(-t/1.9)
+    m=int(2.8*SR); t=np.arange(m)/SR; f=notes[n_]; x=(np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.003*t)+.2*np.sin(2*np.pi*f*3.001*t))*np.minimum(t/.12,1)*np.exp(-t/1.2)
     put(x,T['mark'],g*1.7,p)
 m=int(2.8*SR); t=np.arange(m)/SR; put(np.sin(2*np.pi*notes['F3']*2**(1/12)*t)*np.minimum(t/.2,1)*np.exp(-t/1.1),T['mark'],.2)
 put(whoosh(.7,6000,1500,.3),T['mark'],.22); put(det,T['mark']+.42,.5); put(tone(notes['D4'],.9,.35,(1,.2)),T['mark']+.42,.08)
@@ -103,7 +103,7 @@ wet=np.zeros_like(x)
 for d,g in ((.023,.26),(.037,.22),(.061,.18),(.089,.14),(.127,.11),(.173,.08),(.241,.05)):
     k=int(d*SR); wet[k:,0]+=x[:-k,1]*g; wet[k:,1]+=x[:-k,0]*g
 x=x+wet; x=np.tanh(x*.9/np.percentile(np.abs(x),99.9))*.8
-x[-int(.7*SR):]*=(np.linspace(1,0,int(.7*SR))**1.5)[:,None]
+x[-int(1.6*SR):]*=(np.linspace(1,0,int(1.6*SR))**1.3)[:,None]
 with wave.open(str(OUT),'wb') as w:
     w.setnchannels(2); w.setsampwidth(3); w.setframerate(SR)
     b=(np.clip(x,-1,1)*8388607).astype('<i4'); w.writeframes(b.view(np.uint8).reshape(-1,4)[:,:3].tobytes())

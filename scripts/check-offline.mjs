@@ -78,7 +78,7 @@ try{
     await page.keyboard.press('Home')
     await page.keyboard.press('ArrowRight')
     assert.equal(await slider.inputValue(),'1')
-    assert.equal(await page.getByRole('slider',{name:'Comparison month'}).inputValue(),'1')
+    assert.equal(await page.getByRole('slider').count(),1,'Simulator must have a single month scrubber')
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Timeline overflows on mobile')
     await page.setViewportSize({width:1280,height:720})
     for(const [name,marker] of Object.entries({'student/build':'.student-studio','campus/succession':'.campus-studio',mission:'.mission',observatory:'.obs-studio',finance:'.finance-studio',simulator:'.sim-page',present:'.demo-hub',launch:'.launch-theatre'})){

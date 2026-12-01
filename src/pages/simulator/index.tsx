@@ -110,15 +110,10 @@ export default function SimulatorPage() {
           <p className="sim-calendar-readout"><FlapBoard text={shortDate.format(date)} /> <span>{term}</span></p>
           {departure && <p>{departed.length > 1 && `${departed.join(', ')} graduate. `}
             <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></p>}
-          <div className="sim-service-readout">
-            <p>Workshops this month <Prov kind="illustrative" /></p>
-            <dl>{worldIds.map(world => <div key={world}><dt>{worldNames[world]}</dt><dd key={month}>{current[world].flow.workshops}</dd></div>)}</dl>
-          </div>
         </div>
         <AcademicClock calendarMonth={calendarMonth} />
       </section>
-      <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
-      <Outcomes month={month} histories={histories} seek={seek} change={button=>open('levers',button)} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
+      <Outcomes month={month} histories={histories} scrubber={<Timeline month={month} playing={playing} seek={seek} toggle={toggle} />} change={button=>open('levers',button)} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
       <div className="sim-change-notes" aria-live="polite">
         {!departure && otherChanges.length > 0 && <p className="sim-change-current">
           <span className="mono">Scenario changes</span>{otherChanges.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}

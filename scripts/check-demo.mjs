@@ -122,7 +122,7 @@ try {
   assert.ok((await sample()).sim.month>19)
   await page.getByText(/Sponsor cash · \$0\/year in both futures/).waitFor()
   const comparison = page.getByRole('region',{name:'After graduation'})
-  const slider = comparison.getByRole('slider',{name:'Comparison month'})
+  const slider = page.getByRole('slider',{name:'Simulation month'})
   const month = (await sample()).sim.month
   await slider.focus()
   await slider.press('ArrowLeft')

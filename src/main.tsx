@@ -6,6 +6,7 @@ import './ui/ui.css'
 import './ui/system.css'
 import { App } from './App'
 import './styles/optics.css'
+import './styles/pro.css'
 import { WorkspaceRecovery } from './ui/WorkspaceRecovery'
 import { installMotion } from './ui/motion'
 

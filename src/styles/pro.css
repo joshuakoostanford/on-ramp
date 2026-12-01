@@ -1,0 +1,101 @@
+/* One system for every workspace: titles, surfaces, fields, lists, provenance marks and motion. */
+.page-shell {--r:1.25rem;--pro-panel:#ffffffa6;--pro-field:#1019200f;--pro-hair:#10192017;--pro-glow:#ffffffd9;
+  --pro-edge:inset 0 0 0 .5px #10192012,0 1px 1px #1019200a,0 14px 34px -22px #1c30414d}
+.page-shell.dark {--pro-panel:#ffffff0b;--pro-field:#ffffff14;--pro-hair:#ffffff1c;--pro-glow:#ffffff17;
+  --pro-edge:inset 0 .5px 0 #ffffff2b,inset 0 0 0 .5px #ffffff14,0 18px 40px -26px #000c}
+
+/* Titles */
+.page-shell .route-stage :is(.mc-heading,.obs-intro,.sim-brief-copy) > h2,.page-shell .route-stage .campus-studio h2 {
+  font:620 clamp(2rem,3.3vw,3.1rem)/1.04 var(--poster);letter-spacing:-.038em;max-width:none}
+
+/* Surfaces */
+.page-shell .route-stage :is(.campus-panel,.mc-bank,.mc-register,.mc-archive-search,.mc-dossier,.mc-audit,.obs-theory,.obs-evidence,.sim-world) {
+  border:0;border-radius:var(--r);overflow:clip;box-shadow:var(--pro-edge);
+  background:radial-gradient(30rem circle at var(--mx,-40rem) var(--my,-40rem),var(--pro-glow),transparent 62%),var(--pro-panel)}
+.page-shell .route-stage :is(.handoff-box,.replication-map,.obs-fork,.finance-signal,.print-ticket,.mc-signal-box,.finance-ledger) {
+  border-radius:var(--r);overflow:clip}
+.page-shell .route-stage :is(.handoff-box,.obs-fork,.finance-signal) {
+  box-shadow:inset 0 .5px 0 #ffffff33,0 22px 44px -26px #0c1a26b3;
+  background-image:radial-gradient(34rem circle at var(--mx,-40rem) var(--my,-40rem),#9cc8f026,transparent 60%)}
+.page-shell .route-stage .print-ticket {border:0;box-shadow:0 22px 44px -26px #000c}
+.page-shell .route-stage .sim-worlds {gap:1rem;background:none}
+.page-shell .route-stage .sim-world {border-top:0}
+.page-shell .route-stage :is(.campus-plate,.mc-bank-title) {
+  background:none;color:inherit;border-bottom:.5px solid var(--pro-hair);padding:.85rem 1.1rem .75rem}
+.page-shell .route-stage :is(.obs-strip,.finance-stress-layout,.obs-model-detail,.obs-evidence) {border-color:var(--pro-hair)}
+.page-shell .route-stage .mc-audit,.page-shell .route-stage .mc-dossier {border-top:0}
+
+/* Fields */
+.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color],.composer-title-row input)) {
+  border:0;border-radius:.7rem;background-color:var(--pro-field);color:inherit;padding:.55rem .8rem;
+  box-shadow:inset 0 0 0 .5px var(--pro-hair);transition:box-shadow .2s,background-color .2s}
+.page-shell .route-stage main select {
+  appearance:none;-webkit-appearance:none;padding-right:2.1rem;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%237b8b97' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .8rem center;background-size:.65rem}
+.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio])):focus-visible {
+  outline:0;box-shadow:inset 0 0 0 1px #2f7fd6,0 0 0 4px #2f7fd640}
+.page-shell.dark .route-stage main select option {background:#17222b;color:#eaf2f7}
+
+/* Grouped lists */
+.page-shell .route-stage .studio-fold {
+  border:0;margin-top:2px;padding-inline:1.15rem;background:var(--pro-panel);box-shadow:var(--pro-edge);border-radius:.35rem;
+  transition:background-color .25s}
+.page-shell .route-stage .studio-fold:not(.studio-fold + .studio-fold) {border-top-left-radius:var(--r);border-top-right-radius:var(--r);margin-top:1.2rem}
+.page-shell .route-stage .studio-fold:not(:has(+ .studio-fold)) {border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
+.page-shell .route-stage .studio-fold > summary {min-height:3.3rem;font-weight:560}
+.page-shell .route-stage .studio-fold > summary:hover {text-decoration:none}
+.page-shell .route-stage .studio-fold > summary::after {transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage .studio-fold[open] {padding-bottom:1.15rem}
+
+/* Provenance: a word in headings, a dot beside each value */
+.page-shell .route-stage main .prov {opacity:.85}
+.page-shell .route-stage main :is(td,th,dd,dt,li,label,button,.mc-register) .prov {
+  width:.4rem;height:.4rem;padding:0;border:0;border-radius:50%;background:currentColor;font-size:0;vertical-align:middle;margin-left:.35rem;opacity:.7;overflow:hidden}
+
+/* Simulator: title, readout, chart and scrubber on one dark surface */
+.page-shell .sim-page .sim-brief {grid-template-columns:1fr auto;align-items:center;padding-block:1.4rem .6rem}
+.page-shell .sim-page .sim-brief > .station-clock svg {width:5.6rem}
+.page-shell .sim-page .sim-calendar-readout {margin-top:.5rem}
+.page-shell .outcome {display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 2rem;margin-top:.8rem}
+.page-shell .outcome > * {grid-column:1/-1}
+.page-shell .outcome-instrument {display:contents}
+.page-shell .outcome-head {justify-content:flex-start;gap:.8rem}
+.page-shell .outcome-readout {grid-column:1;grid-row:2;margin-top:1rem}
+.page-shell .outcome-control {grid-column:2;grid-row:2;margin:0;gap:.6rem}
+.page-shell .outcome-chart {margin-top:1.4rem}
+.page-shell .outcome-readout dd {font-size:clamp(3rem,6vw,5.6rem);transition:opacity .3s}
+.page-shell .outcome-chart svg {height:clamp(11rem,32svh,22rem)}
+.page-shell .outcome .sim-timeline {
+  grid-template:"controls scrubber horizons" auto/auto 1fr auto;align-items:center;gap:1rem;
+  margin-top:.9rem;padding:.7rem .8rem;border:0;border-radius:999px;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .outcome .sim-timeline-controls {padding:0}
+.page-shell .outcome .sim-horizons {font-size:0;margin:0}
+.page-shell .outcome .sim-horizons select {font-size:.88rem}
+.page-shell .outcome .sim-scrubber {margin:0}
+.page-shell .outcome .sim-graduation-marks {height:1.1rem}
+.page-shell .outcome .outcome-record {border-color:var(--pro-hair)}
+.outcome-chart circle {animation:playhead 2.4s ease-out infinite}
+@keyframes playhead {0%{filter:drop-shadow(0 0 0 currentColor)}60%,100%{filter:drop-shadow(0 0 9px transparent)}}
+@media(max-width:700px){
+  .page-shell .outcome {grid-template-columns:1fr}
+  .page-shell .outcome-control {grid-column:1;grid-row:auto;margin-top:.9rem;flex-wrap:wrap}
+  .page-shell .outcome .sim-timeline {grid-template:"controls horizons" auto "scrubber scrubber" auto/1fr auto;border-radius:var(--r);padding:.8rem}
+  .page-shell .sim-page .sim-brief > .station-clock svg {width:4rem}
+}
+
+/* Motion */
+@media(prefers-reduced-motion:no-preference){
+  html.motion [data-rise=""] {opacity:0;translate:0 1.4rem;scale:.985;filter:blur(8px)}
+  html.motion [data-rise=in] {opacity:1;translate:none;scale:1;filter:none;
+    transition:opacity .7s var(--ease-out) var(--rise-delay,0s),translate .9s cubic-bezier(.16,.84,.2,1) var(--rise-delay,0s),scale .9s cubic-bezier(.16,.84,.2,1) var(--rise-delay,0s),filter .7s var(--rise-delay,0s)}
+  html.motion [data-rise=done] {transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+  html.motion [data-tilt] {transform:perspective(70rem) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+  .page-shell .route-stage .studio-fold::details-content {block-size:0;overflow:clip;opacity:0;
+    transition:block-size .5s cubic-bezier(.2,.8,.2,1),opacity .35s,content-visibility .5s allow-discrete}
+  .page-shell .route-stage .studio-fold[open]::details-content {block-size:auto;opacity:1}
+  :root {interpolate-size:allow-keywords}
+  .page-shell .route-stage :is(.mc-rank-row,.mc-file-row,.mc-list-switch,.finance-stress-layout button) {transition:background-color .25s,translate .35s cubic-bezier(.3,1.4,.5,1)}
+  .page-shell .route-stage :is(.mc-rank-row,.mc-file-row,.mc-list-switch,.finance-stress-layout button):hover {translate:.25rem 0}
+}
+@media(prefers-reduced-motion:reduce){.outcome-chart circle{animation:none}}

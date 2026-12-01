@@ -25,6 +25,9 @@ function draw(svg: SVGSVGElement) {
   })
 }
 
+const tilts = '.handoff-box,.obs-fork,.finance-signal,.finance-ledger,.mc-signal-box'
+const surfaces = 'main :is(.campus-panel,.mc-bank,.mc-register,.mc-archive-search,.mc-dossier,.mc-audit,.obs-theory,.obs-evidence,.sim-world,.print-ticket,.studio-fold,.outcome-chart,' + tilts + ')'
+
 export function installMotion() {
   if (typeof IntersectionObserver === 'undefined' || typeof MutationObserver === 'undefined') return
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -37,7 +40,39 @@ export function installMotion() {
       if (!reduce.matches && width >= 140 && height >= 60) draw(entry.target as SVGSVGElement)
     }
   }, { threshold: .12 })
-  let queued = 0
+  let queued = 0, order = 0
+  const rise = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue
+      rise.unobserve(target)
+      const el = target as HTMLElement
+      el.dataset.rise = 'in'
+      setTimeout(() => { el.dataset.rise = 'done'; el.style.removeProperty('--rise-delay') }, 1500)
+    }
+  }, { rootMargin: '0px 0px -6% 0px' })
+  if (!reduce.matches) {
+    document.documentElement.classList.add('motion')
+    // Light follows the pointer across a surface; the main instrument on each page tilts toward it.
+    let lit: HTMLElement | null = null, frame = 0
+    addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const el = (event.target as Element | null)?.closest?.<HTMLElement>(surfaces) ?? null
+        if (lit && lit !== el) for (const name of ['--mx', '--my', '--rx', '--ry']) lit.style.removeProperty(name)
+        lit = el
+        if (!el) return
+        const box = el.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top
+        el.style.setProperty('--mx', x + 'px')
+        el.style.setProperty('--my', y + 'px')
+        if (el.matches(tilts)) {
+          el.dataset.tilt = ''
+          el.style.setProperty('--ry', ((x / box.width - .5) * 2.4).toFixed(2) + 'deg')
+          el.style.setProperty('--rx', ((.5 - y / box.height) * 2.4).toFixed(2) + 'deg')
+        }
+      })
+    }, { passive: true })
+  }
   const scan = () => {
     queued = 0
     document.querySelectorAll<SVGSVGElement>('main svg').forEach(svg => {
@@ -45,6 +80,15 @@ export function installMotion() {
       seen.add(svg)
       if (!svg.closest('.press-camera,.sample-jacket,.cover-stage,button,a,summary')) io.observe(svg)
     })
+    if (!reduce.matches) document.querySelectorAll<HTMLElement>(surfaces).forEach(el => {
+      if (seen.has(el) || el.closest('.director')) return
+      seen.add(el)
+      // Surfaces already on screen at load rise in order; later ones rise as they scroll in.
+      el.dataset.rise = ''
+      el.style.setProperty('--rise-delay', Math.min(order++ * 55, 440) + 'ms')
+      rise.observe(el)
+    })
+    order = 0
   }
   new MutationObserver(() => { if (!queued) queued = requestAnimationFrame(scan) }).observe(document.body, { childList: true, subtree: true })
   scan()

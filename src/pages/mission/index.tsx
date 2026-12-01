@@ -1,9 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
-import { SignBand } from '../../ui/SignBand'
-import { Stop } from '../../ui/Stop'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { StudioBar } from '../StudioBar'
 import { createMissionSlice } from '../../state/slices/mission'
 import { useOnRamp } from '../../state/store'
 import { Network } from './Network'
@@ -36,13 +35,7 @@ export default function MissionPage() {
     }
   }, [])
   return <main id="main-content" className="mission">
-    <SignBand code="M" title="NGF Mission Control" />
-    <nav className="mc-line" aria-label="Mission Control stations">
-      <span className="mono mc-line-id">M / Operations line</span>
-      {stops.map(({ path, label }) => <NavLink key={label} to={`/mission${path}`} end className="mono">
-        {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{label}</>}
-      </NavLink>)}
-    </nav>
+    <StudioBar code="M" title="NGF Mission Control" links={stops.map(({path, label}) => ['/mission' + path, label])} />
     <div className="mc-frame">
       <Routes>
         <Route index element={paletteMemory ? <Navigate replace to={{ pathname: '/mission/memory', search: search.toString() }} /> : <Panel key="network"><Network /></Panel>} />

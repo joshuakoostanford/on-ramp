@@ -1,6 +1,6 @@
-import { Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useLayoutEffect } from 'react'
-import { SignBand } from '../../ui/SignBand'
+import { StudioBar } from '../StudioBar'
 import { Composer } from './Composer'
 import { Live } from './Live'
 import { Cohort } from './Cohort'
@@ -29,12 +29,10 @@ export default function CampusPage() {
   const params = new URLSearchParams(search)
   const campus = params.get('campus')
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  return <main className="campus-studio">
-    <SignBand code="C" title="Campus Studio" subtitle="Host a workshop. Leave a program." />
-    <nav className="campus-nav mono" aria-label="Campus Studio stops">
-      {stops.map(([path, label]) => <NavLink key={path} end={!path} to={(path ? '/campus/' + path : '/campus') +
-        (campus ? '?campus=' + encodeURIComponent(campus) : '')}>{label}</NavLink>)}
-    </nav>
+  return <main id="main-content" className="campus-studio">
+    <StudioBar code="C" title="Campus Studio" links={stops.map(([path, label]) => [
+      (path ? '/campus/' + path : '/campus') + (campus ? '?campus=' + encodeURIComponent(campus) : ''), label,
+    ])} />
     <Routes>
       <Route index element={params.has('student') ? <Navigate replace to={'/campus/cohort' + search} /> : <Composer key={search} />} />
       <Route path="live" element={<Live />} />

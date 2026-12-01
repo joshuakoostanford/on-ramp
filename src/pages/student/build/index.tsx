@@ -10,32 +10,16 @@ import type { AppState } from '../../../state/store'
 import { Button } from '../../../ui/Button'
 import { Prov } from '../../../ui/Prov'
 import { Stop } from '../../../ui/Stop'
-import { diagramPath } from '../../../ui/diagram'
-import { downloadHtml, projectPayload, StudioHeading, StudioPanel, useProjectStation } from './studio'
+import { downloadHtml, projectPayload, StudioPanel, useProjectStation } from './studio'
 import './build.css'
 
 type StudioProject = ReturnType<typeof useProjectStation>['studio']
 const desks = ['Idea', 'Prototype', 'Field test', 'Pitch & launch'] as const
 const assemblyMs = 2900
-const preparationTrack = diagramPath([[56, 148], [112, 148], [168, 92], [264, 92], [328, 156], [424, 156]], 14)
-
-function DraftSignal({ idea, promise, synthetic }: { idea: string; promise: string; synthetic: boolean }) {
-  return <div className="draft-signal">
-    <div className="mono draft-signal-caption">Idea / {idea || 'No idea yet'} {synthetic && <Prov kind="synthetic" />}</div>
-    <blockquote>{promise || 'Write the outcome in the brief.'}</blockquote>
-    <svg viewBox="0 0 480 224" aria-hidden="true">
-      <path className="draft-signal-rule" d="M32 60H448M32 92H448M32 124H448M32 156H448M32 188H448" />
-      <path className="draft-signal-track" d={preparationTrack} />
-      <circle className="draft-signal-live" cx="56" cy="148" r="11" />
-      <circle cx="216" cy="92" r="10" /><circle cx="424" cy="156" r="10" />
-      <text x="48" y="181">Idea</text><text x="191" y="70">Brief</text><text x="390" y="189">Site</text>
-    </svg>
-  </div>
-}
-
 function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppState['student']; studio: StudioProject; launch: boolean; firstBuildScene: boolean }) {
   const reduced = useReducedMotion()
   const [desk, setDesk] = useState<(typeof desks)[number]>(launch ? 'Pitch & launch' : studio.iterations.length ? 'Prototype' : 'Idea')
+  const [showSite, setShowSite] = useState(!launch && Boolean(studio.iterations.length))
   const [draft, setDraft] = useState(studio.brief)
   const [preview, setPreview] = useState(studio.brief.site)
   const [decision, setDecision] = useState('')
@@ -84,6 +68,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
     }
     setPreview(draft.site)
     setDesk('Prototype')
+    setShowSite(true)
     setDecision('')
     if (!latest && !reduced) { setAssembly(true); focusPreview('[data-skip]') } else focusPreview('[data-download]')
     setMessage(latest ? `Version ${latest.number + 1} saved.` : 'Prototype ready. Try it in the preview.')
@@ -91,13 +76,17 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
   const launchReady = draft.checked.length === Object.keys(checklist).length
   return <section className="student-content studio-workspace build-workspace">
     <div className="build-top">
-      <StudioHeading line="Idea-to-Reality Studio" title="Build your prototype" synthetic={Boolean(student.project.provenance)} />
+      <header className="studio-heading">
+        <p className="mono">{student.project.name} {student.project.provenance && <Prov kind={student.project.provenance} />}</p>
+        <h2>{showSite ? 'Prototype preview' : desk === 'Idea' ? 'Write the brief' : desk === 'Prototype' ? 'Edit the prototype' : desk === 'Field test' ? 'Plan the test' : 'Pitch & launch'}</h2>
+      </header>
       <div className="studio-tabs build-tabs" role="group" aria-label="Build stages">
-        {desks.map((item) => <button key={item} type="button" aria-pressed={item === desk} onClick={() => { setDesk(item); setMessage('') }}><Stop state={item === desk ? 'current' : 'upcoming'} />{item}</button>)}
+        {desks.map((item) => <button key={item} type="button" aria-pressed={!showSite && item === desk} onClick={() => { setDesk(item); setShowSite(false); setMessage('') }}><Stop state={!showSite && item === desk ? 'current' : 'upcoming'} />{item}</button>)}
+        {latest && <button type="button" aria-pressed={showSite} onClick={() => setShowSite(true)}>Preview</button>}
       </div>
     </div>
     <div className="studio-split build-split">
-      <StudioPanel title={desk === 'Idea' ? 'Project brief' : desk === 'Prototype' ? 'Prototype' : desk === 'Field test' ? 'First test' : 'Pitch and launch'}>
+      {!showSite && <StudioPanel title={desk === 'Idea' ? 'Project brief' : desk === 'Prototype' ? 'Prototype' : desk === 'Field test' ? 'First test' : 'Pitch and launch'}>
         <div className="studio-form build-form">
           {desk === 'Idea' && <>
             <label>Problem<textarea rows={2} value={draft.problem} onChange={(event) => updateBrief('problem', event.target.value)} maxLength={560} placeholder="What is hard for someone right now?" /></label>
@@ -138,14 +127,15 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
           </>}
           {message && <p role="status" className="studio-status">{message}</p>}
         </div>
-      </StudioPanel>
-      <div className="build-preview" ref={previewRef}>
+      </StudioPanel>}
+      {showSite && latest && <div className="build-preview" ref={previewRef}>
         <header className="build-preview-head"><div><span className="mono">{!latest ? 'Not built yet' : changed ? `Draft / V${latest.number} saved` : `Version ${latest.number} / Offline`}</span><h3>{text}</h3></div>
           {latest && (assembly ? <Button variant="quiet" data-skip onClick={skip}>Skip</Button> : <Button variant="quiet" data-download onClick={exportSite}>Download V{latest.number} ↓</Button>)}</header>
-        {latest ? <motion.div className="build-viewport" initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: reduced ? 0 : .7, ease: [.2, .8, .2, 1] }}>
+        <motion.div className="build-viewport" initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: reduced ? 0 : .7, ease: [.2, .8, .2, 1] }}>
           <iframe title={`Preview of ${text}`} srcDoc={sourceDocument} sandbox="allow-scripts allow-forms" />
-        </motion.div> : <DraftSignal idea={studio.originalIdea} promise={draft.site.promise} synthetic={Boolean(student.project.provenance)} />}
-      </div>
+        </motion.div>
+        {message && <p role="status" className="studio-status">{message}</p>}
+      </div>}
     </div>
   </section>
 }

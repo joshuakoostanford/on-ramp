@@ -23,15 +23,13 @@ export function Timeline({ month, playing, seek, toggle }: {
   return <section className="sim-timeline" aria-label="Academic timeline">
     <div className="sim-timeline-controls">
       <Button onClick={toggle} aria-keyshortcuts="Space">{playing ? 'Pause timeline' : month === MAX_MONTH ? 'Replay timeline' : 'Play timeline'}</Button>
-      <span className="mono sim-shortcuts">Space to play / ← → to step</span>
     </div>
-    <div className="sim-horizons" role="group" aria-label="Jump to a horizon">
-      <span className="mono">Jump to</span>
-      {horizons.map(({ label, month: stop }) => <button type="button" key={stop} onClick={() => seek(stop)}
-        aria-pressed={stop === month} className="sim-horizon">
-        <span>{label} {stop === 1 && <Prov kind="illustrative" />}</span>
-      </button>)}
-    </div>
+    <label className="sim-horizons">Jump to
+      <select value={horizons.some(stop => stop.month === month) ? month : ''} onChange={event => seek(Number(event.target.value))}>
+        <option value="" disabled>Choose a horizon</option>
+        {horizons.map(stop => <option key={stop.month} value={stop.month}>{stop.label}</option>)}
+      </select>
+    </label>
     <div className="sim-scrubber" style={{ '--sim-elapsed': month / MAX_MONTH } as CSSProperties}>
       <div className="sim-scrubber-rail" aria-hidden="true"><span /></div>
       <input type="range" min="0" max={MAX_MONTH} step="1" value={month}
@@ -40,7 +38,7 @@ export function Timeline({ month, playing, seek, toggle }: {
         {teamDepartures.map(({ month: stop, people }) => <button type="button" key={stop} onClick={() => seek(stop)}
           aria-current={month === stop ? 'date' : undefined}
           className={`mono${month >= stop ? ' sim-graduation-passed' : ''}`} style={{ left: `${stop / MAX_MONTH * 100}%` }}>
-          {people.length === 1 ? 'John graduates' : 'Team graduates'} · {dateOf(stop)} <Prov kind="illustrative" />
+          {people.length === 1 ? 'John graduates' : 'Team graduates'} · {dateOf(stop)}
         </button>)}
       </div>
     </div>

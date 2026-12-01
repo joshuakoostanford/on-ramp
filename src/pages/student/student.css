@@ -163,3 +163,34 @@
   .onboarding { grid-template-columns: 1fr; }
   .onboard-preview { display: none; }
 }
+
+.route-home { max-width: 98rem; padding-top: clamp(1.4rem, 4vh, 3.2rem); }
+.route-home .route-dispatch { display: block; }
+.route-home .dispatch-board {
+  background: transparent;
+  color: inherit;
+  padding: 0 0 clamp(2rem, 5vh, 4.5rem);
+  gap: clamp(1.4rem, 4vh, 3.8rem);
+}
+.route-home .dispatch-meta { color: inherit; gap: 1rem; flex-wrap: wrap; }
+.route-home .dispatch-meta p { text-transform: none; font: 600 1rem var(--display); }
+.route-home .dispatch-meta label { display: flex; align-items: center; gap: .55rem; font-size: .95rem; }
+.route-home .dispatch-meta select { background: transparent; border: none; border-bottom: 1px solid var(--rule); padding: .35rem; font: inherit; color: inherit; }
+.dispatch-cue > p { color: var(--green); text-transform: none; letter-spacing: .025em; }
+.route-home .dispatch-cue h2 {
+  margin-top: .5rem;
+  max-width: 25ch;
+  font: 610 clamp(2.65rem, 5.4vw, 6.5rem)/.99 var(--poster);
+  letter-spacing: -.06em;
+  text-wrap: balance;
+  animation: dispatch-type .52s var(--ease-out) both;
+}
+@keyframes dispatch-type { from { clip-path: inset(0 0 100%); transform: translateY(.16em); } }
+.route-home .dispatch-board .ui-button { --surface: var(--cream); --content: var(--ink); --accent: var(--ink); }
+.route-home .studio-fold[open] { padding-bottom: 1rem; }
+.route-home .route-goal { margin: .2rem 0 1rem; font-size: 1.3rem; }
+.route-home > .route-shelf ul { left: 0; right: auto; }
+.dispatch-time { display: flex; align-items: baseline; gap: .4rem; border: 0; padding: 0; margin: 0; }
+.dispatch-time legend { float: left; padding: .35rem .5rem 0 0; }
+.dispatch-time button { padding: .3rem; color: inherit; border: 0; border-bottom: 2px solid transparent; background: transparent; cursor: pointer; font: 500 1rem var(--display); }
+.dispatch-time button[aria-pressed=true] { border-color: currentColor; font-weight: 750; }

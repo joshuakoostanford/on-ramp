@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { academicDate, campusInputs, leverDefinitions, MAX_MONTH, resolveAssumptions, simulateWorld, worldIds } from '../../engine/simulator'
+import { academicDate, campusInputs, leverDefinitions, MAX_MONTH, resolveAssumptions, simulateWorld, worldIds, worldNames } from '../../engine/simulator'
 import { pendingSimulatorVerdict, simulatorActions, simulatorBudget, simulatorCampusSignals, simulatorTimeline } from '../../state/slices/simulator'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { FlapBoard } from '../../ui/FlapBoard'
 import { Prov } from '../../ui/Prov'
-import { SignBand } from '../../ui/SignBand'
+import { StudioBar } from '../StudioBar'
 import { AcademicClock } from './AcademicClock'
 import { AssumptionsDrawer, LeverDrawer, Timeline } from './Controls'
 import { metricMaxima, Network, shortDate } from './Network'
@@ -102,24 +102,23 @@ export default function SimulatorPage() {
   }
 
   return <main id="main-content" className="sim-page" data-departure={departure}>
-    <SignBand code="X" title="Continuity Simulator"
-      actions={<>
+    <StudioBar code="X" title="Continuity Simulator">
         <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
         <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
-      </>} />
+    </StudioBar>
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
-          <p className="mono sim-brief-label">{departure && 'Graduation '} <Prov kind="illustrative" /></p>
           <h2>{departure ? departed.length === 1 ? 'John Salvi graduates.' : 'The founding team leaves.' : 'Workshops after graduation'}</h2>
+          <p className="sim-calendar-readout"><FlapBoard text={shortDate.format(date)} /> <span>{term}</span></p>
           {departure && <p>{departed.length > 1 && `${departed.join(', ')} graduate. `}
             <strong>The schedule loses {current.onRamp.teamHoursWithdrawn} founding team hours per month.</strong> <Prov kind="illustrative" /></p>}
+          <div className="sim-service-readout">
+            <p>Workshops this month <Prov kind="illustrative" /></p>
+            <dl>{worldIds.map(world => <div key={world}><dt>{worldNames[world]}</dt><dd key={month}>{current[world].flow.workshops}</dd></div>)}</dl>
+          </div>
         </div>
-        <div className="sim-date">
-          <AcademicClock calendarMonth={calendarMonth} />
-          <div><span className="mono">{term} <Prov kind="illustrative" /></span>
-            <FlapBoard text={shortDate.format(date)} /></div>
-        </div>
+        <AcademicClock calendarMonth={calendarMonth} />
       </section>
       <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
       <div className="sim-change-notes" aria-live="polite">
@@ -127,10 +126,12 @@ export default function SimulatorPage() {
           <span className="mono">Scenario changes</span>{otherChanges.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
         </p>}
       </div>
+      <details className="studio-fold"><summary>Inspect campus service &amp; student routes</summary>
       <div className="sim-worlds">
         {worldIds.map((world) => <Network key={world} world={world} history={histories[world]} month={month} maxima={maxima}
           cashPulse={current[world].sponsorEffects.filter(({ effective }) => effective > 0).map(({ id }) => id).join('.') || undefined} />)}
       </div>
+      </details>
       <Button variant="quiet" className="sim-verdict-jump" onClick={() => { stop(); requestSimulatorVerdict(); showVerdict() }}>Compare outcomes</Button>
       <Outcomes month={month} histories={histories} seek={seek} change={button=>open('levers',button)} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
     </div>

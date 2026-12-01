@@ -52,3 +52,21 @@
   .finance-ledger-line { gap: .45rem; grid-template-columns: minmax(6rem, 1fr) minmax(0, 1fr) minmax(7.2rem, .9fr); }
   .finance-branch-metric > .obs-figure-value { font-size: 1.55rem; }
 }
+
+.finance-annual { max-width: 100rem; }
+.finance-annual .obs-intro { display: block; padding: clamp(1.5rem, 4vh, 3.5rem) 0 .5rem; }
+.finance-annual .obs-intro h2 { font: 610 clamp(2.65rem, 4.8vw, 6rem)/1 var(--poster); letter-spacing: -.057em; }
+.finance-annual .finance-ledger { border-top: 1px solid var(--ink); background: transparent; padding: 0; }
+.finance-ledger figcaption { gap: 1rem; padding-block: .65rem; font-size: .98rem; }
+.finance-spread {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 3.5vw; align-items: center; padding: clamp(1.6rem, 5.4vh, 4.75rem) 0;
+}
+.finance-spread .finance-balance { flex-direction: column; align-items: start; gap: .6rem; }
+.finance-spread .finance-balance > .obs-figure-value { align-items: end; gap: .6rem; font: 580 clamp(3rem, 6.25vw, 7.5rem)/.88 var(--poster); letter-spacing: -.065em; }
+.finance-spread .prov, .finance-annual .obs-input .prov { font-size: .72rem; }
+.finance-spread .finance-ledger-line { padding-block: .75rem; }
+.finance-annual .obs-controls { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 3rem; padding: 0 0 1rem; }
+.finance-annual .obs-controls fieldset { margin: 0; }
+.finance-model-notes p { max-width: 75ch; margin-block: .7rem; }
+@media (max-width: 850px) { .finance-spread, .finance-annual .obs-controls { grid-template-columns: 1fr; gap: 1rem; } }

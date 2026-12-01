@@ -221,3 +221,29 @@
   .sim-brief h2 { font-size: 2.75rem; }
   .sim-diagram { max-height: 20vh; }
 }
+
+.sim-page .sim-brief { grid-template-columns: minmax(0,1fr) minmax(14rem,.64fr); padding-block: clamp(1.5rem, 3.3vh, 3.7rem); }
+.sim-brief h2 { font: 570 clamp(2.5rem, 4.85vw, 6rem)/.98 var(--poster); letter-spacing: -.058em; max-width: 16ch; }
+.sim-calendar-readout { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; color: var(--sim-muted); }
+.sim-calendar-readout .flap-board { font-size: clamp(1rem, 1.8vw, 2rem); color: var(--cream); }
+.sim-brief > .station-clock { justify-content: center; }
+.sim-brief > .station-clock svg { width: min(38vh, 26vw, 26rem); }
+.sim-brief .clock-face { fill: #eae9da; stroke: #799086; stroke-width: 2; }
+.sim-dial-rim { fill: none; stroke: #627366; stroke-width: .5; }
+.sim-dial-notch { stroke: #37443b; stroke-width: .6; }
+.sim-dial-month { fill: #3a4840; font: 6px var(--mono); }
+.sim-brief .clock-tick { stroke-width: 1.65; }
+.sim-brief .clock-hand { stroke: #a3412e; stroke-width: 2.8; }
+.sim-service-readout { margin-top: 1.45rem; max-width: 36rem; }
+.sim-service-readout > p { color: var(--sim-muted); margin-bottom: .55rem; }
+.sim-service-readout dl { margin: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.65rem; }
+.sim-service-readout dl > div { display: flex; align-items: center; gap: .55rem; }
+.sim-service-readout dt { max-width: 14ch; line-height: 1.1; font-size: .96rem; }
+.sim-service-readout dd { order: -1; margin: 0; font: 560 clamp(2rem, 3vw, 3.8rem)/1 var(--poster); animation: sim-value-in .35s var(--ease-out); }
+@keyframes sim-value-in { from { transform: translateY(.14em); opacity: .5; } }
+.sim-timeline { background: transparent; padding: .9rem 0 1.2rem; }
+.sim-horizons { justify-content: end; }
+.sim-horizons select { background: var(--surface); color: inherit; border: 0; border-bottom: 1px solid var(--sim-rule); padding: .25em; font: inherit; }
+.sim-frame > .studio-fold { border-color: var(--sim-rule); }
+.sim-frame > .studio-fold:first-of-type { border-top: 0; }
+@media (max-width: 650px) { .sim-page .sim-brief { grid-template-columns: minmax(0,1fr) auto; } .sim-service-readout dl { display: grid; } }

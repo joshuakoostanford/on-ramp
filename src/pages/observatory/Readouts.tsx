@@ -1,10 +1,8 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
 import { Prov } from '../../ui/Prov'
 import type { Provenance } from '../../ui/Prov'
-import { Stop } from '../../ui/Stop'
 import './observatory.css'
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
@@ -36,15 +34,6 @@ export function FigureValue({ value, format = integer, kind }: { value: number |
 
 export function Readout({ label, value, kind, format, note }: { label: string; value: number | null; kind: Provenance; format?: (value: number) => string; note?: string }) {
   return <div className="obs-readout"><dt>{label}</dt><dd><FigureValue value={value} format={format} kind={kind} /></dd>{note && <dd className="obs-readout-note">{note}</dd>}</div>
-}
-
-export function BranchNav({ label, links }: { label: string; links: readonly (readonly [string, string])[] }) {
-  return <nav className="obs-branch" aria-label={label}>
-    <span className="mono obs-branch-label">O / {label}</span>
-    <div>{links.map(([path, title]) => <NavLink to={path} end key={path} className="mono">
-      {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{title}</>}
-    </NavLink>)}</div>
-  </nav>
 }
 
 export function Intro({ title, children }: { title: string; children?: ReactNode }) {

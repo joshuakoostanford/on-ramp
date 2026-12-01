@@ -4,7 +4,7 @@ import { TransferObject } from './transfer/TransferObject'
 import { IndexMenu } from '../ui/IndexMenu'
 import { BrandLink } from '../ui/Workspaces'
 import { Prov } from '../ui/Prov'
-import { useOnRamp } from '../state/store'
+import { isFreshStudent, useOnRamp } from '../state/store'
 import menlo from '../assets/photos/menlo-group.jpg'
 import menloRoom from '../assets/photos/menlo-room.jpg'
 import foothill from '../assets/photos/foothill-group.jpg'
@@ -32,6 +32,8 @@ function scrollToPanel(id: string) {
 function ProjectPass() {
   const pass = useRef<HTMLDialogElement>(null)
   const { profile, project, progress } = useOnRamp(s => s.student)
+  const fresh = useOnRamp(isFreshStudent)
+  if (fresh) return null
   return <>
     <button type="button" className="edition-link" onClick={() => pass.current?.showModal()}>Project pass <span aria-hidden="true">↗</span></button>
     <dialog className="edition-dialog project-pass paper" ref={pass} aria-labelledby="pass-title">

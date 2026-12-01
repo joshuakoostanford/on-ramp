@@ -1,10 +1,10 @@
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { RouteShell } from '../RouteShell'
 import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
 import { OpticalPass } from '../../ui/OpticalPass'
 import { useDirector } from '../../present/Director'
-import { useOnRamp } from '../../state/store'
+import { isFreshStudent, useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
 import { Radar } from './Radar'
@@ -29,13 +29,14 @@ const stations = [
 ]
 
 export default function StudentStudio() {
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
   const demo = useDirector()
   const id = useOnRamp((state) => state.student.profile.id)
-  const fresh = useOnRamp(s => s.student.profile.id === 'maya' && !s.savedRoutes.length && !s.events.some(e => e.source === 'student' || e.type === 'demo.act.opened'))
+  const fresh = useOnRamp(isFreshStudent) && !demo.canRestore
   const setup = pathname.endsWith('/start')
   const home = /^\/student\/?$/.test(pathname)
-  const entry = home && fresh && !new URLSearchParams(search).has('student')
+  const entry = home && fresh
+  if (fresh && !home && !setup) return <Navigate to="/student" replace/>
   return <main id="main-content" className="student-studio">
     <StudioBar code="S" title="Student Studio" links={setup || entry ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
       {home && !entry && !demo.canRestore && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my project' : 'New route'}</Button>}

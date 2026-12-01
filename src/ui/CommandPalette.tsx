@@ -6,14 +6,15 @@ import { environments } from '../data/environments'
 import { toolById } from '../data/tools'
 import { searchItems } from '../engine/search'
 import type { SearchItem } from '../engine/search'
-import { useOnRamp } from '../state/store'
+import { isFreshStudent, useOnRamp } from '../state/store'
 import { Prov } from './Prov'
 import type { Provenance } from './Prov'
 
 type Entry = SearchItem & { provenance?: Provenance }
+declare const __FILM_INCLUDED__: boolean
 const stationEntries: Entry[] = [
   { id: 'home', title: 'Landing', category: 'Station', to: '/', detail: 'Return to the first stop' },
-  ...environments.map(({ path, title, description, label }) => ({
+  ...environments.filter(({path})=>__FILM_INCLUDED__ || (path!=='/film' && path!=='/launch')).map(({ path, title, description, label }) => ({
     id: path, title: path === '/film' ? 'Launch film' : title, category: 'Station', to: path, detail: description, keywords: label,
   })),
 ]
@@ -31,6 +32,7 @@ export function CommandPalette({onSelect}: {onSelect?:()=>void}) {
   const campuses = useOnRamp((state) => state.campuses)
   const cohort = useOnRamp((state) => state.cohort)
   const student = useOnRamp((state) => state.student)
+  const fresh = useOnRamp(isFreshStudent)
   const memory = useOnRamp((state) => state.org.memory)
   const partners = useOnRamp((state) => state.org.partners)
   const entries: Entry[] = [
@@ -40,9 +42,9 @@ export function CommandPalette({onSelect}: {onSelect?:()=>void}) {
       detail: city ?? 'Planned workshop · location not verified', provenance: status === 'documented-active' || status === 'planned' ? 'documented' : undefined,
     })),
     ...[student.profile, ...cohort.filter(({ id }) => id !== student.profile.id)].map(({ id, name, provenance }): Entry => ({
-      id: `student-${id}`, title: name, category: 'Student', to: target(id === student.profile.id ? '/student' : '/campus/cohort', 'student', id), provenance,
+      id: `student-${id}`, title: name, category: 'Student', to: fresh && id === student.profile.id ? '/present' : target(id === student.profile.id ? '/student' : '/campus/cohort', 'student', id), provenance,
     })),
-    { id: student.project.id, title: student.project.name, category: 'Project', to: '/student/build', provenance: student.project.provenance },
+    { id: student.project.id, title: student.project.name, category: fresh ? 'Sample project' : 'Project', to: fresh ? '/present' : '/student/build', provenance: student.project.provenance },
     ...Array.from(new Set([...student.tools, ...partners.filter(({ status }) => status === 'documented').map(({ name }) => name.toLowerCase())])).map((id): Entry => ({
       id: `tool-${id}`, title: toolById(id)?.name ?? id, category: 'Tool', to: target('/student/tools', 'tool', id),
     })),

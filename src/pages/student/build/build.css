@@ -54,7 +54,7 @@
 .build-preview-head>div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .build-preview-head .preview-lamp{width:.52rem;height:.52rem;border-radius:50%;background:#bde3ff;box-shadow:0 0 .55rem #5e9cc9}
 .build-preview-head .preview-version{font-size:.84rem;color:#c5d5e1}
-.build-preview-head h2{font:620 .99rem/1.2 var(--display);letter-spacing:-.015em}
+.build-workspace .build-preview-head h2{font:620 1.02rem/1.2 var(--display);letter-spacing:-.015em}
 .preview-edit{min-height:2.4rem;color:inherit;background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:.25rem}
 .build-workspace .build-tabs{flex-shrink:1;flex-wrap:wrap;min-width:0;max-width:100%}
 .build-workspace:has(.build-preview){padding-top:1rem}

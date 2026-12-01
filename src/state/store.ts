@@ -23,6 +23,8 @@ export type AppState = AppData & {
   exportState: () => string
 }
 
+export const isFreshStudent = (s: AppState) => s.student.profile.id === 'maya' && !s.savedRoutes.length && !s.events.some(e => e.source === 'student' || e.type === 'demo.act.opened')
+
 function initial() {
   return {
     clock: structuredClone(seed.clock), demo: structuredClone(seed.demo), events: [] as AppEvent[],

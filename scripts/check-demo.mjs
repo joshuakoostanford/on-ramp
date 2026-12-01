@@ -17,7 +17,9 @@ try {
   const sample=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('onramp:rehearsal-v1')).state)
   const original=()=>page.evaluate(()=>localStorage.getItem('onramp-v1'))
 
-  await open('/student')
+  await open('/student/build')
+  await page.getByRole('link',{name:/Start my project/}).waitFor()
+  assert.match(page.url(),/#\/student$/)
   const before=await original()
   await page.getByRole('button',{name:'Try the guided demo'}).click()
   assert.match(await page.locator('.dispatch-meta').innerText(),/NightShift\s+synthetic/i)

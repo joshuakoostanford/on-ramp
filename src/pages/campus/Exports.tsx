@@ -74,16 +74,18 @@ export function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp
   </Ticket>)
 }
 
-export function ExportPreview({ campusId }: { campusId?: string }) {
+export function ExportPreview({ campusId, expansionId }: { campusId?: string; expansionId?: string }) {
   const state = useOnRamp()
-  const filename = campusId ? 'on-ramp-handover-' + campusId + '.html' : 'on-ramp-workshop-kit.html'
-  const html = campusId ? handoverKit(campusId, state) : workshopKit(state.campusProgram)
+  const expansion = state.campusExpansions.find(({ station }) => station.id === expansionId)
+  const filename = campusId ? 'on-ramp-handover-' + campusId + '.html' : expansionId ? 'on-ramp-workshop-' + expansionId + '.html' : 'on-ramp-workshop-kit.html'
+  const html = campusId ? handoverKit(campusId, state) : expansionId ? expansion && workshopKit(expansion.curriculum) : workshopKit(state.campusProgram)
+  const back = campusId ? '/campus/succession' : expansionId ? '/campus/replication?plan=' + encodeURIComponent(expansionId) : '/campus'
   return <section className="campus-content campus-export">
     <header className="campus-heading">
       <div><p className="mono campus-eyebrow">{campusId ? 'Continuity desk / Transfer ticket' : 'Planning desk / Timetable export'}</p>
         <h2>{campusId ? 'Handover ticket.' : 'Workshop kit.'}</h2><p>Download the standalone file. Open it in a browser to print.</p></div>
       <div className="campus-inline">
-        <Button variant="quiet" to={campusId ? '/campus/succession' : '/campus'}>Back to {campusId ? 'succession' : 'composer'}</Button>
+        <Button variant="quiet" to={back}>Back to {campusId ? 'succession' : expansionId ? 'replication plan' : 'composer'}</Button>
         {html && <Button onClick={() => {
           const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
           const a = document.createElement('a')
@@ -91,10 +93,11 @@ export function ExportPreview({ campusId }: { campusId?: string }) {
           a.download = filename
           a.click()
           setTimeout(() => URL.revokeObjectURL(url), 1000)
-          state.emit(campusId ? 'campus.handoff.exported' : 'campus.workshop.exported', 'campus', { campusId: campusId ?? null })
+          state.emit(campusId ? 'campus.handoff.exported' : 'campus.workshop.exported', 'campus', { campusId: campusId ?? expansionId ?? null })
         }}>Download HTML ↓</Button>}
       </div>
     </header>
-    {html ? <iframe sandbox="" title={campusId ? 'Handover ticket preview' : 'Workshop kit preview'} srcDoc={html} /> : <p>No handover ticket for this station.</p>}
+    {html ? <iframe sandbox="" title={campusId ? 'Handover ticket preview' : 'Workshop kit preview'} srcDoc={html} /> :
+      <p>{campusId ? 'No handover ticket for this station.' : 'No workshop kit for this station.'}</p>}
   </section>
 }

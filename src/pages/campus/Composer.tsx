@@ -1,15 +1,19 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { composeWorkshop, workshopTimeline } from '../../engine/workshopComposer'
 import type { WorkshopBrief, WorkshopModule, WorkshopProgram } from '../../engine/workshopComposer'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
+import { saveCampusDraft } from './commands'
 
 const fields = [['exercise', 'Activity'], ['facilitator', 'Facilitator notes'], ['materials', 'Materials checklist']] as const
 
 export function Composer() {
-  const program = useOnRamp((s) => s.campusProgram)
-  const commit = useOnRamp((s) => s.commit)
+  const [params] = useSearchParams()
+  const plan = useOnRamp((s) => s.campusExpansions.find(({ station }) => station.id === params.get('expansion')))
+  const draft = useOnRamp((s) => s.campusProgram)
+  const program = plan?.curriculum ?? draft
   const [brief, setBrief] = useState(program.brief)
   const [selected, setSelected] = useState(program.modules[0].id)
   const timeline = workshopTimeline(program.modules)
@@ -18,7 +22,7 @@ export function Composer() {
     setBrief({ ...brief, [key]: value })
   }
   function save(next: WorkshopProgram, type: string, field: string) {
-    commit(type, 'campus', { field }, () => ({ campusProgram: next }))
+    saveCampusDraft(next, type, field, plan?.station.id ?? null)
   }
   function editModule<K extends keyof WorkshopModule>(key: K, value: WorkshopModule[K]) {
     if (module[key] === value) return
@@ -29,7 +33,7 @@ export function Composer() {
     <header className="campus-heading">
       <div><p className="mono campus-eyebrow">Planning desk / Workshop composer</p><h2>Write the run sheet.</h2>
         <p>Set the brief. Edit each stop before you hand it to a facilitator.</p></div>
-      <Button variant="quiet" to="/campus/kit">Preview workshop kit →</Button>
+      <Button variant="quiet" to={plan ? '/campus/kit/expansion/' + plan.station.id : '/campus/kit'}>Preview workshop kit →</Button>
     </header>
     <div className="campus-split composer-split">
       <form className="campus-panel campus-form" onSubmit={(event) => {

@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { defaultBrief, composeWorkshop } from '../../engine/workshopComposer'
-import { outstandingMentorRequests } from '../../state/slices/campus'
+import { planExpansion } from '../../engine/replication'
+import { outstandingMentorRequests, workshopForCampus } from '../../state/slices/campus'
 import { beginStudent, logCheckIn, requestMentor, startMayaRoute } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
-import { appointCampusSuccessor, checkInCampusParticipant, openCampusWorkshop, transferCampusItem } from './commands'
+import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, loadExpansionDraft, openCampusWorkshop, saveCampusDraft, transferCampusItem } from './commands'
 import { demoHandoff } from './demo'
 import { handoverKit } from './Exports'
 
@@ -74,6 +75,46 @@ describe('local workshop roster', () => {
     const session = state().campusLive!
     useOnRamp.setState({ campusLive: { ...session, closed: true } })
     expect(checkInCampusParticipant('Lee', 'lee')).toBeNull()
+  })
+})
+
+describe('saved workshop and station curricula', () => {
+  it('archives the exact previous room and closes it explicitly before switching the new host', () => {
+    const original = composeWorkshop({ ...defaultBrief, objective: 'Build a bike checkout' })
+    const next = composeWorkshop({ ...defaultBrief, experience: 'returning' })
+    expect(closeCampusWorkshop('early')).toBe(false)
+    expect(openCampusWorkshop('foothill', original, 'old-room')).toBe(true)
+    expect(checkInCampusParticipant('Sam', 'sam')).toBe('sam')
+    saveCampusDraft(next, 'campus.workshop.composed', 'brief', null)
+    expect(state().campusLive?.program).toBe(original)
+    expect(openCampusWorkshop('menlo', next, 'new-room')).toBe(true)
+    expect(state().campusLive).toMatchObject({ campusId: 'menlo', program: next, participants: [] })
+    expect(state().campusLiveHistory).toMatchObject([{ campusId: 'foothill', closed: true, program: original, participants: [{ id: 'sam' }] }])
+    expect(state().events.slice(-2)).toMatchObject([
+      { type: 'campus.live.closed', payload: { sessionId: 'old-room', reason: 'replaced' } },
+      { type: 'campus.live.opened', payload: { sessionId: 'new-room', campusId: 'menlo' } },
+    ])
+    expect(closeCampusWorkshop('early')).toBe(true)
+    expect(closeCampusWorkshop('early')).toBe(false)
+  })
+
+  it('selects, loads and updates just the named station’s program', () => {
+    const initial = state()
+    const brief = { sourceId: 'menlo', attendance: 20, target: 'Harbor', focus: 'Draft a repair intake form.' }
+    const harbor = planExpansion(initial.campuses, brief)!
+    const deAnza = planExpansion(initial.campuses, { ...brief, target: 'De Anza College', focus: 'Rehearse an interview.' })!
+    useOnRamp.setState({ campuses: [...initial.campuses.filter(({ id }) => id !== deAnza.station.id), harbor.station, deAnza.station],
+      campusExpansions: [harbor, deAnza] })
+    expect(loadExpansionDraft('missing')).toBe(false)
+    expect(loadExpansionDraft(harbor.station.id)).toBe(true)
+    expect(state().campusProgram).toBe(harbor.curriculum)
+    const updated = composeWorkshop({ ...state().campusProgram.brief, objective: 'Test a repair intake form.' })
+    saveCampusDraft(updated, 'campus.workshop.composed', 'brief', harbor.station.id)
+    const saved = JSON.parse(state().exportState())
+    expect(workshopForCampus(harbor.station.id, initial.campusProgram, saved.campusExpansions)).toEqual(updated)
+    expect(workshopForCampus(deAnza.station.id, initial.campusProgram, saved.campusExpansions)).toEqual(deAnza.curriculum)
+    expect(workshopForCampus('menlo', initial.campusProgram, saved.campusExpansions)).toBe(initial.campusProgram)
+    expect(state().campuses.find(({ id }) => id === harbor.station.id)?.workshops[0].title).toBe('Test a repair intake form workshop')
   })
 })
 

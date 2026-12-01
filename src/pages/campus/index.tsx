@@ -19,8 +19,13 @@ function HandoverPreview() {
   return <ExportPreview campusId={id} />
 }
 
+function ExpansionKitPreview() {
+  const { id } = useParams()
+  return <ExportPreview expansionId={id} />
+}
+
 export default function CampusPage() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <main className="campus-studio">
     <SignBand code="C" title="Campus Studio" subtitle="Host a workshop. Leave a program." />
@@ -28,12 +33,13 @@ export default function CampusPage() {
       {stops.map(([path, label]) => <NavLink key={path} end={!path} to={path ? '/campus/' + path : '/campus'}>{label}</NavLink>)}
     </nav>
     <Routes>
-      <Route index element={<Composer />} />
+      <Route index element={<Composer key={search} />} />
       <Route path="live" element={<Live />} />
       <Route path="cohort" element={<Cohort />} />
       <Route path="succession" element={<SuccessionStudio />} />
       <Route path="replication" element={<ReplicationStudio />} />
       <Route path="kit" element={<ExportPreview />} />
+      <Route path="kit/expansion/:id" element={<ExpansionKitPreview />} />
       <Route path="handover/:id" element={<HandoverPreview />} />
       <Route path="*" element={<Composer />} />
     </Routes>

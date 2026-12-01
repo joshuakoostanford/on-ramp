@@ -7,6 +7,8 @@ import { useOnRamp } from '../state/store'
 import { CountUp } from '../ui/CountUp'
 import menlo from '../assets/photos/menlo-group.jpg'
 import foothill from '../assets/photos/foothill-group.jpg'
+import menloPlate from '../assets/photos/menlo-plate.webp'
+import foothillPlate from '../assets/photos/foothill-plate.webp'
 import 'lenis/dist/lenis.css'
 import './transfer/press.css'
 
@@ -42,12 +44,13 @@ function SignalIntro(){
   return visible?<div className="origin-frame" aria-hidden="true" onPointerDown={()=>setVisible(false)}><svg viewBox="0 0 960 280"><circle cx="75" cy="198" r="5"/><path pathLength="1" d="M75 198H310L403 105H585M522 105l60-60h145m-189 60 54 54h141"/><g>{[[585,105],[727,45],[733,159]].map(([x,y])=><circle key={y} cx={x} cy={y} r="5"/>)}</g></svg><span className="press-micro">ON-RAMP　/　NEXT GENERATION FOUNDERS</span></div>:null
 }
 const fieldNotes = [
-  {photo:menlo, campus:'Menlo College', host:'International Business Club', detail:'Crystal Romero hosted NGF’s first workshop of 2026.', n:'01'},
-  {photo:foothill,campus:'Foothill College',host:'Startup Club',detail:'Weng Han Fong invited NGF back for a second year.', n:'02'},
+  {photo:menlo,plate:menloPlate,campus:'Menlo College', host:'International Business Club', detail:'Crystal Romero hosted NGF’s first workshop of 2026.', n:'01'},
+  {photo:foothill,plate:foothillPlate,campus:'Foothill College',host:'Startup Club',detail:'NGF was invited back for a second year. Campus lead: Weng Han Fong.', n:'02'},
 ]
 export function Landing() {
   const reel = useRef<HTMLElement>(null), progress=useRef(0), lenis=useRef<Lenis|null>(null)
   const [note,setNote]=useState(1)
+  const [original,setOriginal]=useState(false)
   const [turned,setTurned]=useState(false)
   const student=useOnRamp(s=>s.student)
   const selected=fieldNotes[note]
@@ -57,7 +60,7 @@ export function Landing() {
     const onMedia=()=>{setReduced(media.matches);lenis.current?.destroy();lenis.current=media.matches?null:new Lenis({autoRaf:true,lerp:.13})}
     function sync(){
       if(!reel.current)return
-      const t=Math.max(0,Math.min(1,-reel.current.getBoundingClientRect().top/(reel.current.offsetHeight-window.innerHeight)))
+      const t=media.matches?0:Math.max(0,Math.min(1,-reel.current.getBoundingClientRect().top/Math.max(1,reel.current.offsetHeight-window.innerHeight)))
       progress.current=t
       reel.current.style.setProperty('--travel',String(t))
       const turn=Math.max(0,Math.min(1,(t-.27)/.46))
@@ -94,15 +97,19 @@ export function Landing() {
           <Link className="press-textlink" tabIndex={turned?0:-1} to="/student">Read the route　↗</Link>
           {student.profile.provenance && <small className="press-micro">COMPOSITE STUDENT　 /　 DEMO DATA</small>}
         </div>
-        <div className="press-caption"><span className="press-cross">+</span><div><span className="press-micro">FIG. 01　/　THE TRANSFER</span><small>{reduced||location.protocol==='file:'?'Continuous-feed paper. Two printed faces.':'Printed on both sides. Drag to turn.'}</small></div></div>
+        <div className="press-caption"><span className="press-cross">+</span><div><span className="press-micro">FIG. 01　/　THE TRANSFER</span><small className="press-still-caption">Continuous-feed paper. Two printed faces.</small><small className="press-live-caption">Printed on both sides. Drag to turn.</small></div></div>
         <div className="press-rail"><button type="button" onClick={()=>go('field-report')}>↓　 Follow the route</button><span className="press-scale"/><span>01　 /　 03</span></div>
       </div>
     </section>
     <section id="field-report" className="press-report">
       <div className="report-upper"><span className="press-micro">02　/　FIELD NOTES</span><span className="press-micro">DOCUMENTED WORKSHOPS　 ·　 CALIFORNIA</span></div>
       <div className="report-grid">
-        <div className="report-title"><h2>The room<br/>is a start.</h2><p>At Foothill, a student club brought the workshop back. On-Ramp gives the next lead the contacts, lesson plan, and follow-up notes to do it again.</p><Link className="press-textlink" to="/campus">See the handoff　↗</Link></div>
-        <figure key={note} className="report-photo"><img src={selected.photo} alt={`Participants at the documented ${selected.campus} NGF workshop`}/><figcaption><div><span className="press-micro">PLATE {selected.n} / 02</span><strong>{selected.campus}</strong><small>{selected.host} · {selected.detail}</small></div><div className="report-controls"><button onClick={()=>setNote(1-note)} aria-label="Previous workshop photograph">←</button><button onClick={()=>setNote(1-note)} aria-label="Next workshop photograph">→</button></div></figcaption></figure>
+        <div className="report-title"><h2>The room<br/>is a start.</h2><p>At Foothill, a student club brought the workshop back. On-Ramp gives the next lead the contacts, lesson plan, and follow-up notes to do it again.</p><Link className="press-textlink" to="/campus/succession">See the handoff　↗</Link></div>
+        <figure key={note} className="report-photo"><div className="contact-print" data-original={original}>
+          <img src={selected.photo} alt={`Participants at the documented ${selected.campus} NGF workshop`}/>
+          <img className="contact-screen" src={selected.plate} alt="" loading="lazy"/>
+          <button aria-pressed={original} onClick={()=>setOriginal(!original)}>{original?'View ink proof':'View original photo'}　↗</button>
+        </div><figcaption><div><span className="press-micro">PLATE {selected.n} / 02</span><strong>{selected.campus}</strong><small>{selected.host} · {selected.detail}</small></div><div className="report-controls"><button onClick={()=>setNote(1-note)} aria-label="Previous workshop photograph">←</button><button onClick={()=>setNote(1-note)} aria-label="Next workshop photograph">→</button></div></figcaption></figure>
       </div>
       <dl className="field-ledger"><div><dt>Students reached · team count</dt><dd><CountUp value={300}/></dd></div><div><dt>Colleges · NGF site</dt><dd><CountUp value={20}/></dd></div><div><dt>AI credits distributed · NGF site</dt><dd><CountUp value={5000} prefix="$"/></dd></div><div><dt>Technology partner</dt><dd>Lovable</dd></div></dl>
     </section>

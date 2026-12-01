@@ -1,5 +1,7 @@
 @import './tokens.css';
 @font-face{font-family:"Overpass Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Bricolage";font-style:normal;font-weight:200 800;font-display:swap;src:url("../assets/type/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations")}
+:root{--poster:"Bricolage","Overpass Variable",sans-serif}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: dark; }
@@ -29,6 +31,9 @@ img, svg { display: block; max-width: 100%; }
 @keyframes line-uncover { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
 @keyframes line-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100vw); } }
 @keyframes text-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
+.local-foot{margin-top:auto;padding:14px var(--gutter);border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px}.local-foot b{margin:0 5px;color:var(--accent)}.local-foot nav{display:flex;gap:20px;align-items:center}.local-foot button,.book-header button{border:0;padding:5px 0;background:none;cursor:pointer;font:inherit}.local-foot :is(a,button):hover,.book-header button:hover{text-decoration:underline}
+.local-book{width:min(620px,92vw);max-height:80svh;overflow:auto;border:0;padding:2rem;color:var(--ink);background:#eeeee3}.local-book::backdrop{background:#101e18b8}.local-book[open]{animation:palette-open .2s ease-out}.book-header{display:flex;align-items:center;justify-content:space-between;border-block:1px solid #17251c;gap:10px}.local-book h2{font:640 3rem/.95 var(--poster);letter-spacing:-.06em;margin:24px 0 14px}.local-book p,.book-key dd{line-height:1.45;font-size:15px}.book-actions,.book-warning{display:flex;gap:7px;margin:16px 0;flex-wrap:wrap}.book-actions button,.book-warning button{border:1px solid #5b6b59;padding:8px 12px;background:transparent;cursor:pointer}.book-actions button:first-child,.book-warning button:first-of-type{background:#1c3524;color:#f3f5e8}.book-warning{padding:14px;border-left:3px solid #bf432a}.local-book details{border-top:1px solid #7f8a7b;padding:.75rem 0}.local-book summary{cursor:pointer;font-weight:680}.book-key div,.book-log li{display:flex;align-items:baseline;gap:12px;margin:.8rem 0}.book-key dd{margin:0}.book-log{padding:0;list-style:none}.book-log strong{font-size:13px}.local-book a{text-decoration:underline}
+@media print{.local-foot,.director{display:none!important}}
 
 @media (max-width: 760px) { :root { --nav-height: 5.4rem; } }
 @media (prefers-reduced-motion: reduce) {

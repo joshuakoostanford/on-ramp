@@ -14,6 +14,7 @@ import { LineNav } from './ui/LineNav'
 import { LineWipe } from './ui/LineWipe'
 import { routeCode } from './ui/RouteBullet'
 import { DemoHub, Director, LaunchScreen } from './present/Director'
+import { Notebook } from './ui/Notebook'
 
 const studios = new Map([
   ['/student', StudentStudio], ['/campus', Campus], ['/mission', Mission],
@@ -40,6 +41,7 @@ function EnvironmentRoutes() {
           <Route path="*" element={<RouteShell title="Stop not found" label="Not found" description="Choose another stop from the line above." />} />
         </Routes>
       </div>
+      {!['/','/launch','/film'].includes(pathname)&&<Notebook/>}
     </div>
   )
 }

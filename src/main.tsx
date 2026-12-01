@@ -9,3 +9,7 @@ import { App } from './App'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
 createRoot(root).render(<StrictMode><App /></StrictMode>)
+
+if(import.meta.env.PROD && location.protocol!=='file:' && 'serviceWorker' in navigator){
+  window.addEventListener('load',()=>{void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>{})})
+}

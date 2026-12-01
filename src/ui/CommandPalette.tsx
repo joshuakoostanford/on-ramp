@@ -39,7 +39,7 @@ export function CommandPalette() {
       detail: city ?? 'Planned workshop · location not verified', provenance: status === 'documented-active' || status === 'planned' ? 'documented' : undefined,
     })),
     ...[student.profile, ...cohort.filter(({ id }) => id !== student.profile.id)].map(({ id, name, provenance }): Entry => ({
-      id: `student-${id}`, title: name, category: 'Student', to: target(id === student.profile.id ? '/student' : '/campus', 'student', id), provenance,
+      id: `student-${id}`, title: name, category: 'Student', to: target(id === student.profile.id ? '/student' : '/campus/cohort', 'student', id), provenance,
     })),
     { id: student.project.id, title: student.project.name, category: 'Project', to: target('/student', 'project', student.project.id), provenance: student.project.provenance },
     ...Array.from(new Set([...student.tools, ...partners.filter(({ status }) => status === 'documented').map(({ name }) => name.toLowerCase())])).map((id): Entry => ({

@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useOnRamp } from '../state/store'
+import { rehearsalKey,useOnRamp,useRehearsalStorage } from '../state/store'
 import { acts, applyAct, startPlayback } from './program'
 import type { Playback } from './program'
 import { Wordmark } from '../ui/Wordmark'
 import './director.css'
 
+const shotTargets=['','.build-preview','.tools-control','.handoff-map','.handoff-box','.mc-signal-box','.finance-stress','#sim-verdict']
 const runKey='onramp:rehearsal',backupKey='onramp:before-rehearsal'
 type DirectorAPI={start:(timed:boolean)=>void;restore:()=>void;canRestore:boolean}
 const DirectorContext=createContext<DirectorAPI|null>(null)
@@ -26,6 +27,15 @@ export function Director({children}:{children:ReactNode}){
   const [error,setError]=useState('')
   const [collapsed,setCollapsed]=useState(false)
   const backup=useRef<string|null>(null)
+  const chapter=run?.index
+  useEffect(()=>{
+    if(chapter===undefined || !shotTargets[chapter])return
+    const id=requestAnimationFrame(()=>{
+      const el=document.querySelector(shotTargets[chapter])
+      if(el)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    })
+    return ()=>cancelAnimationFrame(id)
+  },[chapter])
   useEffect(()=>{try{if(run)sessionStorage.setItem(runKey,JSON.stringify(run));else sessionStorage.removeItem(runKey)}catch{/* Current run still works in memory. */}},[run])
   const start=(timed:boolean)=>{
     if(!backup.current){
@@ -33,14 +43,14 @@ export function Director({children}:{children:ReactNode}){
       if(!backup.current)backup.current=JSON.stringify(useOnRamp.getState())
       try{sessionStorage.setItem(backupKey,backup.current)}catch{/* No reload recovery. */}
     }
-    useOnRamp.getState().resetDemo();applyAct(0)
+    useRehearsalStorage(true);useOnRamp.getState().resetDemo();applyAct(0)
     setRun(startPlayback(timed));setError('');setCollapsed(false);nav(acts[0].route)
   }
   const restore=()=>{
     let saved=backup.current
     try{saved??=sessionStorage.getItem(backupKey)}catch{/* Memory fallback. */}
-    if(saved){try{useOnRamp.setState(JSON.parse(saved))}catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
-    setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey)}catch{/* Memory fallback. */}
+    if(saved){try{const prev=JSON.parse(saved);useRehearsalStorage(false);useOnRamp.setState(prev)}catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
+    setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey);sessionStorage.removeItem(rehearsalKey)}catch{/* Memory fallback. */}
     setError('');nav('/present')
   }
   const go=useCallback((index:number)=>{
@@ -48,8 +58,10 @@ export function Director({children}:{children:ReactNode}){
     if(index>=acts.length){setRun({...run,playing:false,done:true});return}
     if(index<0)return
     try{
-      for(let i=run.applied+1;i<=index;i++)applyAct(i)
-      setRun({...run,index,applied:Math.max(run.applied,index),remaining:acts[index].seconds,done:false})
+      const rewind=index<run.applied
+      if(rewind)useOnRamp.getState().resetDemo()
+      for(let i=rewind?0:run.applied+1;i<=index;i++)applyAct(i)
+      setRun({...run,index,applied:index,remaining:acts[index].seconds,done:false})
       setError('');nav(acts[index].route)
     }catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');setRun({...run,playing:false})}
   },[run,nav])
@@ -65,14 +77,14 @@ export function Director({children}:{children:ReactNode}){
   useEffect(()=>{
     if(!run)return
     function key(e:KeyboardEvent){
-      if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement && (e.target.isContentEditable||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))))return
-      if(e.key==='ArrowRight'){e.preventDefault();go(run!.index+1)}
-      if(e.key==='ArrowLeft'){e.preventDefault();go(run!.index-1)}
-      if(e.code==='Space'&&!run!.done){e.preventDefault();setRun({...run!,playing:!run!.playing,timed:true})}
+      if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement && (e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))))return
+      if(e.code==='Space' && e.target instanceof HTMLButtonElement)return
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();go(run!.index+(e.key==='ArrowRight'?1:-1))}
+      if(e.code==='Space'&&!run!.done){e.preventDefault();e.stopImmediatePropagation();setRun({...run!,playing:!run!.playing,timed:true})}
       if(e.key.toLowerCase()==='f'){e.preventDefault();void fullscreen()}
       if(e.key==='Escape'&&!run!.done){setRun({...run!,playing:false});setCollapsed(false)}
     }
-    window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)
+    window.addEventListener('keydown',key,true);return ()=>window.removeEventListener('keydown',key,true)
   },[run,go])
   const act=acts[run?.index??0]
   return <DirectorContext.Provider value={{start,restore,canRestore:!!run}}>
@@ -84,7 +96,7 @@ export function Director({children}:{children:ReactNode}){
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
         <button onClick={()=>setRun({...run,timed:true,playing:!run.playing})}>{run.playing?`Pause · ${run.remaining}s`:run.timed?'Resume':'Auto'}</button>
         <button onClick={()=>go(run.index+1)}>{run.index===7?'Finish':'Next'} →</button>
-        <button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={restore}>Exit</button></div>
+        <button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start(run.timed)}>Restart</button><button onClick={restore}>Exit</button></div>
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}

@@ -1,5 +1,17 @@
 import { useEffect, useRef } from 'react'
 import * as T from 'three'
+type PlateWindow=Window & {__transferPlates?:string[]}
+let filePlates:Promise<string[]>|undefined
+function plateSources(){
+  const web=['recto','verso'].map(name=>`${import.meta.env.BASE_URL}press/${name}.webp`)
+  if(location.protocol!=='file:')return Promise.resolve(web)
+  return filePlates??=new Promise<string[]>((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=`${import.meta.env.BASE_URL}press/offline-plates.js`
+    script.onload=()=>{const plates=(window as PlateWindow).__transferPlates;plates?resolve(plates):reject();script.remove()}
+    script.onerror=()=>{reject();script.remove()};document.head.appendChild(script)
+  })
+}
 
 // A curled strip of continuous-feed ticket stock. The sprocket holes are cut through
 // the mesh, so light, the reverse printing and the other end of the strip show through.
@@ -36,7 +48,7 @@ export function TransferObject({ progress }: { progress: React.MutableRefObject<
   useEffect(()=>{
     const el=host.current!
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-    if(location.protocol==='file:' || reduce) return
+    if(reduce) return
     let renderer:T.WebGLRenderer
     try { renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'}) } catch { return }
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)); renderer.setClearColor(0,0)
@@ -51,14 +63,15 @@ export function TransferObject({ progress }: { progress: React.MutableRefObject<
     scene.add(new T.HemisphereLight(0xe1ebef,0x49533b,1.55))
     const geo=stock(), textures:T.Texture[]=[], mats:T.MeshStandardMaterial[]=[]
     let dead=false, loaded=0, dirty=true
-    for(const [i,name] of ['recto','verso'].entries()){
-      const tex=new T.TextureLoader().load(`${import.meta.env.BASE_URL}press/${name}.webp`,()=>{ if(!dead && ++loaded===2){el.dataset.ready='true';dirty=true} })
+    void plateSources().then(sources=>{if(dead)return
+    for(const [i,url] of sources.entries()){
+      const tex=new T.TextureLoader().load(url,()=>{ if(!dead && ++loaded===2){el.dataset.ready='true';dirty=true} })
       tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); textures.push(tex)
       // Reverse printing must read right-way-round from the back of the sheet.
       if(i){tex.repeat.x=-1;tex.offset.x=1}
       const mat=new T.MeshStandardMaterial({map:tex,roughness:.86,metalness:0,side:i?T.BackSide:T.FrontSide})
       mats.push(mat); group.add(new T.Mesh(geo,mat))
-    }
+    }}).catch(()=>{})
     function resize(){const {width,height}=el.getBoundingClientRect();renderer.setSize(width,height); camera.aspect=width/height;camera.updateProjectionMatrix();dirty=true}
     const obs=new ResizeObserver(resize);obs.observe(el);resize()
     let drag=0, yaw=0, grab:number|null=null, startX=0, originYaw=0, t=0, prevFrame=0

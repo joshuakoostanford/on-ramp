@@ -3,12 +3,12 @@ import { useOnRamp } from '../state/store'
 
 export const acts=[
   {title:'A place at the table', stop:'Access', route:'/student', seconds:9, cue:'Maya works evenings. Her first idea is a study group that starts after her shift.'},
-  {title:'The first build', stop:'Agency', route:'/student/build', seconds:13, cue:'NightShift is a working prototype. Filter a group, join it, or take the whole site home.'},
-  {title:'Fifteen minutes left', stop:'Continuation', route:'/student', seconds:11, cue:'A week passes. Maya’s credits expire. Her next step fits the time and tools she has left.'},
+  {title:'The first build', stop:'Agency', route:'/student/build?scene=first-build', seconds:13, cue:'NightShift is a working prototype. Filter a group, join it, or take the whole site home.'},
+  {title:'Fifteen minutes left', stop:'Continuation', route:'/student/tools', seconds:11, cue:'A week passes. Maya’s credits expire. Her next step fits the time and tools she has left.'},
   {title:'Leave the light on', stop:'Giving forward', route:'/student/give', seconds:10, cue:'Maya records what she learned and offers to help the next builder.'},
   {title:'A change of hands', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The lead graduates. The next lead inherits the plan and runs the next workshop.'},
   {title:'Read the whole line', stop:'Systemic impact', route:'/mission', seconds:10, cue:'One student, one mentor, one campus handoff. All three are visible beyond this workshop.'},
-  {title:'Pull the sponsorship', stop:'Financial resilience', route:'/finance', seconds:11, cue:'Remove the projected sponsor cash. Credits are not cash: they cannot cover the trip or the room.'},
+  {title:'Pull the sponsorship', stop:'Financial resilience', route:'/finance/stress', seconds:11, cue:'Remove the projected sponsor cash. Credits are not cash: they cannot cover the trip or the room.'},
   {title:'After graduation', stop:'The future', route:'/simulator', seconds:13, cue:'Move past graduation. Which campuses can still run a workshop, and what limits the others?'},
 ] as const
 export type Playback={index:number; applied:number; timed:boolean; playing:boolean; remaining:number; done:boolean}

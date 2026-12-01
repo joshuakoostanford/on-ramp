@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { environments } from '../data/environments'
+import { toolById } from '../data/tools'
 import { searchItems } from '../engine/search'
 import type { SearchItem } from '../engine/search'
 import { useOnRamp } from '../state/store'
@@ -41,8 +42,8 @@ export function CommandPalette() {
       id: `student-${id}`, title: name, category: 'Student', to: target(id === student.profile.id ? '/student' : '/campus', 'student', id), provenance,
     })),
     { id: student.project.id, title: student.project.name, category: 'Project', to: target('/student', 'project', student.project.id), provenance: student.project.provenance },
-    ...Array.from(new Set([...student.tools, ...partners.filter(({ status }) => status === 'documented').map(({ name }) => name)])).map((tool): Entry => ({
-      id: `tool-${tool}`, title: tool, category: 'Tool', to: target('/student/tools', 'tool', tool),
+    ...Array.from(new Set([...student.tools, ...partners.filter(({ status }) => status === 'documented').map(({ name }) => name.toLowerCase())])).map((id): Entry => ({
+      id: `tool-${id}`, title: toolById(id)?.name ?? id, category: 'Tool', to: target('/student/tools', 'tool', id),
     })),
     ...memory.map(({ id, title, text }): Entry => ({
       id: `memory-${id}`, title, category: 'Memory', to: target('/mission', 'memory', id), keywords: text,

@@ -1,4 +1,8 @@
 import { financialBaseline } from './financials'
+import { mayaProfile } from './student'
+import type { MentorRequest, StudentBlocker, TimeBlock } from './student'
+import type { RouteProgress } from '../engine/routeEngine'
+import { planRoute } from '../engine/routeEngine'
 
 export type CampusStatus = 'documented-active' | 'planned' | 'prospective' | 'illustrative-new'
 export type Campus = {
@@ -52,22 +56,30 @@ export const campusSeed: Campus[] = [
 
 export type CohortStage = 'registered' | 'attended' | 'first-project' | 'continued' | 'validated' | 'mentoring'
 type Partner = { name: string; status: 'documented' | 'prospective' }
+const mayaProgress: RouteProgress = {
+  completed: { Problem: { day: 0, variantId: 'problem-note' }, Audience: { day: 0, variantId: 'audience-note' } },
+  steps: {}, lastActiveDay: 0,
+}
 
 export const seed = {
   clock: { simDay: 0, calendar: quarterCalendar },
   student: {
-    profile: { id: 'maya', name: 'Maya', campusId: 'foothill', goal: 'Help students who work nights find a study group', provenance: 'synthetic' as const },
-    route: [] as string[],
-    progress: {} as Record<string, 'upcoming' | 'current' | 'done'>,
-    blockers: ['works nights'],
-    minutesAvailable: 30,
-    tools: [] as string[],
+    profile: mayaProfile,
+    route: planRoute(mayaProfile, mayaProgress, { simDay: 0 }).path.map(({ variant }) => variant.id),
+    progress: { Problem: 'done', Audience: 'done' } as Record<string, 'upcoming' | 'current' | 'done'>,
+    blockers: [] as StudentBlocker[],
+    minutesAvailable: 30 as TimeBlock,
+    tools: [...mayaProfile.tools],
+    problemId: 'working-students' as string | null,
+    routeProgress: mayaProgress,
+    checkIns: [] as { checkpoint: number; day: number; note: string }[],
+    mentorRequests: [] as MentorRequest[],
     project: {
       id: 'nightshift',
       name: 'NightShift',
       audience: 'Students who work nights',
       summary: 'A way to find study partners whose schedules match yours.',
-      provenance: 'synthetic' as const,
+      provenance: 'synthetic' as 'synthetic' | undefined,
     },
     validation: [] as { id: string; feedback: string; simDay: number }[],
     portfolio: [] as { id: string; title: string; summary: string }[],
@@ -92,6 +104,7 @@ export const seed = {
     memory: [] as { id: string; title: string; text: string }[],
   },
   finance: { inputs: financialBaseline, shocks: {} as Record<string, number> },
+  observatory: { selectedCampus: null as string | null },
   sim: { config: {} as Record<string, number | boolean>, interventions: [] as { id: string; simDay: number }[] },
   demo: { actIndex: 0 },
 }

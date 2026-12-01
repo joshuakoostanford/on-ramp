@@ -65,3 +65,27 @@ Design-engineering rules (distilled from Emil Kowalski / Vercel Web Interface Gu
 - Banned: em-dash chains, "not just X, but Y", rule-of-three padding, "unlock/empower/seamless/journey awaits/revolutionize/harness/elevate/delve/in today's world", rhetorical questions as headers, exclamation marks, title-case marketing.
 - Prefer specifics: "Maya has 15 minutes. Here's what she can finish." over "Personalized learning at your fingertips."
 - No italics anywhere.
+
+## ART DIRECTION v2 — "The System" (supersedes conflicting visual notes above)
+User feedback: v1 still read generic/AI. New lineage: Massimo Vignelli & Bob Noorda's 1970 NYC Subway Graphic Standards Manual + 1972 diagram, Solari split-flap departure boards, British Rail interlocking signal-box panels, printed tickets & timetables. Real design history, executed with restraint. Not cosplay: no fake grime, no skeuomorphic textures, no stock icons.
+- Diagram grammar (all route/network art): lines only at 0°/45°/90°, uniform thick strokes (route at hero scale 10–14px), rounded 45° corner fillets, stations = white disc with ink ring (interchange = pill joining two discs), current station = signal disc. Station names set big, flush-left beside the disc. Everything snaps to an 8px grid.
+- Line colors (each has meaning): Access sage #8DB27A, Ignite tan #A88450, Community cream #F4F5F0 on dark / green #2E5B3C on light, Live signal #E8FF6B (current position / "now"), Disruption vermilion #E5482D (blockers, shocks, expired credits — used only for those). Base: ink #0F1A13, forest #0E2A19, cream #F4F5F0.
+- Signage bands: section headers are full-width ink bands with a thin top rule and big white Overpass 700 station names + a colored line bullet (circle with letter, like subway route bullets: S = Student, C = Campus, M = Mission Control, O = Observatory, X = Continuity Simulator). These bullets replace icons everywhere.
+- Split-flap board (`<FlapBoard>`): ink tiles, Overpass Mono caps, each char flips through intermediate glyphs on change (staggered 20–35ms per char, ~600ms total), subtle hinge line. Used for: Student next action ("NEXT · 15 MIN · Write 3 interview questions"), Demo Mode act titles, simulator date, Mission Control departures (upcoming workshops). Reduced motion → instant.
+- Service notices: reroutes/shocks appear as transit service-change notices (vermilion/white band, "SERVICE CHANGE", plain explanation, the alternative route drawn). Recovery = "Service restored".
+- Station clock (`<StationClock>`): the simulated academic clock is a railway clock face + mono date; advancing time sweeps the hand.
+- Mission Control = signal box: dark panel, the network as an illuminated track diagram (lit segments = active routes, dim = idle, flashing = needs attention), interventions as lever/toggle rows with labeled brass-free (flat) plates. Flat, precise, no gradients.
+- Paper artifacts: exports (portfolio, workshop kit, handover package, sponsor brief) render as printable tickets/timetables: perforated edge (CSS mask), ticket number, punched-hole motif, timetable grids. Print CSS included.
+- Photography: real NGF photos in high-contrast duotone (ink + cream) with a station-name caption band. Documented captions only.
+- Motion signatures: (1) line draw at 45° increments; (2) flap flips; (3) signal blocks lighting in sequence along an edge (the Ripple = signal aspects changing station to station); (4) service-change band wiping in; (5) page transition = a train-length colored band sweeping horizontally in the destination line's color, revealing the next environment.
+
+## Landing scroll choreography (user: "if you scroll background changes... visually stunning")
+One continuous pinned scroll film (~600–800vh), not stacked sections. Scroll position = timeline (motion useScroll → scene progress). Scenes:
+1. Darkness, one signal point breathing. Scroll: point moves, a 45° route draws behind it at hero thickness.
+2. The route reaches a station; the camera zooms *into* the station disc, which grows to fill the screen and becomes the next background color (forest). Color is carried by the diagram, never a fade-to-color.
+3. Access: background transitions to cream paper as a sweeping line-band crosses the viewport; real Menlo/Foothill duotone photos reveal through masks shaped like the route stroke; FlapBoard flips "ACCESS ≠ OPPORTUNITY"-style statement in plain words.
+4. Agency: the route branches into a build sequence; a NightShift mini prototype assembles in layers with parallax depth (z-separated planes).
+5. Impact: zoom out; one station becomes many — the Bay Area diagram draws itself, lines in each line color, background deepens to ink.
+6. Renewal: a line loops back to its origin (a new student's start), signal blocks light in sequence around the loop.
+7. Finale: wordmark resolves from the diagram strokes; "Every campus is an on-ramp." CTA bands into product.
+Smooth scrolling (Lenis, MIT, bundled) for buttery inertia; sticky pinned stage; everything GPU transforms. A thin scroll timetable on the right edge shows the scene stops (clickable to jump). Reduced motion: static stacked scenes.

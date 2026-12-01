@@ -1,12 +1,14 @@
 import { Button } from '../ui/Button'
 
-export function RouteShell({ title, label, description }: { title: string; label: string; description: string }) {
+export function RouteShell({ title, label, description, nested = false }: { title: string; label: string; description: string; nested?: boolean }) {
+  const Frame = nested ? 'section' : 'main'
+  const Heading = nested ? 'h2' : 'h1'
   return (
-    <main id="main-content" className="shell-content">
+    <Frame id={nested ? undefined : 'main-content'} className="shell-content">
       <p className="mono">{label} / On-Ramp</p>
-      <h1 className="reveal-line" key={title}><span>{title}</span></h1>
+      <Heading className="reveal-line" key={title}><span>{title}</span></Heading>
       <p>{description}</p>
       <Button to="/" variant="quiet">← Back to On-Ramp</Button>
-    </main>
+    </Frame>
   )
 }

@@ -4,6 +4,7 @@ import '@fontsource-variable/overpass'
 import '@fontsource/overpass-mono/latin-400.css'
 import './styles/global.css'
 import './ui/ui.css'
+import './ui/system.css'
 import { App } from './App'
 
 const root = document.getElementById('root')

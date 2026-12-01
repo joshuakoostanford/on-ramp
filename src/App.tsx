@@ -2,10 +2,22 @@ import { useLayoutEffect } from 'react'
 import { LayoutGroup } from 'motion/react'
 import { HashRouter, matchPath, Route, Routes, useLocation } from 'react-router-dom'
 import { environments } from './data/environments'
+import Campus from './pages/campus'
+import Finance from './pages/finance'
 import { Landing } from './pages/Landing'
+import Mission from './pages/mission'
+import Observatory from './pages/observatory'
 import { RouteShell } from './pages/RouteShell'
+import Simulator from './pages/simulator'
+import StudentStudio from './pages/student'
 import { LineNav } from './ui/LineNav'
 import { LineWipe } from './ui/LineWipe'
+import { routeCode } from './ui/RouteBullet'
+
+const studios = new Map([
+  ['/student', StudentStudio], ['/campus', Campus], ['/mission', Mission],
+  ['/observatory', Observatory], ['/finance', Finance], ['/simulator', Simulator],
+])
 
 function EnvironmentRoutes() {
   const { pathname } = useLocation()
@@ -16,12 +28,13 @@ function EnvironmentRoutes() {
     <div className={`page-shell ${environment?.paper ? 'paper' : 'dark'}`}>
       <LayoutGroup id="on-ramp-nav"><LineNav /></LayoutGroup>
       <div className="route-stage">
-        <LineWipe key={pathname} />
+        <LineWipe code={routeCode(pathname)} key={pathname} />
         <Routes>
           <Route path="/" element={<Landing />} />
-          {environments.map(({ path, nested, title, label, description }) => (
-            <Route path={nested ? `${path}/*` : path} key={path} element={<RouteShell title={title} label={label} description={description} />} />
-          ))}
+          {environments.map(({ path, nested, title, label, description }) => {
+            const Studio = studios.get(path)
+            return <Route path={nested ? `${path}/*` : path} key={path} element={Studio ? <Studio /> : <RouteShell title={title} label={label} description={description} />} />
+          })}
           <Route path="*" element={<RouteShell title="Stop not found" label="Not found" description="Choose another stop from the line above." />} />
         </Routes>
       </div>

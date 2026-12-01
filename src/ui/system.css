@@ -1,0 +1,50 @@
+.route-code-A, .route-code-S, .route-code-D { --route-color: var(--sage); }
+.route-code-C, .route-code-X { --route-color: var(--tan); }
+.route-code-M { --route-color: #9cc59b; }
+.route-code-O { --route-color: var(--cream); }
+.route-bullet { display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; border: 1px solid var(--ink); border-radius: 50%; background: var(--route-color); color: var(--ink); font: 780 1rem var(--display); line-height: 1; flex: none; padding-top: .12em; }
+.sign-band { display: flex; align-items: center; gap: 1.15rem; padding: 1.25rem var(--gutter) 1.1rem; color: var(--cream); background: var(--ink); border-top: 1px solid #35433a; }
+.sign-band .route-bullet { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.sign-band h1, .sign-band h2 { font-size: clamp(2rem, 4vw, 3.65rem); line-height: .95; letter-spacing: -.06em; font-weight: 760; }
+.sign-band p { margin-top: .35rem; color: #b3c3ae; }
+.sign-actions { margin-left: auto; display: flex; gap: .7rem; align-items: center; }
+.sign-actions .ui-button { --content: var(--cream); --rule: #627764; }
+
+.flap-board { display: block; }
+.flap-words { display: flex; flex-wrap: wrap; gap: .18em .38em; font-family: var(--mono); font-weight: 400; letter-spacing: -.045em; }
+.flap-word { display: inline-flex; gap: .055em; white-space: nowrap; }
+.flap-cell { display: grid; place-items: center; position: relative; width: .68em; height: 1.16em; background: #101b14; color: var(--cream); border-radius: 1px; perspective: 200px; }
+.flap-cell::after { content: ''; position: absolute; top: 51%; right: 0; left: 0; border-top: 1px solid #596456; opacity: .6; pointer-events: none; }
+.flap-cell > span { grid-area: 1 / 1; transform-origin: center; }
+.flap-changing .flap-old { animation: flap-old .23s var(--ease-out) var(--flap-delay) both; }
+.flap-changing .flap-roll { animation: flap-roll .23s var(--ease-out) var(--flap-delay) both; }
+.flap-changing .flap-glyph { animation: flap-glyph .24s var(--ease-out) calc(var(--flap-delay) + .10s) both; }
+@keyframes flap-old { 0% { opacity: 1; } 60%, 100% { opacity: 0; transform: rotateX(-90deg); } }
+@keyframes flap-roll { 0%, 100% { opacity: 0; } 36%, 58% { opacity: .65; } }
+@keyframes flap-glyph { 0% { opacity: 0; transform: rotateX(83deg); } 100% { opacity: 1; transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) { .flap-old, .flap-roll { display: none; } }
+
+.service-notice { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; min-height: 3.2rem; border: 1px solid var(--notice); --notice: #ac3524; }
+.service-notice--restored { --notice: var(--green); }
+.service-notice > span { display: grid; place-items: center; align-self: stretch; color: white; background: var(--notice); padding: .75rem .95rem; font-weight: 700; }
+.service-notice > div { padding: .75rem .95rem; align-self: center; }
+.station-clock { display: flex; align-items: center; gap: 1.7rem; }
+.station-clock svg { width: clamp(7.5rem, 13vw, 11rem); flex: none; }
+.clock-face { fill: var(--cream); stroke: var(--ink); stroke-width: 5; }
+.clock-tick { stroke: var(--ink); stroke-width: 3; stroke-linecap: square; }
+.clock-hand { stroke: var(--green); stroke-width: 5; stroke-linecap: square; }
+.clock-center { fill: var(--ink); }
+.station-clock figcaption { display: grid; gap: .3rem; }
+.station-clock strong { font: 700 clamp(1.9rem, 4vw, 3.3rem) var(--mono); letter-spacing: -.08em; line-height: 1; }
+
+.print-ticket { position: relative; border: 1px solid currentColor; padding: 1.4rem; background: var(--cream); color: var(--ink); margin: 0; }
+.print-ticket > header { border-bottom: 1px dashed currentColor; margin-bottom: 1rem; padding-bottom: .6rem; }
+.print-ticket > header::after { content: ''; width: .75rem; height: .75rem; position: absolute; right: 1rem; top: 1rem; border: 1px solid currentColor; border-radius: 50%; }
+.print-timetable { border-collapse: collapse; width: 100%; text-align: start; }
+.print-timetable caption { font-weight: 760; text-align: start; padding-bottom: .45rem; }
+.print-timetable th, .print-timetable td { border-bottom: 1px solid currentColor; text-align: start; padding: .5rem; }
+@media print {
+  .line-nav, .line-wipe, .student-branch, .no-print { display: none !important; }
+  .print-ticket, .print-timetable { color: #000; background: #fff; break-inside: avoid; }
+  .print-timetable thead { display: table-header-group; }
+}

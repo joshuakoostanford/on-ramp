@@ -10,24 +10,33 @@ import { Prov } from '../ui/Prov'
 import { RoutePath } from '../ui/RoutePath'
 import { Stop } from '../ui/Stop'
 import { Wordmark } from '../ui/Wordmark'
+import { diagramPath } from '../ui/diagram'
+import type { DiagramPoint } from '../ui/diagram'
 import './landing.css'
 
-const origin = [151, 437] as const
-const hub = [488, 307] as const
-const trunk = `M${origin[0]} ${origin[1]}H266Q289 437 307 424L439 323Q459 307 488 307`
-const branches = [
-  { d: 'M488 307H580Q605 307 622 287L698 193H760', x: 760, y: 193 },
-  { d: 'M488 307H749', x: 749, y: 307 },
-  { d: 'M488 307H540Q558 307 575 323L658 406H760', x: 760, y: 406 },
-  { d: 'M488 307V513Q488 532 506 532H621', x: 621, y: 532 },
+const origin = [684, 350] as const
+const hub = [1057, 234] as const
+const trunk = diagramPath([origin, [857, 350], [973, 234], hub], 28)
+const branchPoints: DiagramPoint[][] = [
+  [hub, [1136, 234], [1232, 138], [1366, 138]],
+  [hub, [1387, 234]],
+  [hub, [1140, 234], [1224, 318], [1431, 318]],
+  [hub, [1057, 377], [1077, 397], [1288, 397]],
+  [origin, [510, 350], [397, 463], [106, 463]],
+  [origin, [546, 350], [430, 234], [23, 234]],
 ]
+const branches = branchPoints.map((points) => {
+  const [x, y] = points[points.length - 1]
+  return { d: diagramPath(points, 20), x, y }
+})
 
 function SignalMap({ progress, reduced }: { progress: MotionValue<number>; reduced: boolean }) {
   const trunkDraw = useTransform(progress, [.035, .53], [.001, 1])
   const hubReveal = useTransform(progress, [.43, .57], [0, 1])
   const branchDraw = useTransform(progress, [.56, .95], [.001, 1])
   const branchStop = useTransform(progress, [.87, .96], [0, 1])
-  const trace = useTransform(progress, [0, .25, .9], [.1, .65, .85])
+  const trace = useTransform(progress, [0, .56, .9], [0, .58, .85])
+  const trunkOpacity = useTransform(progress, [0, .037, .095], [0, 0, 1])
   const [x, y] = origin
   const [hx, hy] = hub
   const path = useRef<SVGPathElement>(null)
@@ -41,12 +50,11 @@ function SignalMap({ progress, reduced }: { progress: MotionValue<number>; reduc
   })
 
   return (
-    <svg className="signal-map" viewBox="0 0 820 720" aria-hidden="true">
-      <g className="signal-grid">
-        <path d="M62 78H786V627H62ZM62 194H786M62 306H786M62 418H786M62 530H786M184 78V627M306 78V627M428 78V627M550 78V627M672 78V627" />
-        <path className="grid-cross" d={`M${x - 18} ${y}h36M${x} ${y - 18}v36`} />
-      </g>
-      <motion.path ref={path} d={trunk} className="signal-trunk" fill="none" style={reduced ? undefined : { pathLength: trunkDraw }} />
+    <svg className="signal-map" viewBox="0 0 1440 760" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="idea-bloom"><stop stopColor="#e8ff6b" stopOpacity=".78" /><stop offset=".22" stopColor="#d9fc68" stopOpacity=".18" /><stop offset="1" stopColor="#b4e452" stopOpacity="0" /></radialGradient>
+      </defs>
+      <motion.path ref={path} d={trunk} className="signal-trunk" fill="none" style={reduced ? undefined : { pathLength: trunkDraw, opacity: trunkOpacity }} />
       <motion.g style={{ opacity: reduced ? 1 : trace }}>
         {branches.map((branch) => <motion.path key={branch.d} d={branch.d} className="signal-branch" fill="none" style={reduced ? undefined : { pathLength: branchDraw }} />)}
       </motion.g>
@@ -57,10 +65,10 @@ function SignalMap({ progress, reduced }: { progress: MotionValue<number>; reduc
         <circle cx={x} cy={y} r={6} className="signal-hub" />
         <circle cx={hx} cy={hy} r={24} className="signal-halo" />
         <circle cx={hx} cy={hy} r={11} className="signal-hub" />
-        <text x="504" y="280" className="signal-label">CAMPUS STATION</text>
+        <text x="1080" y="208" className="signal-label">CAMPUS STATION</text>
       </motion.g>
-      <motion.circle cx={reduced ? hx : pointX} cy={reduced ? hy : pointY} r={23} className="signal-origin-halo" />
-      <motion.circle cx={reduced ? hx : pointX} cy={reduced ? hy : pointY} r={5} className="signal-origin" />
+      <motion.circle cx={reduced ? hx : pointX} cy={reduced ? hy : pointY} r={64} className="signal-origin-halo" />
+      <motion.circle cx={reduced ? hx : pointX} cy={reduced ? hy : pointY} r={3.8} className="signal-origin" />
     </svg>
   )
 }
@@ -74,7 +82,7 @@ function Hero() {
   useMotionValueEvent(scrollYProgress, 'change', (value) => progress.set(value))
   const markMask = useTransform(progress, [.27, .69], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'])
   const markOpacity = useTransform(progress, [.16, .36], [0, 1])
-  const originLabel = useTransform(progress, [0, .22, .3], [1, 1, 0])
+  const outline = useTransform(progress, [.16, .32], [0, .48])
   const movingLabel = useTransform(progress, [.3, .35, .5, .57], [0, 1, 1, 0])
   const campusLabel = useTransform(progress, [.57, .64, .76, .83], [0, 1, 1, 0])
   const networkLabel = useTransform(progress, [.83, .93], [0, 1])
@@ -112,22 +120,20 @@ function Hero() {
     <section ref={section} className="intro" aria-labelledby="hero-title">
       <div className="intro-stage">
         <div className="intro-grid" onPointerMove={followPointer} onPointerLeave={() => { parallaxX.set(0); parallaxY.set(0) }}>
-          <div className="intro-edition mono"><span className="edition-mark" /> From Next Generation Founders</div>
           <motion.div className="hero-diagram" style={reduced ? undefined : { x: parallaxX, y: parallaxY }}>
             <SignalMap progress={progress} reduced={reduced} />
             <div className="diagram-index mono" aria-hidden="true">
-              <motion.span style={{ opacity: reduced ? 0 : originLabel }}><span /> An idea</motion.span>
               <motion.span style={{ opacity: reduced ? 0 : movingLabel }}><span /> En route</motion.span>
               <motion.span style={{ opacity: reduced ? 0 : campusLabel }}><span /> At the campus</motion.span>
               <motion.span style={{ opacity: reduced ? 1 : networkLabel }}><span /> The network</motion.span>
             </div>
           </motion.div>
+          <div className="hero-wordmark" aria-hidden="true">
+            <motion.span className="mark-outline" style={{ opacity: reduced ? 0 : outline }}><Wordmark /></motion.span>
+            <motion.span className="mark-fill" style={{ clipPath: reduced ? 'none' : markMask, opacity: reduced ? 1 : markOpacity }}><Wordmark /></motion.span>
+          </div>
           <div className="hero-copy">
-            <div className="hero-wordmark" aria-hidden="true">
-              <span className="mark-outline"><Wordmark /></span>
-              <motion.span className="mark-fill" style={{ clipPath: reduced ? 'none' : markMask, opacity: reduced ? 1 : markOpacity }}><Wordmark /></motion.span>
-            </div>
-            <h1 id="hero-title" aria-label="Every idea deserves a way in."><span className="reveal-line"><span>Every idea</span></span><span className="reveal-line"><span>deserves a <strong className="accent-word">way in.</strong></span></span></h1>
+            <h1 id="hero-title" className="reveal-line"><span>Every idea deserves a way in.</span></h1>
             <p>From your first idea to something that changes your community.</p>
           </div>
           <div className="hero-footer">

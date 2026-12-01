@@ -9,16 +9,18 @@
   gap: var(--space-8);
   border-bottom: 1px solid var(--rule);
 }
-.line-brand { display: inline-flex; align-items: center; gap: .6rem; width: max-content; font-size: 1.26rem; font-weight: 670; letter-spacing: -.06em; }
+.line-brand { display: flex; align-items: center; width: clamp(5.4rem, 8vw, 7.5rem); }
+.line-brand .wordmark-letters { stroke-width: 13; }
+.line-brand .wordmark-ramp { stroke-width: 7; }
 .line-actions { justify-self: end; display: flex; align-items: center; gap: 1.1rem; white-space: nowrap; }
 .line-present { white-space: nowrap; padding-block: .7rem; }
 .line-present:hover, .line-present[aria-current] { color: var(--accent); }
 .line-stations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; text-align: center; }
-.line-stations::before { content: ''; position: absolute; inset: 8px 8.33% auto; border-top: 1px solid var(--rule); }
+.line-stations::before { content: ''; position: absolute; inset: 16px 8.33% auto; border-top: 2px solid var(--rule); }
 .line-station { position: relative; display: grid; justify-items: center; gap: .45rem; padding-top: 4px; color: var(--content); opacity: .76; letter-spacing: .035em; }
 .line-station:hover, .line-station[aria-current] { opacity: 1; }
 .station-marker { position: relative; display: flex; }
-.station-current { position: absolute; inset: 0; }
+.station-current { position: absolute; inset: -3px; border: 1.5px solid var(--accent); border-radius: 50%; }
 .station-short { display: none; }
 .ui-stop { display: inline-block; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; background: var(--surface); }
 .ui-stop--done { background: currentColor; }

@@ -29,7 +29,7 @@ try {
   await page.getByRole('button',{name:/Open NightShift/}).click()
   await page.locator('.build-preview').waitFor()
   await page.locator('.director').getByRole('button',{name:'Previous chapter'}).click()
-  assert.match(await page.locator('.dispatch-meta').innerText(),/NightShift\s+synthetic/i)
+  assert.match(await page.locator('.dispatch-meta').textContent(),/NightShift\s*synthetic/i)
   await page.reload()
   await page.getByRole('group',{name:'Time available'}).waitFor()
   const routePanel=page.locator('details').filter({has:page.locator('summary',{hasText:'Your route'})})

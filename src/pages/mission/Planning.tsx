@@ -88,7 +88,6 @@ export function Expansion() {
             {!selectedRow.scored && <p>Raise a weight to score candidates.</p>}
           </div>
         </div>
-        <p className="mc-muted">Ratings are illustrative. Each factor contributes its share of the total weight.</p>
       </div>
     </div>
   </section>

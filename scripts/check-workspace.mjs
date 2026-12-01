@@ -73,6 +73,7 @@ try {
   await site.close()
 
   await station('Validate')
+  await button(/^2\s*Log$/).click()
   await page.getByLabel('What did you see?').fill('The first question was when the woodshop closes.')
   await page.getByLabel('Source').selectOption('simulated')
   await button('Log observation').click()

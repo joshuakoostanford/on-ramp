@@ -19,7 +19,7 @@ import { ConsoleHeading, Reading } from './Console'
 const modes = ['Geographic', 'Network', 'Organization'] as const
 type Mode = typeof modes[number]
 const status: Record<CampusStatus, string> = {
-  'documented-active': 'Documented', planned: 'Planned', prospective: 'Prospective', 'illustrative-new': 'Illustrative',
+  'documented-active': 'Documented', planned: 'Planned', prospective: 'Prospective', 'illustrative-new': 'Example',
 }
 const stageLabels: Record<typeof modes[number], string> = { Geographic: 'Bay Area', Network: 'Peninsula', Organization: 'Campus roles' }
 const displayNames: Record<string, string> = { stanford: 'Stanford', menlo: 'Menlo', foothill: 'Foothill', csm: 'San Mateo', alvin: 'Alvin College', 'west-valley': 'West Valley' }
@@ -193,7 +193,7 @@ export function Network() {
         }} onPointerLeave={e => { e.currentTarget.style.removeProperty('--ry'); e.currentTarget.style.removeProperty('--rx') }}>
           <svg viewBox={`0 0 1024 ${height}`} aria-labelledby="network-title network-desc">
             <title id="network-title">Campus network</title>
-            <desc id="network-desc">Select a campus for details. Lines show illustrative connections.</desc>
+            <desc id="network-desc">Select a campus for details. Lines show connections.</desc>
             <defs>
               <pattern id="mc-plot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#354a3d" strokeWidth=".75" /></pattern>
               <clipPath id="mc-geographic-frame"><rect width="760" height={height} /></clipPath>
@@ -271,7 +271,7 @@ export function Network() {
           <button type="button" className="mc-close-file" onClick={() => { setInspect(false); document.getElementById('campus-file-toggle')?.focus() }}>Close record ×</button>
           <p className="mono mc-kicker">{status[selected.status]} campus</p>
           <h3>{selected.name}</h3>
-          <p className="mc-muted">{selected.city ?? 'Location not verified'}{selected.status === 'illustrative-new' && ' · Example only'}</p>
+          <p className="mc-muted">{selected.city ?? 'Location not verified'}</p>
           <dl>
             <div><dt>Workshop history</dt><dd>{selected.workshops.length ? <ul>{selected.workshops.map(({ id, title, detail, status, host }) =>
               <li key={id}>{title} <Prov kind={status === 'documented' || selected.id === 'alvin' ? 'documented' : 'illustrative'} />

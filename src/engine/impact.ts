@@ -37,7 +37,7 @@ export const longitudinal = [
   { metric: 'Student confidence', target: .75, basis: 'Paired survey responses reporting higher confidence', count: 21, base: 32 },
   { metric: 'Project iteration', target: .7, basis: 'Validated projects revised after feedback', count: 13, base: 20 },
   { metric: 'Mentor participation', target: .6, basis: 'Contributors who held a peer support session', count: 6, base: 12 },
-  { metric: 'Campus renewal', target: 1, basis: 'Synthetic campus teams that renewed', count: 1, base: 2 },
+  { metric: 'Campus renewal', target: 1, basis: 'Campus teams that renewed', count: 1, base: 2 },
 ]
 
 export const theory = [

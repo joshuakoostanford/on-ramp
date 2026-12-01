@@ -70,7 +70,7 @@ export default function SimulatorPage() {
   useEffect(() => {
     if (!playing) return
     if (month >= MAX_MONTH) { stop(); return }
-    const timer = window.setTimeout(() => seekSimulator(month + 1), departed.length ? 1700 : 560)
+    const timer = window.setTimeout(() => seekSimulator(month + 1), 420)
     return () => window.clearTimeout(timer)
   }, [departed, month, playing, stop])
 

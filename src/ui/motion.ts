@@ -27,6 +27,51 @@ function draw(svg: SVGSVGElement) {
   })
 }
 
+// A light keeps travelling along the longest lines of a diagram after it has drawn in.
+const NS = 'http://www.w3.org/2000/svg'
+function pulse(svg: SVGSVGElement) {
+  svg.querySelectorAll('.flow-pulse').forEach(el => el.remove())
+  const lines: [SVGGeometryElement, number][] = []
+  svg.querySelectorAll<SVGGeometryElement>('path,line,polyline').forEach(el => {
+    if (el.closest('defs,mask,clipPath,pattern,marker')) return
+    const cs = getComputedStyle(el)
+    if (cs.display === 'none' || cs.stroke === 'none' || (cs.fill !== 'none' && el.tagName !== 'line') || Number(cs.opacity) < .3 || parseFloat(cs.strokeWidth) < 1.5) return
+    let length = 0
+    try { length = el.getTotalLength() } catch { /* Not rendered. */ }
+    if (length >= 90) lines.push([el, length])
+  })
+  lines.sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([el, length], i) => {
+    const copy = el.cloneNode(false) as SVGGeometryElement
+    copy.removeAttribute('id')
+    copy.setAttribute('class', 'flow-pulse')
+    copy.setAttribute('aria-hidden', 'true')
+    const head = Math.max(16, length * .07)
+    copy.style.strokeDasharray = `${head} ${length}`
+    el.after(copy)
+    copy.animate({ strokeDashoffset: [head, -length] }, { duration: Math.max(2200, Math.min(5200, length * 7)), delay: 900 + i * 380, iterations: Infinity, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'backwards' })
+  })
+}
+
+// Figures count up from zero the first time they are seen.
+function count(el: HTMLElement) {
+  const node = el.firstChild as Text, text = node.nodeValue ?? ''
+  const match = /^(\D*?)([\d,]+)(\.\d+)?(\D*)$/.exec(text)
+  if (!match) return
+  const end = Number((match[2] + (match[3] ?? '')).replaceAll(',', '')), places = match[3] ? match[3].length - 1 : 0
+  if (!end) return
+  const start = performance.now(), grouped = match[2].includes(',')
+  let last = text
+  const tick = (now: number) => {
+    if (!node.isConnected || node.nodeValue !== last) return
+    const p = Math.min(1, (now - start) / 1100), v = end * (1 - Math.pow(1 - p, 4))
+    last = p === 1 ? text : match[1] + (grouped ? v.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }) : v.toFixed(places)) + match[4]
+    node.nodeValue = last
+    if (p < 1) requestAnimationFrame(tick)
+  }
+  node.nodeValue = last = match[1] + (0).toFixed(places) + match[4]
+  requestAnimationFrame(tick)
+}
+
 const tilts = '.handoff-box,.obs-fork,.finance-signal,.finance-ledger,.mc-signal-box'
 const surfaces = 'main :is(.campus-panel,.mc-bank,.mc-register,.mc-archive-search,.mc-dossier,.mc-audit,.obs-theory,.obs-evidence,.sim-world,.print-ticket,.studio-fold,.outcome-chart,' + tilts + ')'
 
@@ -40,8 +85,26 @@ export function installMotion() {
       io.unobserve(entry.target)
       const { width, height } = entry.boundingClientRect
       if (!reduce.matches && width >= 140 && height >= 60) draw(entry.target as SVGSVGElement)
+      if (!reduce.matches && width >= 140 && height >= 60) { const svg = entry.target as SVGSVGElement; pulse(svg); watch.observe(svg, { childList: true, subtree: true, attributes: true, attributeFilter: ['d', 'x1', 'x2', 'y1', 'y2', 'points', 'class'] }) }
     }
   }, { threshold: .12 })
+  const stale = new Set<SVGSVGElement>()
+  const watch = new MutationObserver(records => {
+    for (const { target, type, addedNodes, removedNodes } of records) {
+      if (type === 'childList' && [...addedNodes, ...removedNodes].every(node => node instanceof Element && node.classList.contains('flow-pulse'))) continue
+      if (target instanceof Element && target.classList.contains('flow-pulse')) continue
+      const svg = target instanceof SVGSVGElement ? target : (target as Element).closest('svg')
+      if (svg) stale.add(svg)
+    }
+    if (stale.size) requestAnimationFrame(() => { const all = [...stale]; stale.clear(); all.forEach(svg => { if (svg.isConnected) pulse(svg); watch.takeRecords() }) })
+  })
+  const figures = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue
+      figures.unobserve(target)
+      count(target as HTMLElement)
+    }
+  }, { threshold: .6 })
   let queued = 0, order = 0
   const rise = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
@@ -81,6 +144,13 @@ export function installMotion() {
       if (seen.has(svg)) return
       seen.add(svg)
       if (!svg.dataset.motion && !svg.closest('.press-camera,.sample-jacket,.cover-stage,button,a,summary')) io.observe(svg)
+    })
+    if (!reduce.matches) document.querySelectorAll<HTMLElement>('main :is(dd,strong,b,span,td,output,p)').forEach(el => {
+      if (seen.has(el)) return
+      seen.add(el)
+      if (el.childNodes.length !== 1 || el.firstChild?.nodeType !== 3 || !/^\D{0,2}[\d,]+(\.\d+)?\D{0,2}$/.test(el.firstChild.nodeValue ?? '')) return
+      if (el.closest('.outcome,.sim-frame,.flap-board,button,a,select,svg,.validation-steps,.onboard,.cover-stage,.press-camera') || parseFloat(getComputedStyle(el).fontSize) < 22) return
+      figures.observe(el)
     })
     if (!reduce.matches) document.querySelectorAll<HTMLElement>(surfaces).forEach(el => {
       if (seen.has(el) || el.closest('.director')) return

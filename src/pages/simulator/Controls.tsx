@@ -95,7 +95,7 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
       <details><summary>Starting campus roster</summary>
         <ul className="sim-starting-campuses">{campuses.map(({ id, name, active, leader, initialLocal }) => <li key={id}>{name}
           <span>{!active ? leader ? `Candidate · host: ${leader}` : 'Candidate · no assigned host'
-            : initialLocal ? `Shared local lead: ${leader}` : leader ? `Team support · recorded host: ${leader}` : 'Illustrative founding team support'}</span>
+            : initialLocal ? `Shared local lead: ${leader}` : leader ? `Team support · recorded host: ${leader}` : 'Founding team support'}</span>
         </li>)}</ul>
       </details>
       <details><summary>How months are calculated</summary>

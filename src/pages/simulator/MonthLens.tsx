@@ -1,11 +1,12 @@
 import { useId } from 'react'
 import { MAX_MONTH } from '../../engine/simulator'
+import { useGlide } from './useGlide'
 
 export function MonthLens({ label, month, date, seek }: {
   label: string; month: number; date: string; seek: (month: number) => void
 }) {
   const id = 'ruler-' + useId().replaceAll(':','')
-  const width = 960, x = month / MAX_MONTH * width
+  const width = 960, x = useGlide(month) / MAX_MONTH * width
   return <div className="month-lens">
     <svg aria-hidden="true" viewBox={'-24 0 1008 38'} preserveAspectRatio="none">
       <defs>

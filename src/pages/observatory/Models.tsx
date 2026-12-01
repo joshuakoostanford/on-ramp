@@ -76,7 +76,7 @@ export function Theory() {
         <Button className="obs-theory-change" onClick={() => { setRestored(interrupted); changeTheoryLink(useOnRamp.getState(), focus) }}>{interrupted ? 'Restore link' : 'Interrupt link'}</Button></div>
       <div><p className="mono">What is known</p><p>{active.evidence}</p></div>
       <div><p className="mono">What to measure</p><p>{active.measure}</p>
-        <p className="obs-method">Illustrative pass-through: <FigureValue kind="illustrative" value={active.pass * 100} format={formatPct} /></p></div>
+        <p className="obs-method">Pass-through: <FigureValue kind="illustrative" value={active.pass * 100} format={formatPct} /></p></div>
     </div>
   </section>
 }

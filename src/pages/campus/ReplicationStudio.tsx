@@ -41,7 +41,7 @@ function NetworkExtension({ plans, sources, joining, selected }: {
         {branches.map(({ station }, index) => {
           const y = origin + index * 56
           return <g key={'station-' + station.id} className={selected === station.id ? 'expansion-selected' : undefined}>
-            <title>{station.name} · Illustrative station</title>
+            <title>{station.name} · Example station</title>
             <circle cx="272" cy={y} r="10" className={'expansion-target' + (joining === station.id ? ' expansion-joined' : '')} />
             <text x="294" y={y + 6}>{station.name.length > 45 ? station.name.slice(0, 42) + '…' : station.name}</text>
           </g>

@@ -15,7 +15,7 @@ export const percent = (value: number) => `${integer(value)}%`
 
 export function FigureValue({ value, format = integer, kind }: { value: number | null; format?: (value: number) => string; kind: Provenance }) {
   const reduced = useReducedMotion()
-  const cursor = useMotionValue(value ?? 0)
+  const cursor = useMotionValue(0)
   const formatted = useTransform(cursor, format)
   useEffect(() => {
     if (value === null || reduced) {
@@ -66,6 +66,8 @@ export function NumericField({ label, value, limits, onChange, kind, unit }: {
 
 export function ScaleBar({ value, tone = 'green' }: { value: number; tone?: 'green' | 'sage' | 'tan' | 'alert' }) {
   const reduced = useReducedMotion()
-  return <span className="obs-scale" aria-hidden="true"><motion.span data-tone={tone} initial={false}
-    animate={{ scaleX: Math.min(1, Math.max(0, value)) }} transition={{ duration: reduced ? 0 : .55, ease: [.2, .8, .2, 1] }} /></span>
+  const fill = Math.min(1, Math.max(0, value))
+  return <motion.span className="obs-scale" aria-hidden="true" initial={reduced ? false : 'rest'} whileInView="shown" viewport={{ once: true, amount: .6 }}>
+    <motion.span data-tone={tone} variants={{ rest: { scaleX: 0 }, shown: { scaleX: fill } }} transition={{ duration: reduced ? 0 : 1.1, ease: [.2, .8, .2, 1] }} />
+  </motion.span>
 }

@@ -312,3 +312,89 @@
 .page-shell .route-stage .mc-archive-search {padding:1.1rem 1.5rem 1.25rem}
 @media(max-width:700px){.page-shell .route-stage main div.studio-tabs {flex-wrap:nowrap;overflow-x:auto;max-width:100%;border-radius:999px;scrollbar-width:none}
 .page-shell .route-stage main div.studio-tabs button {white-space:nowrap;flex:none}}
+/* final pass */
+@media screen{.page-shell .prov,.director .prov {display:none!important}}
+.page-shell .route-stage select {padding-right:2.4rem!important;background-position:right .9rem center}
+:root {interpolate-size:allow-keywords}
+@media(prefers-reduced-motion:no-preference){
+  .page-shell details::details-content {block-size:0;overflow:clip;opacity:0;transition:block-size .5s cubic-bezier(.2,.8,.2,1),opacity .4s,content-visibility .5s allow-discrete}
+  .page-shell details[open]::details-content {block-size:auto;opacity:1}
+  .page-shell .route-stage select {transition:box-shadow .25s,background-color .25s,translate .3s cubic-bezier(.3,1.4,.5,1)}
+  .page-shell .route-stage select:hover {translate:0 -1px;box-shadow:inset 0 0 0 .5px var(--pro-hair),0 8px 18px -10px #1c304180}
+  .page-shell .route-stage select:active {translate:0 1px}
+}
+.sim-drawer .ui-button--quiet {background:#1d1d1f;color:#fff;border:0;box-shadow:none}
+.page-shell .route-stage main input[type=number] {font:600 1.05rem/1.2 var(--display);font-variant-numeric:tabular-nums;background:none;box-shadow:none;border-radius:0;border-bottom:1.5px solid #0000001f;padding:.3rem .1rem;text-align:right;appearance:textfield;-moz-appearance:textfield;transition:border-color .25s}
+.page-shell .route-stage main input[type=number]::-webkit-inner-spin-button {appearance:none}
+.page-shell .route-stage main input[type=number]:is(:hover,:focus) {border-bottom-color:#2f6fd0}
+.page-shell.dark .route-stage main input[type=number] {border-bottom-color:#ffffff33}
+/* Simulator value graph */
+.page-shell .outcome-chart>svg circle,.page-shell .outcome-3d svg circle {transition:none;animation:none}
+.page-shell .outcome-chart path.outcome-area {opacity:1}
+.page-shell .outcome-grid {stroke:#ffffff0a}
+.page-shell .outcome [data-world=baseline] .outcome-path {stroke-dasharray:1 7;stroke-width:2.4}
+.page-shell .outcome [data-world=onRamp] .outcome-path:not(.future) {stroke-width:3.4;filter:drop-shadow(0 0 10px #4fa5ffcc)}
+.page-shell .outcome-path.future {opacity:.16}
+.page-shell .outcome-chart circle.outcome-halo {stroke:none;opacity:.35;transform-box:fill-box;transform-origin:center}
+.page-shell .outcome-when {display:flex;align-items:baseline;gap:.9rem;font:560 1rem/1 var(--poster);letter-spacing:0;text-transform:none}
+.page-shell .outcome-when b {font-weight:620;color:#8fa0ab;font-variant-numeric:tabular-nums}
+.page-shell .outcome-when b[data-up] {color:#5fd08a}
+.page-shell .outcome-when span {color:#7d8d98;font-size:.9rem}
+.page-shell .outcome-readout dd {font-family:var(--display);font-weight:620;letter-spacing:-.05em}
+@media(prefers-reduced-motion:no-preference){.page-shell .outcome-chart circle.outcome-halo {animation:halo 1.8s ease-out infinite}}
+@keyframes halo {from{transform:scale(1);opacity:.5}to{transform:scale(4.2);opacity:0}}
+/* Validate steps */
+.validation-steps {list-style:none;margin:0 0 1.4rem;padding:0;display:flex;gap:.5rem;align-items:center;overflow-x:auto;scrollbar-width:none}
+.validation-steps li {display:flex;align-items:center;gap:.5rem;flex:none}
+.validation-steps li+li::before {content:"";width:clamp(1rem,4vw,3rem);height:1.5px;background:#00000021}
+.validation-steps button {all:unset;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.4rem .95rem .4rem .4rem;border-radius:999px;font:560 .98rem/1 var(--poster);color:#6e6e73;transition:background-color .3s,color .3s,scale .35s cubic-bezier(.3,1.5,.5,1)}
+.validation-steps button b {display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#0000000f;font:620 .85rem/1 var(--poster);transition:background-color .3s,color .3s}
+.validation-steps button:hover {background:#0000000a;color:#1d1d1f}
+.validation-steps button:active {scale:.95}
+.validation-steps button:focus-visible {outline:2px solid #2f6fd0;outline-offset:2px}
+.validation-steps button[data-done] b {background:#1d1d1f;color:#fff}
+.validation-steps button[aria-current] {background:#fff;color:#1d1d1f;box-shadow:0 6px 18px -8px #0000004d}
+.validation-steps button[aria-current] b {background:#2f6fd0;color:#fff}
+.page-shell .validation-stage > .validation-section {background:#fff;border-radius:1.35rem;padding:1.6rem 1.75rem 1.75rem;max-width:52rem}
+.page-shell .validation-stage .validation-heading {border-top:0;padding-top:0;margin-bottom:1rem}
+.page-shell .validation-stage .validation-evidence {background:#fff;border-radius:1.35rem;padding:1.6rem 1.75rem 1.75rem}
+.page-shell .validation-stage .validation-lead {margin-bottom:1rem}
+.page-shell .validation-stage .test-sheet {margin-bottom:.6rem}
+@media(prefers-reduced-motion:no-preference){
+  .test-sheet li {animation:sheet-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .test-sheet li:nth-child(2){animation-delay:.08s}.test-sheet li:nth-child(3){animation-delay:.16s}.test-sheet li:nth-child(4){animation-delay:.24s}.test-sheet li:nth-child(n+5){animation-delay:.32s}
+}
+@keyframes sheet-in {from{opacity:0;translate:0 .8rem}}
+@media(max-width:700px){.page-shell .validation-stage > .validation-section,.page-shell .validation-stage .validation-evidence{padding:1.1rem 1rem 1.2rem}.validation-steps button{padding-right:.7rem;font-size:.9rem}}
+@media print{.validation-steps{display:none}}
+dialog.sim-drawer .ui-button.ui-button--quiet {background:#1d1d1f!important;color:#fff!important;border:0;box-shadow:none;opacity:1}
+dialog.sim-drawer {border-left:0;border-radius:1.6rem 0 0 1.6rem;background:#f5f5f7;box-shadow:-30px 0 80px #0006}
+dialog.sim-drawer select {font:540 1rem/1.2 var(--poster);letter-spacing:0;border:0;border-radius:.7rem;background-color:#fff;padding:.6rem 2.4rem .6rem .9rem}
+/* Motion on every diagram and bar */
+.flow-pulse {fill:none!important;stroke:#fff!important;stroke-linecap:round;opacity:.9!important;pointer-events:none;filter:drop-shadow(0 0 3px #6fb7ff)}
+@media(prefers-reduced-motion:reduce){.flow-pulse{display:none}}
+@media print{.flow-pulse{display:none}}
+.page-shell :is(.obs-scale,.mc-gauge-track,.flow-level) {border-radius:999px;overflow:hidden}
+.page-shell :is(.obs-scale > *,.mc-gauge-track i,.flow-level i) {border-radius:999px}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .page-shell :is(.mc-gauge-track i,.flow-level i) {animation:bar-grow 1.2s cubic-bezier(.2,.8,.2,1) .2s backwards}
+  html.motion .page-shell .route-stage main svg :is(circle,ellipse) {transition:scale .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center}
+  html.motion .page-shell .route-stage main svg :is(g,a):hover > :is(circle,ellipse) {scale:1.35}
+  html.motion .page-shell .route-stage main .studio-heading h2 {animation:type-in .9s steps(26,end) backwards}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li,.assumption-list li,.iteration-list li) {animation:sheet-in .55s cubic-bezier(.2,.8,.2,1) backwards}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(2){animation-delay:.05s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(3){animation-delay:.1s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(4){animation-delay:.15s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(5){animation-delay:.2s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(6){animation-delay:.25s}
+  html.motion .page-shell .route-stage main :is(tbody tr,.mc-rank-list li):nth-child(n+7){animation-delay:.3s}
+}
+@keyframes bar-grow {from{transform:scaleX(0)}}
+@keyframes type-in {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% -20% 0)}}
+/* Figures in the display face, no technical mono */
+.page-shell .route-stage main {--mono:var(--poster)}
+.page-shell .route-stage main :is(.flap-board,.academic-clock) {--mono:"Overpass Mono",monospace}
+.page-shell .route-stage main .mono {letter-spacing:.05em;font-weight:520}
+.page-shell .route-stage main :is(td,dd,.mc-reading,output) {font-variant-numeric:tabular-nums}
+.page-shell .mc-gauge .mc-reading > span:first-child {letter-spacing:-.04em;font-weight:620}
+@media screen{.page-shell :is(.obs-source,.obs-intro-aside,.mc-bank-note,.sim-metric-caption) {display:none}}

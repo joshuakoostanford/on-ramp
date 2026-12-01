@@ -118,10 +118,7 @@ export default function SimulatorPage() {
         <AcademicClock calendarMonth={calendarMonth} />
       </section>
       <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
-      <div className="sim-model-tools">
-        <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
-        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
-      </div>
+      <Outcomes month={month} histories={histories} seek={seek} change={button=>open('levers',button)} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
       <div className="sim-change-notes" aria-live="polite">
         {!departure && otherChanges.length > 0 && <p className="sim-change-current">
           <span className="mono">Scenario changes</span>{otherChanges.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}
@@ -133,8 +130,9 @@ export default function SimulatorPage() {
           cashPulse={current[world].sponsorEffects.filter(({ effective }) => effective > 0).map(({ id }) => id).join('.') || undefined} />)}
       </div>
       </details>
-      <Button variant="quiet" className="sim-verdict-jump" onClick={() => { stop(); requestSimulatorVerdict(); showVerdict() }}>Compare outcomes</Button>
-      <Outcomes month={month} histories={histories} seek={seek} change={button=>open('levers',button)} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
+      <div className="sim-model-tools">
+        <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
+      </div>
     </div>
     {drawer === 'assumptions' && <AssumptionsDrawer config={sim.config} finance={finance} campuses={inputs} close={close} />}
     {drawer === 'levers' && <LeverDrawer month={month} histories={histories} interventions={interventions} close={close} seek={seek} />}

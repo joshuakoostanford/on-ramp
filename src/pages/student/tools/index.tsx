@@ -59,9 +59,7 @@ export function Tools() {
     ? `Make a prototype for ${site.audience || 'the people named in the brief'}. Use this problem: ${problem || 'the problem in the brief'}. Show one action that helps reach this outcome: ${site.promise || 'test the idea'}. Use sample data.`.replace(/\.\./g, '.')
     : `For ${site.title || 'this project'}, help me ${next?.label.toLowerCase() || 'leave a useful handoff'}. Use this audience: ${site.audience || 'the people in my brief'}. Keep the first step small enough to try today.`
   return <section className="student-content studio-workspace tool-workspace">
-    <StudioHeading line="Tools / AI Tool Navigator" title="Tools for this stop." synthetic={Boolean(student.project.provenance)}>
-      <p>The route picks a tool for the work in front of you.</p>
-    </StudioHeading>
+    <StudioHeading line="AI Tool Navigator" title="Recommended tools" synthetic={Boolean(student.project.provenance)} />
     <div className="tools-control">
       <div className="tools-next"><span className="mono">Current milestone</span><FlapBoard text={next?.label ?? 'Route complete'} /></div>
       <div className="tools-controls-right">
@@ -69,8 +67,8 @@ export function Tools() {
         <label className="tools-switch"><input type="checkbox" role="switch" checked={studio.zeroDollar} onChange={(event) => setZeroDollar(event.target.checked)} /><span><strong>Zero-Dollar Build</strong><span className="mono">{studio.zeroDollar ? 'Free, offline route on' : 'Use free, offline tools'}</span></span></label>
       </div>
     </div>
-    {expired && <ServiceNotice kind="change">Simulated Lovable credits expired. <Prov kind="synthetic" /> {prototype ? `Prototype stop: ${prototype.label}.` : 'This route has already passed the prototype stop.'}</ServiceNotice>}
-    {!expired && restored && <ServiceNotice kind="restored">Simulated credits restored. The route reflects your available tools again. <Prov kind="synthetic" /></ServiceNotice>}
+    {expired && <ServiceNotice kind="change">Simulated Lovable credits expired. <Prov kind="synthetic" /> {prototype ? `Prototype stop: ${prototype.label}.` : 'Prototype already complete.'}</ServiceNotice>}
+    {!expired && restored && <ServiceNotice kind="restored">Simulated credits restored. <Prov kind="synthetic" /></ServiceNotice>}
     <div className="tools-content">
       <div className="studio-split tools-split">
       <StudioPanel title={picked.name} cue={kinds(picked)} dark>

@@ -60,17 +60,15 @@ export function Forward() {
     return () => { window.removeEventListener('keydown', stop); window.clearTimeout(timeout) }
   }, [animation])
   return <section className="student-content studio-workspace forward-workspace">
-    <StudioHeading line="Give Forward / Student Studio" title="One becomes many." synthetic={Boolean(student.project.provenance)}>
-      <p>Leave a place for the next student to start.</p>
-    </StudioHeading>
+    <StudioHeading line="Give Forward" title="One becomes many." synthetic={Boolean(student.project.provenance)} />
     <StudioPanel title={handoff ? 'Routes connected' : 'Route connection'} cue={<>{campus?.name ?? 'Student Studio'} <Prov kind="synthetic" /></>} dark>
       <Connection key={finish ? 'finished' : 'live'} name={student.profile.name} nextName={nextName} extended={Boolean(handoff)} launched={launched} built={hasPrototype} asked={hasProblem} skip={finish} />
       <div className="handoff-caption">
-        <p role="status">{handoff ? `${student.profile.name} joined as ${mentorRoles[handoff.role].name.toLowerCase()}. ${nextName} can start with a problem statement and a person to ask.` : launched ? 'Your route is ready to connect. Choose how you will help.' : 'Finish the launch stop to open a connection.'}</p>
+        <p role="status">{handoff ? `${student.profile.name} joined as ${mentorRoles[handoff.role].name.toLowerCase()}. Next student: ${nextName}.` : launched ? 'Choose a role below.' : 'Finish the launch checklist to help another student.'}</p>
         {animation && <Button className="handoff-skip" variant="quiet" onClick={() => { setFinish(true); setAnimation(false) }}>Skip animation</Button>}
       </div>
     </StudioPanel>
-    {handoff ? <div className="handoff-note"><p><strong>Starting task</strong> Help {nextName} write a problem in one sentence and find a person who has dealt with it. <Prov kind="synthetic" /></p><Button variant="quiet" to="/student/portfolio">See what you carried forward</Button></div> :
+    {handoff ? <div className="handoff-note"><p><strong>Starting task</strong> Help {nextName} write a problem in one sentence and find a person who has dealt with it. <Prov kind="synthetic" /></p><Button variant="quiet" to="/student/portfolio">Open portfolio</Button></div> :
       <div className="studio-split handoff-choices">
         <StudioPanel title="Choose how to help">
           <fieldset className="mentor-roles"><legend className="sr-only">Mentor role</legend>{Object.entries(mentorRoles).map(([value, item]) =>
@@ -78,8 +76,8 @@ export function Forward() {
         </StudioPanel>
         <StudioPanel title={`Next student / ${nextName}`} cue={<Prov kind="synthetic" />}>
           <div className="studio-block handoff-ready">
-            <div><Stop state={launched ? 'current' : 'upcoming'} /><p>{nextName} has arrived at the first stop. Help them write down a problem they can explore.</p></div>
-            {launched ? <Button onClick={() => { if (joinMentor(role, next?.id ?? 'rowan')) setAnimation(true) }}>Connect our routes</Button> : <Button to="/student/build?desk=launch">Open launch checklist</Button>}
+            <div><Stop state={launched ? 'current' : 'upcoming'} /><p>{nextName} needs a problem to work on.</p></div>
+            {launched ? <Button onClick={() => { if (joinMentor(role, next?.id ?? 'rowan')) setAnimation(true) }}>Take this role</Button> : <Button to="/student/build?desk=launch">Open launch checklist</Button>}
           </div>
         </StudioPanel>
       </div>}

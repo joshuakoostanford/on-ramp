@@ -83,7 +83,7 @@ export function generateSite(draft: SiteDraft, assemble = false, embedded = fals
   const subjectOptions = [...subjects, ...groups.map(({ subject }) => subject)]
   const campusOptions = [...campuses, ...groups.map(({ campus }) => campus)]
   const formatOptions = [...formats, ...groups.map(({ format }) => format)]
-  const filters = matching ? `<label>Shift ends after<input type="time" name="shift" aria-label="Shift end time"></label>
+  const filters = matching ? `<label>My shift ends at<input type="time" name="shift" aria-label="My shift ends at"></label>
     ${select('Subject', 'subject', subjectOptions, 'All subjects')}${select('Campus', 'campus', campusOptions, 'All campuses')}${select('Format', 'format', formatOptions, 'Any format')}`
     : select('Category', 'category', categories, 'All categories')
   const create = matching ? `<dialog aria-labelledby="create-title"><h2 id="create-title">Start a study group</h2><form>
@@ -98,14 +98,14 @@ export function generateSite(draft: SiteDraft, assemble = false, embedded = fals
 <title>${title}</title><style>@font-face{font-family:Overpass;src:url('${face}') format('woff2');font-weight:100 900;font-display:swap}:root{${themes[draft.theme]}}${css}</style></head>
 <body${assemble || embedded ? ` class="${[assemble && 'assemble', embedded && 'embedded'].filter(Boolean).join(' ')}"` : ''}>
 <header class="site-nav"><div class="wrap"><span class="brand"><b aria-hidden="true">${letter}</b>${title}</span><a class="micro" href="#board">${matching ? 'Group timetable' : 'Browse ' + labels.item} ↓</a></div></header>
-<main><section class="hero"><div class="wrap"><div class="hero-copy"><span class="micro">${matching ? 'The after-hours study line' : templateNames[draft.template]}</span><h1>${title}</h1>${promise ? `<p>${promise}</p>` : ''}</div>
+<main><section class="hero"><div class="wrap"><div class="hero-copy"><span class="micro">${matching ? 'Study groups after work' : templateNames[draft.template]}</span><h1>${title}</h1>${promise ? `<p>${promise}</p>` : ''}</div>
 <svg class="network" viewBox="0 0 306 232" aria-hidden="true"><path class="branch" pathLength="1" d="${upperPath}"/><path class="branch ignite" pathLength="1" d="${lowerPath}"/><path pathLength="1" d="${mainPath}"/><circle cx="16" cy="152" r="8"/><circle cx="88" cy="152" r="8"/><circle class="live" cx="288" cy="80" r="10"/><circle cx="280" cy="32" r="7"/><circle cx="288" cy="208" r="7"/>
 ${matching ? '<text x="16" y="181">SHIFT ENDS</text><text x="288" y="108" text-anchor="end">STUDY STARTS</text>' : ''}</svg></div></section>
 <section id="board" class="board wrap" aria-labelledby="board-title"><div class="board-head"><h2 id="board-title">${labels.heading}</h2><span class="micro">Sample data <span class="tag">${kind}</span></span></div>
 <div class="tools"><form id="filters" class="filters">${filters}${select('Show', 'mine', [labels.mine], 'All')}</form>
 ${matching ? '<button class="action" id="new-group" type="button">Start a group</button>' : ''}</div>
 <div class="meta micro"><p id="result" aria-live="polite"></p><p id="status" role="status"></p></div>
-<ul class="rows"></ul><p class="empty" hidden>${matching ? 'No groups fit these filters. Try another shift time or start a group.' : 'No listings match. Try another filter.'}</p></section></main>
+<ul class="rows"></ul><p class="empty" hidden>${matching ? 'No matching groups. Change a filter or start a group.' : 'No listings match. Try another filter.'}</p></section></main>
 ${create}<footer><div class="wrap">${audience ? `<p>Made for ${audience}</p>` : ''}<p class="micro">Offline prototype / Changes last until you reload</p></div></footer>
 <script type="application/json" id="site-data">${serializeInline({ matching, labels, groups: listings })}</script><script>${behavior}</script></body></html>`
 }

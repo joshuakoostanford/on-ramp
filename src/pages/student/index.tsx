@@ -50,7 +50,7 @@ export default function StudentStudio() {
       <Route path="validate" element={<Validate />} />
       <Route path="portfolio" element={<Portfolio />} />
       <Route path="give" element={<Forward />} />
-      <Route path="*" element={<RouteShell nested title="Stop not found" label="Student Studio" description="Choose a stop on the Student line." />} />
+      <Route path="*" element={<RouteShell nested title="Page not found" label="Student Studio" description="Choose a Student Studio tab above." />} />
     </Routes>
   </main>
 }

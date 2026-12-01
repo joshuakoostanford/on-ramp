@@ -30,8 +30,8 @@ export function Validate() {
   const experiment = priorities[0]
   const recordedKind = student.project.provenance ?? 'illustrative'
   return <section className="student-content studio-workspace validation-workspace">
-    <StudioHeading line="Validate / Validation Lab" title="Put it in someone’s hands." synthetic={Boolean(student.project.provenance)}>
-      <p>Watch what someone tries. Use what you see to decide what to change.</p>
+    <StudioHeading line="Validation Lab" title="Test your prototype" synthetic={Boolean(student.project.provenance)}>
+      <p>Ask someone to try one task without coaching.</p>
     </StudioHeading>
     <div className="studio-split validation-split">
       <div className="studio-stack">
@@ -61,7 +61,7 @@ export function Validate() {
             event.preventDefault()
             const saved = recordObservation({ text: note, theme, impact, origin })
             if (saved) setNote('')
-            setMessage(saved ? 'Feedback added to the test record.' : 'Write a new observation before saving.')
+            setMessage(saved ? 'Observation saved.' : 'Write a new observation before saving.')
           }}>
             <label>What did you observe?<textarea rows={3} value={note} required maxLength={720} onChange={(event) => setNote(event.target.value)} placeholder="Write what they did or said." /></label>
             <div className="studio-form-inline"><label>Theme<select value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>{themes.map((value) => <option key={value}>{value}</option>)}</select></label>
@@ -86,7 +86,7 @@ export function Validate() {
     {(studio.observations.length > 0 || studio.iterations.length > 0) && <div className="studio-split validation-history">
       <StudioPanel title="Feedback in priority order">
         <div className="studio-block">
-          <p className="studio-help">Priority is impact × confidence. Confidence counts distinct recorded notes up to the high rating. Simulation alone stays low.</p>
+          <p className="studio-help">Priority = impact × confidence. Confidence counts distinct recorded notes, from 1 to 3. Simulated notes alone score 1.</p>
           {priorities.length ? <ol className="validation-priority">{priorities.map((item) => <li key={item.theme}>
             <div className="validation-priority-label"><strong>{item.theme}</strong><span className="mono">{item.impact} × {item.confidence} = {item.score} <Prov kind={item.simulatedOnly ? 'synthetic' : recordedKind} /></span></div>
             {item.entries.map(({ id, text, origin }) => <p key={id}>{text} {origin === 'simulated' && <Prov kind="synthetic" />}</p>)}
@@ -95,7 +95,7 @@ export function Validate() {
       </StudioPanel>
       <StudioPanel title="Iteration timetable">
         <ol className="iteration-list">{studio.iterations.map((entry) => <li key={entry.number}><Stop state={entry === studio.iterations.at(-1) ? 'current' : 'done'} /><div><p className="mono">Version {entry.number} <Prov kind={recordedKind} /></p><strong>{entry.decision}</strong></div></li>)}</ol>
-        {!studio.iterations.length && <p className="studio-block">Save your first prototype to start the timetable.</p>}
+        {!studio.iterations.length && <p className="studio-block">Save a prototype in Build.</p>}
       </StudioPanel>
     </div>}
   </section>

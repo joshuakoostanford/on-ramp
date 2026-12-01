@@ -18,19 +18,19 @@ type Answers = Pick<StudentProfile, 'category' | 'goal' | 'experience' | 'minute
 const initial: Answers = { category: 'campus', goal: '', experience: 'none', minutesPerWeek: 60, device: 'phone', tools: [], hasIdea: false }
 const availableTools = tools.filter(({ id }) => ['lovable', 'replit', 'google-forms', 'google-sheets', 'figma', 'github-pages'].includes(id))
 const questions = [
-  { name: 'Your interests', prompt: 'What do you care about?', detail: 'Pick the topic you would spend an afternoon on.', options: interests.map(([value, label]) => ({ value, label })) },
-  { name: 'What to change', prompt: 'What would you change?', detail: 'Name something that should work better. It does not have to be an idea for a product yet.' },
-  { name: 'Experience', prompt: 'What have you built before?', detail: 'We will start with the tools you already know.', options: [
+  { name: 'Your interests', prompt: 'What do you care about?', detail: 'Choose one topic.', options: interests.map(([value, label]) => ({ value, label })) },
+  { name: 'What to change', prompt: 'What would you change?', detail: 'A problem is enough.' },
+  { name: 'Experience', prompt: 'What have you built before?', detail: 'This helps us pick your first task.', options: [
     { value: 'none', label: 'Nothing yet' }, { value: 'low', label: 'A form, site, or no-code project' }, { value: 'code', label: 'A project with code' },
   ] },
-  { name: 'Time each week', prompt: 'How much time can you set aside each week?', detail: 'Choose a week you actually have, not an ideal one.', options: [
+  { name: 'Time each week', prompt: 'How much time can you set aside each week?', detail: 'Use a typical week.', options: [
     { value: 15, label: '15 minutes' }, { value: 30, label: '30 minutes' }, { value: 60, label: '1 hour' }, { value: 120, label: '2 hours' },
   ] },
-  { name: 'Device access', prompt: 'What can you build on?', detail: 'We can plan around a shared computer or a phone.', options: [
+  { name: 'Device access', prompt: 'What can you build on?', detail: 'Choose the device you use most.', options: [
     { value: 'phone', label: 'My phone' }, { value: 'shared', label: 'A shared computer' }, { value: 'laptop', label: 'My own computer' },
   ] },
-  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select any you can sign in to, including any credits you can use. You can leave these blank.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
-  { name: 'First idea', prompt: 'Do you have an idea to try?', detail: 'You can start from your own idea or pick a problem in Radar.', options: [
+  { name: 'Available tools', prompt: 'Which tools can you use today?', detail: 'Select the tools you have access to, or skip this question.', options: availableTools.map(({ id, name }) => ({ value: id, label: name })) },
+  { name: 'First idea', prompt: 'Do you have an idea to try?', detail: 'Radar has ideas to try.', options: [
     { value: true, label: 'Yes, draw my route' }, { value: false, label: 'Not yet, take me to Radar' },
   ] },
 ]
@@ -88,7 +88,7 @@ export function Onboarding() {
   function advance() {
     if (step === 1) {
       const goal = answers.goal.trim()
-      if (!goal) { setError('Write a line or use the example below.'); return }
+      if (!goal) { setError('Describe one change or use the example.'); return }
       setAnswers({ ...answers, goal })
       setLog((previous) => [...previous.slice(0, step), goal])
     } else if (step === 5) {
@@ -129,7 +129,7 @@ export function Onboarding() {
 
   return <section className="onboarding">
     <div className="onboard-content">
-      <div className="onboard-meta mono"><span>Route intake</span><span>{String(step + 1).padStart(2, '0')} / {String(phases.length).padStart(2, '0')}</span></div>
+      <div className="onboard-meta mono"><span>Project setup</span><span>{String(step + 1).padStart(2, '0')} / {String(phases.length).padStart(2, '0')}</span></div>
       <AnimatePresence mode="wait">
         <motion.div key={step} className="onboard-question"
           initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -8 }}

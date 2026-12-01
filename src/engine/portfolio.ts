@@ -54,8 +54,8 @@ iframe{width:100%;height:570px;border:1px solid #abbba8;margin-top:8px}
 @media print{body{padding:0;background:white}main{box-shadow:none;padding:0;background:white}header{margin:0 0 18px;padding:0 0 12px;background:white;color:#0f1a13}iframe,header:after{display:none}}
 </style><body><main><header><p class="mono">ON-RAMP / Ticket ${brief ? 'BRF' : 'PORT'}-${cell(portfolio.name.replace(/[^a-z\d]/gi, '').slice(0, 12).toUpperCase() || 'PROJECT')} ${portfolio.provenance ? label(kind) : ''}</p>
 <h1>${cell(portfolio.name)}</h1><p>${cell(portfolio.author)} / ${brief ? 'Project brief' : 'Living portfolio'}</p></header>
-<h2>Original idea</h2><p>${cell(portfolio.originalIdea || 'No original idea recorded yet.')}</p>
-<h2>Project brief</h2>${table(['Field', 'Notes'], [['Problem', portfolio.problem], ['Audience', portfolio.audience], ['Value proposition', portfolio.promise], ['Validation plan', portfolio.plan], ['Pitch', portfolio.pitch]].filter(([, value]) => value.trim()).map(([field, value]) => [field, cell(value)]))}
+<h2>Original idea</h2><p>${cell(portfolio.originalIdea || 'No idea recorded yet.')}</p>
+<h2>Project brief</h2>${table(['Field', 'Notes'], [['Problem', portfolio.problem], ['Audience', portfolio.audience], ['Outcome', portfolio.promise], ['Validation plan', portfolio.plan], ['Pitch', portfolio.pitch]].filter(([, value]) => value.trim()).map(([field, value]) => [field, cell(value)]))}
 <h2>Iteration timetable</h2>${portfolio.iterations.length ? table(['Version', 'Decision'], portfolio.iterations.map((entry) => [`V${entry.number} ${label(kind)}`, cell(entry.decision)])) : '<p>No versions saved yet.</p>'}
 ${notes}${themes}${portfolio.skills.length ? `<h2>Skills demonstrated in the Studio</h2><p>${cell(portfolio.skills.join(' / '))}</p>` : ''}${artifact}</main></body></html>`
 }

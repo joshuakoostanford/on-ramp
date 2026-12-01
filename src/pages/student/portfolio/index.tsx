@@ -20,12 +20,12 @@ export function Portfolio() {
     useOnRamp.getState().emit('student.portfolio.exported', 'student', { ...projectPayload(student), format: brief ? 'brief-html' : 'portfolio-html' })
   }
   const kind = input.provenance ?? 'illustrative'
-  const fields = [['Problem', problem], ['Audience', site.audience], ['Approach', site.promise], ['Validation plan', plan], ['Pitch', pitch]].filter(([, text]) => text.trim())
+  const fields = [['Problem', problem], ['Audience', site.audience], ['Outcome', site.promise], ['Validation plan', plan], ['Pitch', pitch]].filter(([, text]) => text.trim())
   const number = `PORT/${student.project.id.toUpperCase()}`
   return <section className="student-content studio-workspace portfolio-workspace">
     <div className="portfolio-heading">
-      <StudioHeading line="Portfolio / Living Portfolio" title="Show what changed." synthetic={Boolean(input.provenance)}>
-        <p>Your saved work becomes a project record you can take with you.</p>
+      <StudioHeading line="Living Portfolio" title="Project record" synthetic={Boolean(input.provenance)}>
+        <p>The full portfolio includes your latest saved prototype.</p>
       </StudioHeading>
       <div className="studio-actions portfolio-actions"><Button onClick={() => exportDocument(false)}>Download portfolio ↓</Button><Button variant="quiet" onClick={() => exportDocument(true)}>Download printable brief ↓</Button></div>
     </div>
@@ -45,7 +45,7 @@ export function Portfolio() {
             <li><Stop state="done" /><div><span className="mono">Origin</span><p>Wrote the first idea.</p></div></li>
             {record.iterations.map((version) => <li key={version.number}><Stop state={version === record.iterations.at(-1) ? 'current' : 'done'} />
               <div><span className="mono">Version {version.number} / Day {version.day} <Prov kind={kind} /></span><p>{version.decision}</p></div></li>)}
-            {!record.iterations.length && <li><Stop state="upcoming" /><div><span className="mono">Prototype</span><p>Save a version in Build to continue this route.</p></div></li>}
+            {!record.iterations.length && <li><Stop state="upcoming" /><div><span className="mono">Prototype</span><p>Save your first version in Build.</p></div></li>}
           </ol>
         </StudioPanel>
         <StudioPanel title="What you learned">
@@ -53,13 +53,13 @@ export function Portfolio() {
             {record.observations.length ? <Timetable caption="Feedback log" headings={['Source', 'Observation']} rows={record.observations.map((entry) => [
               entry.origin === 'simulated' ? <>Simulated <Prov kind="synthetic" /></> : 'Recorded',
               entry.text,
-            ])} /> : <p>Observations from the Validation Lab will appear here.</p>}
+            ])} /> : <p>Log an observation in Validation Lab.</p>}
           </div>
         </StudioPanel>
       </div>
     </div>
     <div className="portfolio-artifact"><StudioPanel title="Latest saved prototype" cue={input.name}>
-      {record.artifact ? <iframe className="portfolio-preview" title="Portfolio prototype" sandbox="allow-scripts allow-forms" srcDoc={artifact} /> : <p className="studio-block">Build a prototype to include a working copy in the portfolio. <Button variant="quiet" to="/student/build">Open Build</Button></p>}
+      {record.artifact ? <iframe className="portfolio-preview" title="Portfolio prototype" sandbox="allow-scripts allow-forms" srcDoc={artifact} /> : <p className="studio-block">No prototype saved yet. <Button variant="quiet" to="/student/build">Open Build</Button></p>}
     </StudioPanel></div>
   </section>
 }

@@ -18,7 +18,7 @@ describe('standalone site generator', () => {
       const name = template as SiteTemplate
       const html = generateSite({ ...draft, template: name, listings: exampleListings(name) })
       expect(html).toContain(template === 'matching' ? 'name="shift"' : 'name="category"')
-      expect(html).toContain(template === 'matching' ? 'The after-hours study line' : templateNames[name])
+      expect(html).toContain(template === 'matching' ? 'Study groups after work' : templateNames[name])
       expect(html).toContain(`"add":"${action}"`)
     }
   })

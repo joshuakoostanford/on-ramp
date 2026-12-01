@@ -80,33 +80,31 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
   const updateSite = <K extends keyof SiteDraft,>(key: K, value: SiteDraft[K]) => setDraft((current) => ({ ...current, site: { ...current.site, [key]: value } }))
   function build() {
     if (!parseListings(draft.site.template, draft.site.listings).length) {
-      setMessage('Add a valid listing before saving this prototype.')
+      setMessage('Add one row in the format shown under Sample listings.')
       return
     }
     if (!savePrototype(draft, decision)) {
-      setMessage(latest ? 'Change the prototype and write what you changed.' : 'Add a problem, audience, project name, and value proposition.')
+      setMessage(latest ? 'Change the prototype and write what you changed.' : 'Fill in the problem, audience, outcome and site title.')
       return
     }
     setPreview(draft.site)
     if (!latest && !reduced) { setAssembly(true); setAssemblySkippable(true) }
     setDesk('Prototype')
     setDecision('')
-    setMessage(latest ? 'Iteration saved to the portfolio.' : 'Prototype ready. Try it in the preview.')
+    setMessage(latest ? 'Version saved to your portfolio.' : 'Prototype ready. Try it in the preview.')
   }
   return <section className="student-content studio-workspace build-workspace">
-    <StudioHeading line="Build / Idea-to-Reality Studio" title="From idea to site." synthetic={Boolean(student.project.provenance)}>
-      <p>Write what someone needs, then give them a first version to try.</p>
-    </StudioHeading>
+    <StudioHeading line="Idea-to-Reality Studio" title="Build your prototype" synthetic={Boolean(student.project.provenance)} />
     <div className="studio-tabs build-tabs" role="group" aria-label="Build stages">
       {desks.map((item) => <button key={item} type="button" aria-pressed={item === desk} onClick={() => { setDesk(item); setMessage('') }}><Stop state={item === desk ? 'current' : 'upcoming'} />{item}</button>)}
     </div>
     <div className="studio-split build-split">
-      <StudioPanel title={desk === 'Idea' ? 'Write the project brief' : desk === 'Prototype' ? 'Shape the prototype' : desk === 'Field test' ? 'Plan the first test' : 'Prepare to share'}>
+      <StudioPanel title={desk === 'Idea' ? 'Write the project brief' : desk === 'Prototype' ? 'Edit the prototype' : desk === 'Field test' ? 'Plan the first test' : 'Prepare to share'}>
         <div className="studio-form build-form">
           {desk === 'Idea' && <>
-            <label>Problem statement<textarea rows={2} value={draft.problem} onChange={(event) => updateBrief('problem', event.target.value)} maxLength={560} placeholder="What is hard for someone right now?" /></label>
-            <label>Target audience<input value={draft.site.audience} onChange={(event) => updateSite('audience', event.target.value)} maxLength={120} placeholder="Who deals with this?" /></label>
-            <label>Value proposition<textarea rows={2} value={draft.site.promise} onChange={(event) => updateSite('promise', event.target.value)} maxLength={250} placeholder="What should someone be able to do?" /></label>
+            <label>Problem<textarea rows={2} value={draft.problem} onChange={(event) => updateBrief('problem', event.target.value)} maxLength={560} placeholder="What is hard for someone right now?" /></label>
+            <label>Audience<input value={draft.site.audience} onChange={(event) => updateSite('audience', event.target.value)} maxLength={120} placeholder="Who deals with this?" /></label>
+            <label>Outcome<textarea rows={2} value={draft.site.promise} onChange={(event) => updateSite('promise', event.target.value)} maxLength={250} placeholder="What should someone be able to do?" /></label>
             <div className="studio-actions">{latest ? <Button onClick={() => setDesk('Prototype')}>Edit prototype</Button> : <Button onClick={build}>Build first prototype</Button>}
               <Button variant="quiet" onClick={() => { saveStudioBrief(draft); setMessage('Project brief saved.') }}>Save brief</Button></div>
           </>}
@@ -124,7 +122,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
             <div className="studio-actions">{!latest || changed ? <Button onClick={build}>{latest ? 'Save iteration' : 'Build first prototype'}</Button> : <Button onClick={() => setDesk('Field test')}>Plan field test</Button>}</div>
           </>}
           {desk === 'Field test' && <>
-            <div className="build-carry"><span className="mono">Outcome to test</span><p>{draft.site.promise || 'Write the value proposition to set a test outcome.'}</p></div>
+            <div className="build-carry"><span className="mono">Outcome to test</span><p>{draft.site.promise || 'Enter an outcome in the project brief.'}</p></div>
             <label>Validation plan<textarea rows={5} value={draft.plan} maxLength={840} onChange={(event) => updateBrief('plan', event.target.value)} placeholder="Name a task and what you will look for while someone tries it." /></label>
             <div className="studio-actions"><Button onClick={() => { saveStudioBrief(draft); setMessage('Validation plan saved.') }}>Save validation plan</Button><Button variant="quiet" to="/student/validate">Open Validation Lab</Button></div>
           </>}
@@ -136,7 +134,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
               return <label key={key} className="studio-checkbox"><input type="checkbox" checked={draft.checked.includes(step)} onChange={(event) => updateBrief('checked', event.target.checked ? [...draft.checked, step] : draft.checked.filter((item) => item !== step))} />{label}</label>
             })}</fieldset>
             <div className="studio-actions"><Button onClick={() => {
-              if (!saveLaunch(draft)) { saveStudioBrief(draft); setMessage('Draft saved. A saved prototype, validation, and pitch are needed to finish this stop.'); return }
+              if (!saveLaunch(draft)) { saveStudioBrief(draft); setMessage('Draft saved. To finish, save a prototype, log a test and add a pitch.'); return }
               setMessage(draft.checked.length === Object.keys(checklist).length ? 'Launch checklist complete. Give Forward is open.' : 'Pitch and checklist saved.')
             }}>Save launch checklist</Button>{student.routeProgress.completed.Launch && <Button variant="quiet" to="/student/give">Give Forward</Button>}</div>
           </>}
@@ -144,7 +142,7 @@ function BuildDesk({ student, studio, launch, firstBuildScene }: { student: AppS
         </div>
       </StudioPanel>
       <div className="build-preview">
-        <header className="build-preview-head"><div><span className="mono">{latest ? 'Live site / Offline' : 'Awaiting first build'}</span><h3>{text}</h3></div>
+        <header className="build-preview-head"><div><span className="mono">{latest ? 'Offline preview' : 'Awaiting first build'}</span><h3>{text}</h3></div>
           {latest && (assemblySkippable ? <Button variant="quiet" onClick={() => { setAssembly(false); setAssemblySkippable(false) }}>Skip animation</Button> : <Button variant="quiet" onClick={exportSite}>Download HTML ↓</Button>)}</header>
         {latest ? <motion.div className="build-viewport" initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0)' }} transition={{ duration: reduced ? 0 : .6, ease: [.2, .8, .2, 1] }}>
           <iframe title={`Live preview of ${text}`} srcDoc={sourceDocument} sandbox="allow-scripts allow-forms" />

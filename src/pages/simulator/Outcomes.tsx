@@ -3,6 +3,7 @@ import { academicDate, blockLabels, continuityVerdict, MAX_MONTH, RECENT_SERVICE
 import type { Snapshot, World } from '../../engine/simulator'
 import { Prov } from '../../ui/Prov'
 import { ResourceLedger, shortDate } from './Network'
+import { MonthLens } from './MonthLens'
 import './outcomes.css'
 
 const graduation = teamDepartures[teamDepartures.length - 1].month
@@ -46,7 +47,7 @@ export function Outcomes({month,histories,sponsor,seek,change}: {
             {month>=graduation&&<circle cx={x(month)} cy={y(w,month)} r="4.2"/>}</g>)}
           <path className="outcome-cursor" d={`M${x(month)} 4V153`}/>
         </svg>
-        <label className="outcome-scrub"><span className="sr-only">Comparison month</span><input type="range" min="0" max={MAX_MONTH} value={month} aria-valuetext={dateOf(month)} onChange={e=>seek(e.currentTarget.valueAsNumber)}/></label>
+        <MonthLens label="Comparison month" month={month} date={dateOf(month)} seek={seek}/>
         <div className="outcome-dates"><span>{dateOf(0)}</span><span>Graduation</span><span>{dateOf(MAX_MONTH)}</span></div>
       </div>
     </div>

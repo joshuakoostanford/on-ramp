@@ -24,7 +24,7 @@ try {
   }
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('onramp-v1')).state)
   await page.goto(app + '#/student')
-  await link(/Start my own route/).click()
+  await link(/Start my project/).click()
   await button(/Environment/).click()
   await page.getByLabel('What would you change?').fill('Repair or reuse supplies on campus.')
   await button(/^Next/).click()

@@ -159,6 +159,6 @@ export function Onboarding() {
         <Button to="/student" variant="quiet">Exit setup</Button>
       </footer>
     </div>
-    <RoutePreview count={step} log={log} />
+    {step > 0 && <details className="answers-receipt"><summary>Your answers</summary><RoutePreview count={step} log={log} /></details>}
   </section>
 }

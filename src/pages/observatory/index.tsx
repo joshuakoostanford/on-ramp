@@ -13,7 +13,7 @@ const links = [
 
 export default function ObservatoryPage() {
   return <main id="main-content" className="obs-studio">
-    <StudioBar code="O" title="Impact Observatory" links={[...links, ['/finance', 'Financial Lab']]} />
+    <StudioBar code="O" title="Impact Observatory" links={links} />
     <Routes>
       <Route index element={<Flow />} />
       <Route path="longitudinal" element={<Longitudinal />} />

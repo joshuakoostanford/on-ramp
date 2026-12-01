@@ -47,11 +47,6 @@
 .sim-horizon:hover, .sim-horizon[aria-pressed="true"] { color: var(--signal); }
 .sim-horizon[aria-pressed="true"] { border-color: var(--signal); }
 .sim-scrubber { grid-area: scrubber; position: relative; margin-top: .25rem; min-width: 0; }
-.sim-scrubber-rail { position: absolute; left: .36rem; right: .36rem; top: .43rem; height: .25rem; background: var(--alloy-40); pointer-events: none; }
-.sim-scrubber-rail span { display: block; width: 100%; height: 100%; background: var(--sage); transform-origin: left; transform: scaleX(var(--sim-elapsed)); transition: transform .2s var(--ease-out); }
-.sim-scrubber input { appearance: none; position: relative; display: block; width: 100%; height: 1.1rem; margin: 0; background: transparent; cursor: ew-resize; }
-.sim-scrubber input::-webkit-slider-thumb { appearance: none; width: .75rem; height: .88rem; background: var(--signal); border: 2px solid var(--ink); border-radius: 0; }
-.sim-scrubber input::-moz-range-thumb { width: .55rem; height: .68rem; background: var(--signal); border: 2px solid var(--ink); border-radius: 0; }
 .sim-graduation-marks { position: relative; height: 1.55rem; margin-inline: .375rem; }
 .sim-graduation-marks button {
   position: absolute; padding: .18rem 0 0; white-space: nowrap; color: var(--sim-muted); background: transparent; border: 0;
@@ -212,7 +207,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sim-current-service .sim-cash-signal { animation: none; }
   .sim-track-pulse { display: none; }
-  .sim-track, .sim-scrubber-rail span { transition: none; }
+  .sim-track { transition: none; }
 }
 @media (max-height: 800px) {
   .sim-page .sign-band { padding-block: .65rem .58rem; }

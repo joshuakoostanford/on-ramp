@@ -49,7 +49,7 @@ export function Flow() {
       <label className="mono">Campus <select value={campus ?? ''} onChange={(event) => selectCampus(useOnRamp.getState(), event.currentTarget.value || null)}>
         <option value="">All demo campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
-      <span className="obs-strip-key mono">Line weight = participation <Prov kind="synthetic" /></span>
+      <span className="obs-strip-key mono"><span>Line weight = participation</span><Prov kind="synthetic" /></span>
     </div>
     <figure className="obs-flow" aria-label="Synthetic cohort participation at successive stages">
       <div className="obs-flow-chart">
@@ -76,6 +76,7 @@ export function Flow() {
           if (stageFile.current) stageFile.current.open = true
         }}>
           <span className="obs-flow-name">{label}</span>
+          <span className="flow-level" aria-hidden="true"><i style={{ transform: `scaleX(${flow[i].count / base})` }}/></span>
           <FigureValue value={flow[i].count} kind="synthetic" />
         </button>)}</div>
       </div>

@@ -9,7 +9,7 @@ const links = [['/finance', 'Annual model'], ['/finance/stress', 'Stress test']]
 
 export default function FinancePage() {
   return <main id="main-content" className="obs-studio finance-studio">
-    <StudioBar code="O" title="Financial Sustainability Lab" links={[...links, ['/observatory', 'Impact Observatory']]} />
+    <StudioBar code="O" title="Financial Lab" links={links} />
     <Routes>
       <Route index element={<Budget />} />
       <Route path="stress" element={<Stress />} />

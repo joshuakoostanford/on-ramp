@@ -2,6 +2,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { RouteShell } from '../RouteShell'
 import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
+import { OpticalPass } from '../../ui/OpticalPass'
 import { useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
@@ -27,16 +28,24 @@ const stations = [
 ]
 
 export default function StudentStudio() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const id = useOnRamp((state) => state.student.profile.id)
+  const fresh = useOnRamp(s => s.student.profile.id === 'maya' && !s.savedRoutes.length && !s.events.some(e => e.source === 'student' || e.type === 'demo.act.opened'))
   const setup = pathname.endsWith('/start')
   const home = /^\/student\/?$/.test(pathname)
+  const entry = home && fresh && !new URLSearchParams(search).has('student')
   return <main id="main-content" className="student-studio">
-    {!setup && <StudioBar code="S" title="Student Studio" links={stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
-      {home && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my own route' : 'New route'}</Button>}
-    </StudioBar>}
+    <StudioBar code="S" title="Student Studio" links={setup || entry ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
+      {home && !entry && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my own route' : 'New route'}</Button>}
+    </StudioBar>
     <Routes>
-      <Route index element={<RouteHome />} />
+      <Route index element={entry ? <section className="student-entry">
+        <div className="entry-copy"><h2>Build your<br/>first project.</h2>
+          <div className="entry-actions"><Button to="/student/start">Start my project <span aria-hidden="true">→</span></Button>
+            <button type="button" onClick={()=>useOnRamp.getState().emit('student.example.opened','student')}>Open Maya’s example</button></div>
+        </div>
+        <OpticalPass/>
+      </section> : <RouteHome />} />
       <Route path="start" element={<Onboarding />} />
       <Route path="radar" element={<Radar />} />
       <Route path="momentum" element={<Momentum />} />

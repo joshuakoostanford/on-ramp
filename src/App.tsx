@@ -28,7 +28,7 @@ function EnvironmentRoutes() {
 
   return (
     <div className={`page-shell ${environment?.paper ? 'paper' : 'dark'}`}>
-      {!['/', '/launch','/film'].includes(pathname) && <LineNav />}
+      {pathname !== '/' && (!environment || environment.path === '/present') && <LineNav />}
       <div className="route-stage">
         <LineWipe code={routeCode(pathname)} key={pathname} />
         <Routes>

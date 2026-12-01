@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 
 export const workspaces = [
-  { slug: 'student', short: 'Student', title: 'Student Studio' },
-  { slug: 'campus', short: 'Campus', title: 'Campus Studio' },
-  { slug: 'mission', short: 'Mission', title: 'NGF Mission Control' },
-  { slug: 'observatory', short: 'Impact', title: 'Impact Observatory' },
-  { slug: 'finance', short: 'Finance', title: 'Financial Sustainability Lab' },
-  { slug: 'simulator', short: 'Simulator', title: 'Continuity Simulator' },
+  { slug: 'student', short: 'Student', title: 'Student Studio', action: 'Build a project' },
+  { slug: 'campus', short: 'Campus', title: 'Campus Studio', action: 'Run a workshop' },
+  { slug: 'mission', short: 'Mission', title: 'NGF Mission Control', action: 'Coordinate campuses' },
+  { slug: 'observatory', short: 'Impact', title: 'Impact Observatory', action: 'Track participation' },
+  { slug: 'finance', short: 'Finance', title: 'Financial Lab', action: 'Budget the year' },
+  { slug: 'simulator', short: 'Simulator', title: 'Continuity Simulator', action: 'Test a handoff' },
 ] as const
 
 export function BrandLink() {

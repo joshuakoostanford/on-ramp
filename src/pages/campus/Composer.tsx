@@ -30,6 +30,7 @@ export function Composer() {
   const [selected, setSelected] = useState<string | null>(null)
   const briefFold = useRef<HTMLDetailsElement>(null)
   const libraryFold = useRef<HTMLDetailsElement>(null)
+  const timetable = useRef<HTMLDetailsElement>(null)
   const [libraryId, setLibraryId] = useState<WorkshopModuleId | ''>('')
   const timeline = workshopTimeline(program.modules)
   const module = timeline.find((stop) => stop.id === selected) ?? timeline[0]
@@ -56,6 +57,7 @@ export function Composer() {
     const next = addWorkshopModule(program, libraryId)
     if (next === program) return
     setSelected(libraryId)
+    if (timetable.current) timetable.current.open = true
     setLibraryId('')
     save(next, 'campus.workshop.modules.changed', 'added')
     if (libraryFold.current) libraryFold.current.open = false
@@ -100,6 +102,8 @@ export function Composer() {
             if (restored) setBrief(restored.brief)
           }}>Undo</Button>
         </div>}
+      <details className="studio-fold timetable-roll" ref={timetable}>
+        <summary><span>Timetable · {timeline.length} stops</span><span className="score-miniature" aria-hidden="true">{timeline.map(item=><i key={item.id} style={{flex:item.minutes}}/>)}</span></summary>
       <ol className="composer-score" aria-label="Program timetable">
         {timeline.map(item => <li key={item.id}>
           <button type="button" aria-expanded={selected === item.id} aria-controls={'edit-' + item.id}
@@ -128,6 +132,7 @@ export function Composer() {
           </div>
         </li>)}
       </ol>
+      </details>
       <details ref={libraryFold} className="studio-fold"><summary>Add a module</summary>
             <div className="campus-inline composer-library">
               <label>Module library<select value={libraryId} onChange={(event) => setLibraryId(event.target.value as WorkshopModuleId | '')}>

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { RouteBullet } from '../ui/RouteBullet'
+import { BrandLink } from '../ui/Workspaces'
+import { IndexMenu } from '../ui/IndexMenu'
 import type { RouteCode } from '../ui/RouteBullet'
 import './studio-focus.css'
 
@@ -12,6 +13,7 @@ export function StudioBar({ code, title, links, children }: {
 }) {
   const menu = useRef<HTMLDetailsElement>(null)
   const { pathname } = useLocation()
+  const current = links?.find(([to]) => to.split('?')[0] === pathname.replace(/\/$/, ''))?.[1]
   useEffect(() => {
     const el = menu.current
     if (!el) return
@@ -23,8 +25,8 @@ export function StudioBar({ code, title, links, children }: {
     return () => document.removeEventListener('pointerdown', outside)
   }, [pathname])
 
-  return <header className="studio-bar">
-    <h1><RouteBullet code={code} />{title}</h1>
+  return <header className="studio-bar" data-code={code}>
+    <div className="studio-identity"><BrandLink/><h1>{title}</h1></div>
     <div className="studio-bar-tools">
       {children}
       {links && <details ref={menu} className="studio-stops" onKeyDown={event => {
@@ -35,11 +37,12 @@ export function StudioBar({ code, title, links, children }: {
       }} onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
       }}>
-        <summary>Stations</summary>
+        <summary aria-label={`Change view: ${current ?? title}`}>{current ?? 'Views'}</summary>
         <nav aria-label={title + ' stations'}>
           {links.map(([path, label]) => <NavLink key={path} to={path} end onClick={() => { if (menu.current) menu.current.open = false }}>{label}</NavLink>)}
         </nav>
       </details>}
+      <IndexMenu label="Workspaces"/>
     </div>
   </header>
 }

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useOnRamp } from '../state/store'
 import { Prov } from './Prov'
 
@@ -8,7 +7,7 @@ export function Notebook(){
   const events=useOnRamp(s=>s.events),clock=useOnRamp(s=>s.clock.simDay)
   const [confirm,setConfirm]=useState(false),[notice,setNotice]=useState('')
   return <>
-    <footer className="local-foot"><span>On-Ramp <b>/</b> Next Generation Founders</span><nav aria-label="Workspace tools"><Link to="/finance">Financial Lab</Link><Link to="/launch">Launch theatre</Link><button onClick={()=>{setNotice('');setConfirm(false);dialog.current?.showModal()}}>Local notebook　↗</button></nav></footer>
+    <footer className="local-foot"><span>Next Generation Founders</span><button onClick={()=>{setNotice('');setConfirm(false);dialog.current?.showModal()}}>Local notebook　↗</button></footer>
     <dialog ref={dialog} className="local-book paper" aria-labelledby="notebook-title"><div className="book-header"><span className="mono">Device copy　/　Day {clock}</span><button autoFocus onClick={()=>dialog.current?.close()}>Close　×</button></div>
       <h2 id="notebook-title">Local notebook</h2><p>Your work stays in this browser. Export it before clearing site data.</p>
       <div className="book-actions"><button onClick={()=>{useOnRamp.getState().exportState();setNotice('Workspace download started.')}}>Export workspace JSON　↓</button><button onClick={()=>setConfirm(true)}>Reset to demo data</button></div>

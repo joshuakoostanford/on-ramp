@@ -5,6 +5,7 @@ import './styles/global.css'
 import './ui/ui.css'
 import './ui/system.css'
 import { App } from './App'
+import './styles/optics.css'
 import { WorkspaceRecovery } from './ui/WorkspaceRecovery'
 
 const root = document.getElementById('root')

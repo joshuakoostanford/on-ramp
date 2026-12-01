@@ -12,6 +12,7 @@ import { diagramPath, octilinear } from '../../ui/diagram'
 import type { DiagramPoint } from '../../ui/diagram'
 import { FlapBoard } from '../../ui/FlapBoard'
 import { Prov } from '../../ui/Prov'
+import { LensSwitch } from '../../ui/LensSwitch'
 import type { Provenance } from '../../ui/Prov'
 import { ConsoleHeading, Reading } from './Console'
 
@@ -173,15 +174,13 @@ export function Network() {
     <ConsoleHeading title="Living campus network" />
     <div className="mc-signal-box">
       <div className="mc-map-head">
-        <div className="mc-switches" role="group" aria-label="Network view">
-          {modes.map((view) => <button type="button" key={view} aria-pressed={mode === view} onClick={() => {
+        <LensSwitch label="Network view" values={modes} value={mode} onChange={view => {
             if (view === mode) return
             setMode(view)
             setPulse(undefined)
             setArrival(undefined)
             emit('mission.network.viewed', 'mission', { view })
-          }}>{view}</button>)}
-        </div>
+          }}/>
         <button type="button" className="mc-campus-file" id="campus-file-toggle" aria-expanded={inspect} onClick={() => setInspect(!inspect)}>{selected.name} record</button>
         <span className="mono mc-map-id">{stageLabels[mode]} <Prov kind="illustrative" /></span>
       </div>

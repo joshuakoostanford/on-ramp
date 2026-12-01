@@ -5,6 +5,7 @@ import { planRoute, projectTemplates } from '../../engine/routeEngine'
 import { changeTime, logRouteAction, reopenRoute, toggleBlocker } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
+import { LensSwitch } from '../../ui/LensSwitch'
 import { Prov } from '../../ui/Prov'
 import { Ripple } from '../../ui/Ripple'
 import { ServiceNotice } from '../../ui/ServiceNotice'
@@ -61,9 +62,9 @@ export function RouteHome() {
       <div className="dispatch-board">
         <div className="dispatch-meta">
           <p className="mono">{student.project.name} {student.profile.provenance && <Prov kind={student.profile.provenance} />}</p>
-          <fieldset className="dispatch-time"><legend>Time available</legend>
-            {timeBlocks.map(minutes => <button key={minutes} type="button" aria-pressed={minutes === student.minutesAvailable} onClick={() => changeTime(minutes)}>{minutes} min</button>)}
-          </fieldset>
+          <div className="dispatch-duration"><span>Time available</span>
+            <LensSwitch label="Time available" values={timeBlocks} value={student.minutesAvailable} onChange={changeTime} format={m=>`${m} min`}/>
+          </div>
         </div>
         <div className="dispatch-cue">
           <p className="mono">{action ? `Next step · ${action.minutes} min` : 'All steps finished'}</p>

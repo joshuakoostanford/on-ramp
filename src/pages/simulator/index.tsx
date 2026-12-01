@@ -102,10 +102,7 @@ export default function SimulatorPage() {
   }
 
   return <main id="main-content" className="sim-page" data-departure={departure}>
-    <StudioBar code="X" title="Continuity Simulator">
-        <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
-        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
-    </StudioBar>
+    <StudioBar code="X" title="Continuity Simulator"/>
     <div className="sim-frame">
       <section className="sim-brief" aria-label="Scenario date">
         <div className="sim-brief-copy">
@@ -121,6 +118,10 @@ export default function SimulatorPage() {
         <AcademicClock calendarMonth={calendarMonth} />
       </section>
       <Timeline month={month} playing={playing} seek={seek} toggle={toggle} />
+      <div className="sim-model-tools">
+        <Button variant="quiet" onClick={(event) => open('assumptions', event.currentTarget)} aria-haspopup="dialog">Assumptions</Button>
+        <Button variant="quiet" onClick={(event) => open('levers', event.currentTarget)} aria-haspopup="dialog">Change the scenario</Button>
+      </div>
       <div className="sim-change-notes" aria-live="polite">
         {!departure && otherChanges.length > 0 && <p className="sim-change-current">
           <span className="mono">Scenario changes</span>{otherChanges.map(({ kind }) => leverDefinitions[kind].label).join(' / ')}

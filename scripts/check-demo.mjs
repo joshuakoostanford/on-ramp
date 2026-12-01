@@ -18,6 +18,10 @@ try {
   const original=()=>page.evaluate(()=>localStorage.getItem('onramp-v1'))
 
   await open('/student')
+  await page.getByRole('button',{name:'Open Maya’s example'}).click()
+  assert.match(await page.locator('.dispatch-meta').innerText(),/NightShift\s+synthetic/i)
+  await page.reload()
+  await page.getByRole('group',{name:'Time available'}).waitFor()
   await page.getByRole('button',{name:/^5\s*min$/i}).click()
   const saved=await original()
   assert.equal(JSON.parse(saved).state.student.minutesAvailable,5)

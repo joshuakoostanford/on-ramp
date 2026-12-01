@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import {
   academicDate, horizons, infrastructureFields, leverDefinitions, MAX_MONTH, resolveAssumptions,
   sharedFields, teamDepartures, worldIds, worldNames,
@@ -12,6 +12,7 @@ import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
 import { annualDollars, shortDate } from './Network'
+import { MonthLens } from './MonthLens'
 
 const dateOf = (month: number) => shortDate.format(academicDate(month).date)
 const targetName = (target: Intervention['target']) => target === 'both' ? 'Both scenarios' : worldNames[target]
@@ -30,15 +31,13 @@ export function Timeline({ month, playing, seek, toggle }: {
         {horizons.map(stop => <option key={stop.month} value={stop.month}>{stop.label}</option>)}
       </select>
     </label>
-    <div className="sim-scrubber" style={{ '--sim-elapsed': month / MAX_MONTH } as CSSProperties}>
-      <div className="sim-scrubber-rail" aria-hidden="true"><span /></div>
-      <input type="range" min="0" max={MAX_MONTH} step="1" value={month}
-        aria-label="Simulation month" aria-valuetext={dateOf(month)} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
+    <div className="sim-scrubber">
+      <MonthLens label="Simulation month" month={month} date={dateOf(month)} seek={seek}/>
       <div className="sim-graduation-marks">
         {teamDepartures.map(({ month: stop, people }) => <button type="button" key={stop} onClick={() => seek(stop)}
           aria-current={month === stop ? 'date' : undefined}
           className={`mono${month >= stop ? ' sim-graduation-passed' : ''}`} style={{ left: `${stop / MAX_MONTH * 100}%` }}>
-          {people.length === 1 ? 'John graduates' : 'Team graduates'} · {dateOf(stop)}
+          {people.length === 1 ? 'John graduates' : 'Team graduates'}<span> · {dateOf(stop)}</span>
         </button>)}
       </div>
     </div>

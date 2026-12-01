@@ -16,7 +16,7 @@ export default function FinancePage() {
     <Routes>
       <Route index element={<Budget />} />
       <Route path="stress" element={<Stress />} />
-      <Route path="*" element={<RouteShell nested title="Stop not found" label="Financial Lab" description="Choose a stop on the Operating line." />} />
+      <Route path="*" element={<RouteShell nested title="Page not found" label="Financial Lab" description="Choose Annual model or Stress test above." />} />
     </Routes>
   </main>
 }

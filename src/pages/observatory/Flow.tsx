@@ -45,8 +45,8 @@ export function Flow() {
     emit('observatory.stage.inspected', 'observatory', { stage: stages[i].label, campusId: campus })
   }
   return <section className="obs-content">
-    <Intro index="Impact flow / workshop to mentorship" title="After the workshop">
-      <p>Attendance is the first stop. Follow a synthetic cohort to see who builds again and where support could help.</p>
+    <Intro index="Impact flow" title="After the workshop">
+      <p>Choose a stage to see how many demo students reached it.</p>
     </Intro>
     <div className="obs-strip">
       <label className="mono">Cohort scope <select value={campus ?? ''} onChange={(event) => selectCampus(useOnRamp.getState(), event.currentTarget.value || null)}>
@@ -76,14 +76,14 @@ export function Flow() {
           <FigureValue value={flow[i].count} kind="synthetic" />
         </button>)}</div>
       </div>
-      <figcaption className="obs-flow-key mono">{flow[0].count ? <><span><i /> Reached the stop</span><span><i /> Did not reach the next stop</span></> : <span>No demo participants at this campus</span>}</figcaption>
+      <figcaption className="obs-flow-key mono">{flow[0].count ? <><span><i /> Reached this stage</span><span><i /> Did not reach the next stage</span></> : <span>No demo participants at this campus</span>}</figcaption>
     </figure>
     <div className="obs-flow-detail" aria-live="polite">
-      <div className="obs-detail-title"><p className="mono"><Stop state="current" /> Selected stop</p><h3>{stages[selected].label}</h3><p>{stages[selected].definition}</p></div>
+      <div className="obs-detail-title"><p className="mono"><Stop state="current" /> Selected stage</p><h3>{stages[selected].label}</h3><p>{stages[selected].definition}</p></div>
       <dl className="obs-detail-data">
-        <div><dt>{selected ? 'At previous stop' : 'Attendance base'}</dt><dd><FigureValue value={here.denominator} kind="synthetic" /></dd></div>
-        <div><dt>{selected ? 'Made this stop' : 'Portion of base'}</dt><dd><FigureValue value={here.conversion === null ? null : here.conversion * 100} format={percent} kind="synthetic" /></dd></div>
-        <div><dt>Did not reach this stop</dt><dd><FigureValue value={selected ? here.drop : null} kind="synthetic" /></dd></div>
+        <div><dt>{selected ? 'At previous stage' : 'Attendance base'}</dt><dd><FigureValue value={here.denominator} kind="synthetic" /></dd></div>
+        <div><dt>{selected ? 'Reached this stage' : 'Portion of base'}</dt><dd><FigureValue value={here.conversion === null ? null : here.conversion * 100} format={percent} kind="synthetic" /></dd></div>
+        <div><dt>Did not reach this stage</dt><dd><FigureValue value={selected ? here.drop : null} kind="synthetic" /></dd></div>
       </dl>
       <div className="obs-detail-action"><p className="mono">Intervention</p><p>{stages[selected].intervention}</p></div>
     </div>
@@ -92,6 +92,6 @@ export function Flow() {
       <p>Modeled continuation capacity: <FigureValue value={effects.continuationCapacity} kind="illustrative" /> builders. The synthetic cohort above does not change when assumptions change.</p>
     </aside>}
     <div className="obs-source"><Ripple match={(event) => event.source === 'student' && event.type === 'student.milestone.completed'} />
-      Workshop attendance and progression here are synthetic examples plus demo cohort records. They are not NGF outcome counts.</div>
+      Counts combine synthetic examples and demo cohort records. NGF outcomes are unmeasured here.</div>
   </section>
 }

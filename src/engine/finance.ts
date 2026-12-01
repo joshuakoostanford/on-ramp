@@ -15,11 +15,11 @@ export const normalizeInput = (key: FinanceInput, value: number) =>
   Number.isFinite(value) ? Math.round(Math.max(inputLimits[key][0], Math.min(inputLimits[key][1], value))) : financeDefaults[key]
 
 export const shockOptions = [
-  { id: 'sponsor', label: 'Sponsor withdraws', recovery: 'Run fewer workshops', loss: 'Corporate cash drops out of the projection.', tradeoff: 'Reduce the booking plan by one quarter. There are fewer seats and less travel to pay for.' },
-  { id: 'leader', label: 'Campus lead graduates', recovery: 'Use a shared handover', loss: 'Until a new lead is prepared, the campus line loses booking capacity.', tradeoff: 'Restore most bookings through a shared lead. Pay for a staff handover.' },
+  { id: 'sponsor', label: 'Sponsor withdraws', recovery: 'Run fewer workshops', loss: 'Corporate cash drops out of the projection.', tradeoff: 'Cut planned workshops by a quarter. This reduces seats and travel costs.' },
+  { id: 'leader', label: 'Campus lead graduates', recovery: 'Use a shared handover', loss: 'Fewer workshops can run until another lead is ready.', tradeoff: 'Restore most bookings through a shared lead. Pay for a staff handover.' },
   { id: 'credits', label: 'AI credits disappear', recovery: 'Use paper and free tools', loss: 'Credit-backed builds lose their tool allocation. Cash does not change.', tradeoff: 'Keep a no-credit build route, with fewer students expected to continue than with full credits.' },
-  { id: 'volunteers', label: 'Volunteer hours drop', recovery: 'Pay for facilitation', loss: 'Fewer facilitators are available to run booked sessions.', tradeoff: 'Buy back some delivery hours. These come out of the cash budget.' },
-  { id: 'demand', label: 'Student demand spikes', recovery: 'Open more seats', loss: 'More students ask for a place. The schedule does not change on its own.', tradeoff: 'Batch larger workshops. Extra supplies cost cash, and mentoring stays capped.' },
+  { id: 'volunteers', label: 'Volunteer hours drop', recovery: 'Pay for facilitation', loss: 'Fewer facilitators are available to run booked sessions.', tradeoff: 'Pay facilitators from the cash budget.' },
+  { id: 'demand', label: 'Student demand spikes', recovery: 'Open more seats', loss: 'More students ask for a place. The schedule does not change on its own.', tradeoff: 'Add seats to each workshop. Supplies cost more. Mentor hours stay fixed.' },
   { id: 'expansion', label: 'Network expands', recovery: 'Phase the rollout', loss: 'New campuses add bookings, staffing and infrastructure needs.', tradeoff: 'Open one new campus first. Delay the other campuses to stay below the network cost tier where possible.' },
 ] as const
 export type ShockId = typeof shockOptions[number]['id']

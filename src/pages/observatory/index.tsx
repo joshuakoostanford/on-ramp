@@ -22,7 +22,7 @@ export default function ObservatoryPage() {
       <Route path="longitudinal" element={<Longitudinal />} />
       <Route path="theory" element={<Theory />} />
       <Route path="multiplier" element={<Multiplier />} />
-      <Route path="*" element={<RouteShell nested title="Stop not found" label="Impact Observatory" description="Choose a stop on the Evidence line." />} />
+      <Route path="*" element={<RouteShell nested title="Page not found" label="Impact Observatory" description="Choose an Impact Observatory tab above." />} />
     </Routes>
   </main>
 }

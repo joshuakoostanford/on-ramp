@@ -14,12 +14,12 @@ import { FigureValue, Intro, NumericField, Readout, ScaleBar, dollarRate } from 
 
 export function Longitudinal() {
   return <section className="obs-content">
-    <Intro index="Longitudinal impact / measurement ledger" title="Look past the room">
-      <p>Track what students do after a workshop. Keep documented history, example records and proposed targets in separate columns.</p>
+    <Intro index="Longitudinal impact" title="Student follow-up">
+      <p>Compare example outcomes with proposed targets.</p>
     </Intro>
     <aside className="obs-evidence">
       <p className="mono">Documented history <Prov kind="documented" /></p>
-      <p>Menlo and Foothill hosted workshops. Foothill invited NGF back. No longitudinal cohort results are documented in the project sources.</p>
+      <p>Menlo and Foothill hosted workshops. Foothill invited NGF back. The project records contain no long-term cohort results.</p>
     </aside>
     <table className="obs-ledger obs-longitudinal">
       <caption className="sr-only">Synthetic outcome examples and projected targets</caption>
@@ -45,8 +45,8 @@ export function Theory() {
   const active = theory[focus]
   const muted = !counts[focus]
   return <section className="obs-content">
-    <Intro index="Theory of change / dependency diagram" title="Test the weakest link">
-      <p>Break a connection to see what stops downstream. The numbers illustrate dependencies; they are not estimates of impact.</p>
+    <Intro index="Theory of change" title="Test a dependency">
+      <p>Interrupt a link to see which stages depend on it. The counts illustrate dependencies, not measured impact.</p>
     </Intro>
     <div className="obs-strip"><span className="mono">Select a link to interrupt or restore</span><span className="obs-strip-key mono">Modeled units <Prov kind="illustrative" /></span></div>
     <div className="obs-theory" aria-label="Theory of change dependencies">
@@ -94,19 +94,19 @@ export function Multiplier() {
   const model = modelMultiplier(inputs)
   const reduced = useReducedMotion()
   return <section className="obs-content">
-    <Intro index="Impact multiplier / peer capacity" title="A mentor has limits">
-      <p>One builder can help the next. Time, kits and people to host workshops determine how far that support reaches in a single cycle.</p>
+    <Intro index="Impact multiplier" title="Mentoring capacity">
+      <p>Estimate how many builders your mentors can support this cycle.</p>
     </Intro>
     <div className="obs-model-split">
       <section className="obs-controls" aria-label="Multiplier assumptions">
         <div className="obs-strip"><span className="mono">Set the assumptions</span><Prov kind="illustrative" /></div>
         {multiplierFields.map(({ key, title, range }) => <NumericField key={key} label={title} value={inputs[key]} limits={range}
           kind="illustrative" onChange={(value) => setMultiplier(useOnRamp.getState(), key, value)} />)}
-        <p className="obs-source">The origin keeps capacity for four builders before the relay opens. Each new campus needs the same minimum, a host and a kit <Prov kind="illustrative" />. Demand is capped at eight builders per campus <Prov kind="illustrative" />.</p>
+        <p className="obs-source">The first campus reserves space for four builders. Each new campus needs four spaces, a host and a kit <Prov kind="illustrative" />. Demand is capped at eight builders per campus <Prov kind="illustrative" />.</p>
       </section>
       <div>
         <figure className="obs-fork">
-          <figcaption className="mono">Campus relay <Prov kind="illustrative" /><span>Filled termini are ready for this cycle</span></figcaption>
+          <figcaption className="mono">Campus relay <Prov kind="illustrative" /><span>Filled dots mark ready campuses</span></figcaption>
           <svg viewBox="0 0 552 416" aria-hidden="true">
             {rowY.map((y, i) => <g key={y}>
               <path d={fork(y)} fill="none" stroke="#617468" strokeWidth="3" />

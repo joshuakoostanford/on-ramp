@@ -41,8 +41,8 @@ export function Stress() {
     { label: 'Continuing builders', prior: before.builders, value: now.builders },
   ]
   return <section className="obs-content finance-stress">
-    <Intro index="Sustainability stress test / interruption panel" title="When service changes">
-      <p>Apply an interruption and follow it through the network. Compare each response with the same operating plan before the shock.</p>
+    <Intro index="Sustainability stress test" title="Test the budget">
+      <p>Compare each scenario with your budget before the shocks.</p>
     </Intro>
     <div className="obs-strip"><span className="mono">Scenario controls</span><span className="obs-strip-key mono">All outcomes are modeled <Prov kind="illustrative" /></span></div>
     <div className="finance-stress-layout">
@@ -63,10 +63,10 @@ export function Stress() {
             useOnRamp.getState().emit('finance.shock.inspected', 'finance', { id })
           }}><option value="">Choose interruption</option>{active.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select>
         </div>}
-        <p className="obs-source">Shocks stack. Switch one off to remove its effects and any mitigation applied to it.</p>
+        <p className="obs-source">Shocks can combine. Turning one off also removes its mitigation.</p>
       </section>
       <figure className="finance-signal" aria-label="How a shock reaches each modeled environment">
-        <figcaption className="mono">Operations relay <FlapBoard text={active.length ? 'Service change' : 'Service steady'} /></figcaption>
+        <figcaption className="mono">Scenario effects <FlapBoard text={active.length ? 'Shocks active' : 'Baseline'} /></figcaption>
         <div className="finance-relay">
           <svg viewBox="0 0 440 280" preserveAspectRatio="none" aria-hidden="true">
             <path d="M32 140H144" stroke="var(--sage)" strokeWidth="8" />
@@ -98,7 +98,7 @@ export function Stress() {
       {preview && <div className="finance-recovery"><Button onClick={() => setFinanceShock(useOnRamp.getState(), focus, 2)}>{candidate.recovery}</Button>
         <p>After recovery: <FigureValue value={preview.surplus} format={dollars} kind="illustrative" /> cash balance,
           {' '}<FigureValue value={preview.builders} kind="illustrative" /> continuing builders.</p></div>}
-      {status === 2 && <p>The original shock still applies. The diagram includes the remaining effects.</p>}
-    </ServiceNotice> : latest?.type === 'finance.shock.cleared' ? <ServiceNotice kind="restored">That interruption is cleared. Any other active shocks still apply.</ServiceNotice> : null}
+      {status === 2 && <p>The shock remains active after mitigation.</p>}
+    </ServiceNotice> : latest?.type === 'finance.shock.cleared' ? <ServiceNotice kind="restored">Shock removed. Other active shocks still apply.</ServiceNotice> : null}
   </section>
 }

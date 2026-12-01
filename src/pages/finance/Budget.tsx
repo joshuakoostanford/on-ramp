@@ -23,8 +23,8 @@ export function Budget() {
   const kind = scenario || altered ? 'illustrative' : 'projected'
   const limit = Math.max(1, model.cashSupport, model.cashExpenses, model.inKindSupport, model.creditNeed)
   return <section className="obs-content">
-    <Intro index="Annual model / funding and delivery" title="Keep the line running" action={<Button to="/finance/stress" variant="quiet">Open stress test ↗</Button>}>
-      <p>Change a line and see what can still run. The baseline is a projection, not committed funding.</p>
+    <Intro index="Annual model" title="Workshop budget" action={<Button to="/finance/stress" variant="quiet">Open stress test ↗</Button>}>
+      <p>The starting budget assumes projected funding. None is committed.</p>
     </Intro>
     <div className="obs-strip">
       <span className="mono">Fiscal year ending {date} <Prov kind="projected" /></span>
@@ -38,7 +38,7 @@ export function Budget() {
             kind={key === 'staffing' || key === 'mentorHours' || key === 'continuation' || inputs[key] !== financeDefaults[key] ? 'illustrative' : 'projected'}
             onChange={(value) => setFinanceInput(useOnRamp.getState(), key, value)} />)}
         </fieldset>)}
-        <p className="obs-source">Enter a value, then press Return or leave the field to recalculate. Stress scenarios apply after these assumptions.</p>
+        <p className="obs-source">Press Return or leave a field to recalculate. Active shocks apply afterward.</p>
       </section>
       <div>
         <figure className="finance-ledger" aria-label="Cash and in-kind ledger">

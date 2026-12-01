@@ -20,6 +20,25 @@
 .line-nav .line-present { padding-block: .55em; }
 .line-present:hover, .line-present[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
 .line-nav :focus-visible { outline-offset: -3px; }
+.index-trigger,.index-page button {font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.index-trigger {display:inline-flex;align-items:center;gap:.65rem;min-height:2.75rem;padding:0 .15rem;font:500 1rem/1 var(--poster)}
+.station-index {padding:0;border:0;width:min(38rem,100vw);max-height:100svh;margin:0 0 auto auto;background:#eeefea;color:#1c282d;font-family:var(--poster)}
+.station-index::backdrop {background:#0f191ea6}
+.station-index[open] {animation:index-unfold .33s cubic-bezier(.15,.8,.3,1)}
+.index-page {padding:1.25rem clamp(1.25rem,3.3vw,3rem) 1.5rem}
+.index-page header,.index-page footer,.index-page nav a {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.index-page header {padding:.25rem 0 1.75rem}
+.index-page header h2 {font:500 1rem/1.2 var(--poster)}
+.index-page header button,.index-page footer a {padding:.55em 0}
+.index-page nav a {border-top:1px solid #a6b0af;min-height:clamp(3.1rem,8svh,5.5rem);font:500 clamp(1.25rem,2.3vw,2rem)/1.12 var(--poster);letter-spacing:-.035em}
+.station-index[open] nav a {animation:index-line .46s var(--ease-out) backwards}
+.index-page nav a svg {opacity:0;transition:opacity .16s}
+.index-page nav a:is(:focus-visible,:hover,[aria-current]) svg {opacity:1}
+.index-page footer {margin-top:1rem;flex-wrap:wrap;font-size:1rem}
+.index-page footer .palette-trigger {font:inherit}
+@keyframes index-unfold {from {clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes index-line {from {opacity:0;transform:translateY(.5rem)}}
+@media(prefers-reduced-motion:reduce){.station-index[open],.station-index[open] nav a {animation:none}}
 .ui-stop { display: inline-block; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; background: var(--surface); }
 .ui-stop--done { background: currentColor; }
 .ui-stop--current { color: var(--accent); background: currentColor; animation: stop-pulse 3.5s ease-out infinite; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { environments } from '../data/environments'
@@ -19,7 +20,7 @@ const stationEntries: Entry[] = [
 
 const target = (path: string, key: string, value: string) => `${path}?${new URLSearchParams({ [key]: value })}`
 
-export function CommandPalette() {
+export function CommandPalette({onSelect}: {onSelect?:()=>void}) {
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [query, setQuery] = useState('')
@@ -78,6 +79,7 @@ export function CommandPalette() {
 
   function select(entry: SearchItem) {
     setClosing(true)
+    onSelect?.()
     navigate(entry.to)
   }
 
@@ -95,7 +97,7 @@ export function CommandPalette() {
   return (
     <>
       <button type="button" className="palette-trigger mono" onClick={show} aria-label="Search On-Ramp" aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Meta+K Control+K">Search <kbd>⌘K</kbd></button>
-      <dialog ref={dialog} className={`command-palette paper ${closing ? 'palette-closing' : ''}`} aria-labelledby="palette-title"
+      {createPortal(<dialog ref={dialog} className={`command-palette paper ${closing ? 'palette-closing' : ''}`} aria-labelledby="palette-title"
         onCancel={(event) => { event.preventDefault(); setClosing(true) }}
         onClose={() => { setOpen(false); setClosing(false) }}
         onClick={(event) => { if (event.target === event.currentTarget) setClosing(true) }}
@@ -122,7 +124,7 @@ export function CommandPalette() {
           {!results.length && <p className="palette-empty" role="status">No matches. Try another name or tool.</p>}
           <footer className="palette-foot mono"><span><kbd>↑ ↓</kbd> Move</span><span><kbd>↵</kbd> Open</span></footer>
         </div>
-      </dialog>
+      </dialog>, document.body)}
     </>
   )
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { TransferObject } from './transfer/TransferObject'
-import { CommandPalette } from '../ui/CommandPalette'
-import { BrandLink, workspaces } from '../ui/Workspaces'
+import { IndexMenu } from '../ui/IndexMenu'
+import { BrandLink } from '../ui/Workspaces'
 import { Prov } from '../ui/Prov'
 import { useOnRamp } from '../state/store'
 import menlo from '../assets/photos/menlo-group.jpg'
@@ -59,21 +59,21 @@ function FieldNotes() {
 
   return <section className="field-scene" aria-labelledby="field-title" id="field-notes" tabIndex={-1}>
     <div className="field-frame" data-campus={index === 0 ? 'foothill' : 'menlo'}>
-      <div className="field-head"><span className="edition-label">Field notes</span>{chooser}</div>
+      <div className="field-head"><h2 id="field-title" className="edition-label">Field notes</h2>{chooser}</div>
       <div key={record.campus} className="field-prints">
         {record.prints.map((src, i) => <figure key={src}>
           <img src={src} loading="lazy" alt={`${record.campus} workshop ${i ? 'group' : 'room'}`} />
         </figure>)}
       </div>
       <div className="field-legend">
-        <h2 id="field-title">Every campus is an on-ramp.</h2>
+        <span>{record.club}</span>
         <button type="button" className="field-record" onClick={() => album.current?.showModal()} aria-label={`Open original photographs and field record for ${record.campus}`}>Field record ↗</button>
       </div>
     </div>
     <footer className="field-footer">
-      <div aria-live="polite"><strong>{record.club}</strong></div>
+      <ProjectPass/>
       <Link to="/campus/succession">See the handoff <span aria-hidden="true">↗</span></Link>
-      <button aria-label="Back to workspaces" onClick={() => scrollToPanel('boarding')}>Workspaces ↑</button>
+      <button onClick={() => scrollToPanel('boarding')}>Back to top ↑</button>
     </footer>
     <dialog ref={album} className="edition-dialog field-album paper" aria-labelledby="album-title">
       <header><span>Original photographs</span><button autoFocus onClick={() => album.current?.close()}>Close <span aria-hidden="true">×</span></button></header>
@@ -95,10 +95,7 @@ function FieldNotes() {
 }
 
 export function Landing() {
-  const [selected, setSelected] = useState(0)
   const reel = useRef<HTMLElement>(null)
-  const [inMacro, setInMacro] = useState(false)
-  const target = workspaces[selected]
 
   useEffect(() => {
     const section = reel.current
@@ -109,9 +106,13 @@ export function Landing() {
       frame = 0
       if (!section) return
       const distance = -section.getBoundingClientRect().top
-      const travel = media.matches || innerWidth <= 600 ? 0 : Math.min(1, Math.max(0, distance / (innerHeight * .88)))
+      const travel = media.matches ? 0 : Math.min(1, Math.max(0, distance / Math.max(1,section.offsetHeight-innerHeight)))
       section.style.setProperty('--travel', travel.toFixed(4))
-      setInMacro(travel > .41)
+      const smooth=(a:number,b:number)=>{const t=Math.max(0,Math.min(1,(travel-a)/(b-a)));return t*t*(3-2*t)}
+      section.style.setProperty('--lift',(smooth(.08,.40)*(1-smooth(.48,.73))).toFixed(4))
+      section.style.setProperty('--print',smooth(.51,.79).toFixed(4))
+      section.style.setProperty('--photo',smooth(.71,.94).toFixed(4))
+      section.dataset.exposed=String(travel>.73)
     }
     function queue() { if (!frame) frame = requestAnimationFrame(paint) }
     paint()
@@ -127,28 +128,23 @@ export function Landing() {
   }, [])
 
   return <main id="main-content" className="edition-home">
-    <section className="boarding" id="boarding" ref={reel} data-macro={inMacro} aria-labelledby="edition-title" tabIndex={-1}>
+    <section className="boarding" id="boarding" ref={reel} aria-labelledby="edition-title" tabIndex={-1}>
       <div className="boarding-cover">
         <header className="edition-mast">
-          <BrandLink/><span className="edition-publisher">Next Generation Founders</span>
-          <nav aria-label="On-Ramp tools"><CommandPalette/><Link to="/present">Demo Mode <span aria-hidden="true">↗</span></Link></nav>
+          <BrandLink/><IndexMenu/>
         </header>
         <div className="cover-stage">
-          <TransferObject selected={selected} turn={direction => setSelected(i => (i + direction + workspaces.length) % workspaces.length)}/>
-          <div className="edition-title">
-            <h1 id="edition-title"><span>Every idea</span> <span>deserves</span> <span>a way in.</span></h1>
-            <p>From your first idea to something<br/>that changes your community.</p>
-            <Link to={`/${target.slug}`} tabIndex={inMacro ? -1 : 0} className="edition-action">Open {target.short === 'Finance' ? 'Financial Lab' : target.title} <span aria-hidden="true">↗</span></Link>
-          </div>
-          <p className="macro-caption" aria-hidden="true">Foothill College <span>/ Documented workshop</span></p>
-          <div className="cover-foot"><button className="edition-link" onClick={() => scrollToPanel('field-notes')}>Field notes <span aria-hidden="true">↓</span></button><ProjectPass/></div>
+          <svg className="entry-line" viewBox="0 0 1440 800" aria-hidden="true"><circle cx="480" cy="465" r="2" fill="#ebeae4"/><path pathLength="1" d="M480 465H634L754 345H920"/></svg>
+          <TransferObject/>
+          <h1 id="edition-title" className="impression-line">Every idea deserves a way in.</h1>
+          <div className="die-annotation" aria-hidden="true"><i/>Paper impression</div>
+          <p className="press-credit" aria-hidden="true">Foothill College</p>
         </div>
-        <nav className="ticket-counter" aria-label="Workspaces">
-          {workspaces.map(({slug, title, short}, i) =>
-            <Link key={slug} to={`/${slug}`} aria-label={title} data-preview={selected === i} onFocus={() => setSelected(i)} onMouseEnter={() => setSelected(i)}>
-              <span className="counter-dot" aria-hidden="true"/>{short}<span className="counter-arrow" aria-hidden="true">↗</span>
-            </Link>)}
-        </nav>
+        <div className="press-foot">
+          <span>Next Generation Founders</span>
+          <Link to="/student" className="press-enter">Enter Student Studio</Link>
+          <button onClick={() => scrollToPanel('field-notes')} aria-label="Scroll to field notes">Field notes <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 1v10M1 7l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
+        </div>
       </div>
     </section>
     <FieldNotes/>

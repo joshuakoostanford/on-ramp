@@ -39,4 +39,4 @@ Choose **Explore at my pace**. Use **Next** to bring the next scene into view; f
 | Escape | Pause the run and show its controls; close a native dialog first. |
 | Tab / Shift+Tab | Move between controls. Use Enter or Space to activate a focused button. |
 
-If the film is absent or does not play, enter the live demo from the screening room. The ticket fan, workshops and exports do not need WebGL.
+If the film is absent or does not play, enter the live demo from the screening room. On the home screen, **Index → Demo Mode** skips the film. The transfer die, workshops and exports do not need WebGL.

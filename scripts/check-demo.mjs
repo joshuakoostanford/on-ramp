@@ -17,6 +17,9 @@ try {
   const sample=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('onramp:rehearsal-v1')).state)
   const original=()=>page.evaluate(()=>localStorage.getItem('onramp-v1'))
 
+  await open('/student/tools?tool=lovable')
+  await page.getByRole('heading',{name:'Lovable',exact:true}).waitFor()
+  assert.deepEqual(JSON.parse(await original())?.state.events ?? [],[])
   await open('/student/build')
   await page.getByRole('link',{name:/Start my project/}).waitFor()
   assert.match(page.url(),/#\/student$/)

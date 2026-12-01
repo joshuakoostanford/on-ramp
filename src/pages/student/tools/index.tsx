@@ -36,6 +36,17 @@ const guides: Record<string, string[]> = {
 }
 const kinds = (tool: Tool) => tool.relationship === 'documented' ? 'NGF partner benefit' : tool.relationship === 'prospective' ? 'Public plan / NGF prospect' : tool.publicFree ? 'Free public resource' : 'Public resource'
 
+export function ToolReference({tool}: {tool: Tool}) {
+  return <section className="student-content studio-workspace tool-workspace">
+    <StudioHeading line={kinds(tool)} title={tool.name}/>
+    <dl className="tools-facts">
+      <div><dt>Access</dt><dd>{tool.eligibility}</dd></div>
+      <div><dt>Limits</dt><dd>{tool.limitations}</dd></div>
+    </dl>
+    <Button to="/student/start">Start my project</Button>
+  </section>
+}
+
 export function Tools() {
   const { student, studio } = useProjectStation()
   const clock = useOnRamp((state) => state.clock)

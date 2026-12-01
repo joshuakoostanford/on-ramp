@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { RouteShell } from '../RouteShell'
 import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
+import { toolById } from '../../data/tools'
 import { OpticalPass } from '../../ui/OpticalPass'
 import { useDirector } from '../../present/Director'
 import { isFreshStudent, useOnRamp } from '../../state/store'
@@ -10,7 +11,7 @@ import { Onboarding } from './Onboarding'
 import { Radar } from './Radar'
 import { Momentum } from './Momentum'
 import { Build } from './build'
-import { Tools } from './tools'
+import { ToolReference, Tools } from './tools'
 import { Validate } from './validate'
 import { Portfolio } from './portfolio'
 import { Forward } from './forward'
@@ -29,16 +30,17 @@ const stations = [
 ]
 
 export default function StudentStudio() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const demo = useDirector()
   const id = useOnRamp((state) => state.student.profile.id)
   const fresh = useOnRamp(isFreshStudent) && !demo.canRestore
   const setup = pathname.endsWith('/start')
   const home = /^\/student\/?$/.test(pathname)
   const entry = home && fresh
-  if (fresh && !home && !setup) return <Navigate to="/student" replace/>
+  const reference = fresh && pathname.replace(/\/$/, '') === '/student/tools' && toolById(new URLSearchParams(search).get('tool') ?? '')
+  if (fresh && !home && !setup && !reference) return <Navigate to="/student" replace/>
   return <main id="main-content" className="student-studio">
-    <StudioBar code="S" title="Student Studio" links={setup || entry ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
+    <StudioBar code="S" title="Student Studio" links={setup || fresh ? undefined : stations.map(({path, label}) => [path ? '/student/' + path : '/student', label])}>
       {home && !entry && !demo.canRestore && <Button to="/student/start" variant="quiet">{id === 'maya' ? 'Start my project' : 'New route'}</Button>}
     </StudioBar>
     <Routes>
@@ -53,7 +55,7 @@ export default function StudentStudio() {
       <Route path="radar" element={<Radar />} />
       <Route path="momentum" element={<Momentum />} />
       <Route path="build" element={<Build />} />
-      <Route path="tools" element={<Tools />} />
+      <Route path="tools" element={reference ? <ToolReference tool={reference}/> : <Tools />} />
       <Route path="validate" element={<Validate />} />
       <Route path="portfolio" element={<Portfolio />} />
       <Route path="give" element={<Forward />} />

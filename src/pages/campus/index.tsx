@@ -1,9 +1,41 @@
-import { RouteShell } from '../RouteShell'
+import { NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
 import { SignBand } from '../../ui/SignBand'
+import { Composer } from './Composer'
+import { Live } from './Live'
+import { Cohort } from './Cohort'
+import { SuccessionStudio } from './SuccessionStudio'
+import { ReplicationStudio } from './ReplicationStudio'
+import { ExportPreview } from './Exports'
+import './campus.css'
+
+const stops = [
+  ['', 'Workshop composer'], ['live', 'Live workshop'], ['cohort', 'Cohort intelligence'],
+  ['succession', 'Succession'], ['replication', 'Replication kit'],
+]
+
+function HandoverPreview() {
+  const { id } = useParams()
+  return <ExportPreview campusId={id} />
+}
 
 export default function CampusPage() {
-  return <>
-    <SignBand code="C" title="Campus Studio" />
-    <RouteShell title="Campus Studio" label="campus" description="Plan a workshop and leave a playbook for the next lead." />
-  </>
+  const { pathname } = useLocation()
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return <main className="campus-studio">
+    <SignBand code="C" title="Campus Studio" subtitle="Host a workshop. Leave a program." />
+    <nav className="campus-nav mono" aria-label="Campus Studio stops">
+      {stops.map(([path, label]) => <NavLink key={path} end={!path} to={path ? '/campus/' + path : '/campus'}>{label}</NavLink>)}
+    </nav>
+    <Routes>
+      <Route index element={<Composer />} />
+      <Route path="live" element={<Live />} />
+      <Route path="cohort" element={<Cohort />} />
+      <Route path="succession" element={<SuccessionStudio />} />
+      <Route path="replication" element={<ReplicationStudio />} />
+      <Route path="kit" element={<ExportPreview />} />
+      <Route path="handover/:id" element={<HandoverPreview />} />
+      <Route path="*" element={<Composer />} />
+    </Routes>
+  </main>
 }

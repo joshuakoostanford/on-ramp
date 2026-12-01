@@ -18,9 +18,12 @@ function offlineEntry(): Plugin {
 
 export default defineConfig({
   base: './',
+  server: { allowedHosts: ['.preview.devinapps.com'] },
+  preview: { allowedHosts: ['.preview.devinapps.com'] },
   plugins: [react(), offlineEntry()],
   build: {
-    assetsInlineLimit: Infinity,
+    cssCodeSplit: false,
+    assetsInlineLimit: 4096,
     modulePreload: false,
     rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } },
   },

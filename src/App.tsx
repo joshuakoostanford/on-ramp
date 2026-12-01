@@ -13,10 +13,12 @@ import StudentStudio from './pages/student'
 import { LineNav } from './ui/LineNav'
 import { LineWipe } from './ui/LineWipe'
 import { routeCode } from './ui/RouteBullet'
+import { DemoHub, Director, LaunchScreen } from './present/Director'
 
 const studios = new Map([
   ['/student', StudentStudio], ['/campus', Campus], ['/mission', Mission],
   ['/observatory', Observatory], ['/finance', Finance], ['/simulator', Simulator],
+  ['/present', DemoHub], ['/launch', LaunchScreen], ['/film', LaunchScreen],
 ])
 
 function EnvironmentRoutes() {
@@ -26,7 +28,7 @@ function EnvironmentRoutes() {
 
   return (
     <div className={`page-shell ${environment?.paper ? 'paper' : 'dark'}`}>
-      <LayoutGroup id="on-ramp-nav"><LineNav /></LayoutGroup>
+      {!['/', '/launch','/film'].includes(pathname) && <LayoutGroup id="on-ramp-nav"><LineNav /></LayoutGroup>}
       <div className="route-stage">
         <LineWipe code={routeCode(pathname)} key={pathname} />
         <Routes>
@@ -43,5 +45,5 @@ function EnvironmentRoutes() {
 }
 
 export function App() {
-  return <HashRouter><EnvironmentRoutes /></HashRouter>
+  return <HashRouter><Director><EnvironmentRoutes /></Director></HashRouter>
 }

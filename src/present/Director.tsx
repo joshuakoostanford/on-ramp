@@ -1,0 +1,116 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useOnRamp } from '../state/store'
+import { acts, applyAct, startPlayback } from './program'
+import type { Playback } from './program'
+import { Wordmark } from '../ui/Wordmark'
+import './director.css'
+
+const runKey='onramp:rehearsal',backupKey='onramp:before-rehearsal'
+type DirectorAPI={start:(timed:boolean)=>void;restore:()=>void;canRestore:boolean}
+const DirectorContext=createContext<DirectorAPI|null>(null)
+function readRun():Playback|null{
+  try{
+    const run=JSON.parse(sessionStorage.getItem(runKey)??'null')
+    return run&&typeof run.index==='number'&&acts[run.index]&&sessionStorage.getItem(backupKey)?{...run,playing:false}:null
+  }catch{return null}
+}
+export async function fullscreen(){
+  if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen().catch(()=>{})
+}
+export function Director({children}:{children:ReactNode}){
+  const nav=useNavigate()
+  const [run,setRun]=useState<Playback|null>(readRun)
+  const [error,setError]=useState('')
+  const [collapsed,setCollapsed]=useState(false)
+  const backup=useRef<string|null>(null)
+  useEffect(()=>{try{if(run)sessionStorage.setItem(runKey,JSON.stringify(run));else sessionStorage.removeItem(runKey)}catch{/* Current run still works in memory. */}},[run])
+  const start=(timed:boolean)=>{
+    if(!backup.current){
+      try{backup.current=sessionStorage.getItem(backupKey)}catch{/* No session storage. */}
+      if(!backup.current)backup.current=JSON.stringify(useOnRamp.getState())
+      try{sessionStorage.setItem(backupKey,backup.current)}catch{/* No reload recovery. */}
+    }
+    useOnRamp.getState().resetDemo();applyAct(0)
+    setRun(startPlayback(timed));setError('');setCollapsed(false);nav(acts[0].route)
+  }
+  const restore=()=>{
+    let saved=backup.current
+    try{saved??=sessionStorage.getItem(backupKey)}catch{/* Memory fallback. */}
+    if(saved){try{useOnRamp.setState(JSON.parse(saved))}catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
+    setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey)}catch{/* Memory fallback. */}
+    setError('');nav('/present')
+  }
+  const go=useCallback((index:number)=>{
+    if(!run)return
+    if(index>=acts.length){setRun({...run,playing:false,done:true});return}
+    if(index<0)return
+    try{
+      for(let i=run.applied+1;i<=index;i++)applyAct(i)
+      setRun({...run,index,applied:Math.max(run.applied,index),remaining:acts[index].seconds,done:false})
+      setError('');nav(acts[index].route)
+    }catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');setRun({...run,playing:false})}
+  },[run,nav])
+  useEffect(()=>{
+    if(!run?.playing||run.done)return
+    const id=setTimeout(()=>{
+      if(document.hidden){setRun({...run,playing:false});return}
+      if(run.remaining<=1)go(run.index+1)
+      else setRun({...run,remaining:run.remaining-1})
+    },1000)
+    return ()=>clearTimeout(id)
+  },[run,go])
+  useEffect(()=>{
+    if(!run)return
+    function key(e:KeyboardEvent){
+      if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement && (e.target.isContentEditable||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))))return
+      if(e.key==='ArrowRight'){e.preventDefault();go(run!.index+1)}
+      if(e.key==='ArrowLeft'){e.preventDefault();go(run!.index-1)}
+      if(e.code==='Space'&&!run!.done){e.preventDefault();setRun({...run!,playing:!run!.playing,timed:true})}
+      if(e.key.toLowerCase()==='f'){e.preventDefault();void fullscreen()}
+      if(e.key==='Escape'&&!run!.done){setRun({...run!,playing:false});setCollapsed(false)}
+    }
+    window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)
+  },[run,go])
+  const act=acts[run?.index??0]
+  return <DirectorContext.Provider value={{start,restore,canRestore:!!run}}>
+    {children}
+    {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Demo Mode controls">
+      <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} className={i<=run.index?'played':''}/>)}</div>
+      <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Demo　{run.index+1}/8　{collapsed?'＋':'−'}</button>
+        <div className="director-cue" key={run.index}><strong>{act.title}</strong>{!collapsed&&<p>{act.cue}</p>}</div>
+        <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
+        <button onClick={()=>setRun({...run,timed:true,playing:!run.playing})}>{run.playing?`Pause · ${run.remaining}s`:run.timed?'Resume':'Auto'}</button>
+        <button onClick={()=>go(run.index+1)}>{run.index===7?'Finish':'Next'} →</button>
+        <button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={restore}>Exit</button></div>
+      </div>
+      {error&&<p role="alert">{error}</p>}
+    </aside>}
+    {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration"><p className="mono">End of the line · Demo Mode</p><p>One student becomes a builder.<br/>One builder becomes a mentor.<br/>One campus becomes a network.</p><h2>Every campus is an on-ramp.</h2><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay from the start</button></section>}
+  </DirectorContext.Provider>
+}
+export function DemoHub(){
+  const api=useContext(DirectorContext)!
+  return <main id="main-content" className="demo-hub">
+    <div className="dispatch-sheet"><div className="demo-folio mono">ON-RAMP　/　OPERATOR’S COPY<span>RUN 01—08</span></div>
+      <div className="demo-grid"><div className="demo-intro"><h1>Demo<br/>Mode.</h1><p>Follow one project from a workshop to the next campus lead. The controls work on the actual product.</p>
+      <div className="demo-switches"><button onClick={()=>api.start(true)}>Start 90-second run　→</button><button onClick={()=>api.start(false)}>Explore at my pace</button></div><small>Your current workspace returns when you exit the run.</small><Link to="/launch">Screen the launch film　↗</Link></div>
+      <ol className="demo-manifest">{acts.map((a,i)=><li key={a.stop}><span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></li>)}</ol></div>
+      <div className="demo-foot mono">Space　play / pause　 ·　 ← →　chapter　 ·　 F　fullscreen　 ·　 Esc　pause</div>
+    </div>
+  </main>
+}
+export function LaunchScreen(){
+  const [failed,setFailed]=useState(false),[play,setPlay]=useState(false)
+  const api=useContext(DirectorContext)!
+  const src=`${import.meta.env.BASE_URL}film/on-ramp-launch.mp4`
+  return <main id="main-content" className="launch-theatre">
+    {play&&!failed?<video src={src} autoPlay controls playsInline onError={()=>setFailed(true)} onEnded={()=>api.start(false)} aria-label="On-Ramp launch film"/>:<div className="theatre-slate">
+      <p className="mono">NEXT GENERATION FOUNDERS　 /　 LAUNCH FILM</p><Wordmark/><h1>Every idea deserves a way in.</h1>
+      {failed?<p role="status">The film couldn’t play here. You can still enter the live demo.</p>:<button onClick={()=>setPlay(true)}>Play film　▷</button>}
+    </div>}
+    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button><button onClick={()=>api.start(false)}>Skip to live product　→</button><Link to="/present">Demo Mode</Link></nav>
+  </main>
+}

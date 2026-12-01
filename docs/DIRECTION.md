@@ -89,3 +89,17 @@ One continuous pinned scroll film (~600–800vh), not stacked sections. Scroll p
 6. Renewal: a line loops back to its origin (a new student's start), signal blocks light in sequence around the loop.
 7. Finale: wordmark resolves from the diagram strokes; "Every campus is an on-ramp." CTA bands into product.
 Smooth scrolling (Lenis, MIT, bundled) for buttery inertia; sticky pinned stage; everything GPU transforms. A thin scroll timetable on the right edge shows the scene stops (clickable to jump). Reduced motion: static stacked scenes.
+
+## Awwwards bar (user: "it's another level. it's clean" — reviewed current SOTD winners: Gladeye "Where Opportunity Takes Root", Studio Freight, cher ami, Kaixa, Active Theory, Lynksen, SANTAL)
+What they share, and what we adopt:
+- Clean above all: enormous type (display 10–18vw on heroes), vast negative space, ONE accent color per scene, very few elements on screen at once. Restraint is what reads as premium; density reads as AI.
+- Monochrome base + a single saturated accent per scene (our line colors, one at a time).
+- Full-bleed imagery and type that bleeds off the edge (oversized wordmarks cropped by the viewport, e.g. HUXLEY vertical, SANTAL letterspaced).
+- A deliberate preloader/intro (counter 000→100 in mono, then the first scene) — skippable, <2s.
+- Smooth inertial scroll (Lenis), pinned scenes, horizontal-scroll chapters inside vertical scroll, scroll-scrubbed (not triggered) animation.
+- Custom cursor on hero surfaces: small ring that grows/labels over interactive targets ("DRAG", "OPEN", "PLAY"); magnetic CTAs.
+- WebGL/canvas image treatment where it adds meaning (photo reveals with displacement along the route line on hover/scroll) — use sparingly, Three.js or raw WebGL OK if bundled.
+- Text: split-line masked reveals, marquee of station names, numbers that roll like odometers.
+- Hover states on everything, all slightly different by context, all fast.
+- Grid discipline: 12-col with visible alignment; micro labels in mono at corners (index numbers 01/08, coordinates, timestamps) — editorial wayfinding, not decoration.
+- Inside the product (non-landing) keep the same cleanliness: one focal element per screen, big type, everything else quiet.

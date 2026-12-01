@@ -1,16 +1,18 @@
 import { geoMercator, geoPath } from 'd3-geo'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import counties from '../../data/geo/bay-counties.json'
 import type { Campus, CampusStatus } from '../../data/seed'
-import { networkSignal } from '../../state/slices/mission'
+import { campusLeadership, networkSignal, replicationRoutes } from '../../state/slices/mission'
+import type { HandoffRecord } from '../../state/slices/mission'
 import { useOnRamp } from '../../state/store'
 import { diagramPath, octilinear } from '../../ui/diagram'
 import type { DiagramPoint } from '../../ui/diagram'
 import { FlapBoard } from '../../ui/FlapBoard'
 import { Prov } from '../../ui/Prov'
+import type { Provenance } from '../../ui/Prov'
 import { ConsoleHeading, Reading } from './Console'
 
 const modes = ['Geographic', 'Network', 'Organization'] as const
@@ -33,22 +35,27 @@ const geoLabels: Record<string, DiagramPoint> = {
   skyline: [-14, -13], csm: [17, -8], canada: [-16, 0], menlo: [21, -12], stanford: [24, 10],
   foothill: [-18, 8], 'de-anza': [19, -6], 'west-valley': [18, -3], alvin: [16, 0], sample: [16, 0],
 }
-const projection = geoMercator().center([-122.23, 37.448]).translate([478, 254]).scale(25700)
-const geography = geoPath(projection)(counties as GeoJSON.FeatureCollection) ?? ''
 const smooth = { duration: .66, ease: [.2, .8, .2, 1] as const }
-const lane: DiagramPoint[] = [[338, 240], [548, 240], [764, 240]]
-const fallbackPosition = (i: number): DiagramPoint => [802, 120 + (i % 8) * 26]
+const orgPoints = { lead: [300, 154], successor: [624, 154], mentor: [300, 330], learner: [624, 330] } satisfies Record<string, DiagramPoint>
+const mentorRoles: Record<string, string> = { 'peer-mentor': 'Peer mentor', facilitator: 'Facilitator', reviewer: 'Reviewer', ambassador: 'Campus ambassador' }
 const nameOf = (campus: Campus) => displayNames[campus.id] ?? campus.name
 const orderOf = (campus: Campus) => {
   const order = line.indexOf(campus.id)
   return order < 0 ? line.length + (campus.id === 'sample' ? 1 : 0) : order
 }
 
-function place(campus: Campus, mode: Mode, index: number): DiagramPoint {
-  if (mode === 'Organization') return [40, 82 + index * 36]
-  if (mode === 'Network') return diagram[campus.id] ?? fallbackPosition(index)
-  return campus.locationVerified ? projection([campus.lon, campus.lat]) ?? fallbackPosition(index) :
-    campus.id === 'alvin' ? [810, 374] : campus.id === 'sample' ? [810, 414] : fallbackPosition(index)
+function OrgStop({ point: [x, y], heading, name, kind, detail }: {
+  point: DiagramPoint; heading: string; name?: string | null; kind?: Provenance; detail?: string
+}) {
+  return <g className={name ? 'mc-org-stop' : 'mc-org-stop mc-org-gap'}>
+    <circle cx={x} cy={y} r="8" className="mc-role-node" />
+    <foreignObject x={x + 16} y={y - 43} width="250" height="116">
+      <div className="mono mc-org-heading">{heading}</div>
+      <strong>{name ?? 'Not recorded'}</strong>
+      {detail && <div className="mc-org-detail">{detail}</div>}
+      {name && kind && <Prov kind={kind} />}
+    </foreignObject>
+  </g>
 }
 
 function track(from: DiagramPoint, to: DiagramPoint): string {
@@ -78,33 +85,78 @@ export function Network() {
   const allocations = useOnRamp((state) => state.org.allocations)
   const clock = useOnRamp((state) => state.clock)
   const emit = useOnRamp((state) => state.emit)
+  const handoffs = useOnRamp((state) => (state as { campusHandoffs?: Record<string, HandoffRecord> }).campusHandoffs)
   const campuses = useMemo(() => [...realCampuses, sample].sort((a, b) => orderOf(a) - orderOf(b)), [realCampuses])
   const selected = campuses.find(({ id }) => id === params.get('campus')) ?? campuses.find(({ id }) => id === 'menlo') ?? campuses[0]
-  const signal = useMemo(() => events.slice().reverse().map((event) => networkSignal(event, student.profile.campusId))
-    .find((item) => item !== null && campuses.some(({ id }) => id === item.campusId)), [events, student.profile.campusId, campuses])
-  const [replay, setReplay] = useState(0)
+  const signals = useMemo(() => events.slice().reverse().map((event) => networkSignal(event, student.profile.campusId)), [events, student.profile.campusId])
+  const signal = signals.find((item) => item !== null && campuses.some(({ id }) => id === item.campusId))
+  const lastSeen = useRef(signal?.id)
+  const [pulse, setPulse] = useState<{ id: string; count: number; mode: Mode }>()
+  const [arrival, setArrival] = useState<string>()
+  useEffect(() => {
+    if (lastSeen.current === signal?.id) return
+    lastSeen.current = signal?.id
+    setArrival(signal?.id)
+    if (!signal) return
+    if (mode === 'Organization') setParams({ campus: signal.campusId }, { replace: true })
+    setPulse((previous) => ({ id: signal.id, count: (previous?.count ?? 0) + 1, mode }))
+  }, [signal, mode, setParams])
   const roster = cohort.filter(({ campusId }) => campusId === selected.id)
   const mentorHours = allocations.find(({ campusId, resource }) => campusId === selected.id && resource === 'mentorHours')?.amount ?? 0
   const selectedAllocation = allocations.filter(({ campusId }) => campusId === selected.id)
   const readiness = Object.entries(selected.readiness)
   const observed = signal && campuses.find(({ id }) => id === signal.campusId)
   const links = line.slice(1).map((to, i) => [line[i], to] as const)
-  const branches = campuses.filter(({ id }) => !line.includes(id)).map(({ id }) => [id === 'sample' ? 'foothill' : 'menlo', id] as const)
-  const positions = new Map(campuses.map((campus, i) => [campus.id, place(campus, mode, i)]))
+  const branches = useMemo(() => replicationRoutes(events), [events])
+  const unlocated = campuses.filter(({ locationVerified }) => !locationVerified)
+  const { projection, geography } = useMemo(() => {
+    const coordinates = campuses.flatMap((campus) => campus.locationVerified ? [[campus.lon, campus.lat]] : [])
+    const projection = geoMercator()
+    if (coordinates.length > 1) projection.fitExtent([[96, 60], [640, 409]], { type: 'MultiPoint', coordinates })
+    return { projection, geography: geoPath(projection)(counties as GeoJSON.FeatureCollection) ?? '' }
+  }, [campuses])
+  const height = Math.max(480, mode === 'Organization' ? 104 + campuses.length * 36 : 118 + unlocated.length * 42)
+  const positions = new Map(campuses.map((campus, i) => {
+    const siding: DiagramPoint = [798, 118 + unlocated.indexOf(campus) * 42]
+    const position: DiagramPoint = mode === 'Organization' ? [40, 82 + i * 36] :
+      mode === 'Network' ? diagram[campus.id] ?? siding :
+      campus.locationVerified ? projection([campus.lon, campus.lat]) ?? siding : siding
+    return [campus.id, position]
+  }))
   const transition = reduced ? { duration: 0 } : smooth
   const organization = mode === 'Organization'
-  const signalIndex = signal ? line.indexOf(signal.campusId) : -1
-  const [sx, sy] = positions.get(selected.id)!
-  const orgTrack = (position: DiagramPoint) => diagramPath([position, [218, position[1]], ...lane])
-  const branch = branches.find(([, to]) => to === signal?.campusId)
-  const signalOrigin = signal ? positions.get(signal.campusId) : undefined
-  const signalDestination = branch ? positions.get(branch[0]) : undefined
+  const selectionPoint = positions.get(selected.id)!
+  const activeSignal = pulse && pulse.id === signal?.id && pulse.mode === mode ? signal : null
+  const pulseKey = pulse?.count
+  const leader = campusLeadership(selected, events, clock.simDay, handoffs?.[selected.id])
+  const campusMentor = signals.find((item) => item?.campusId === selected.id && item.nextStudentId)
+  const orgSignal = organization && activeSignal?.campusId === selected.id ? activeSignal : null
+  const displayMentor = orgSignal?.nextStudentId ? orgSignal : campusMentor
+  const mentor = cohort.find(({ id }) => id === displayMentor?.studentId)
+  const mentorName = mentor?.name ?? (displayMentor && displayMentor.studentId === student.profile.id ? student.profile.name : undefined)
+  const prototypeSignal = orgSignal?.label === 'First prototype completed' || orgSignal?.label === 'Project completed'
+  const learnerId = prototypeSignal ? orgSignal?.studentId ??
+    (student.profile.campusId === selected.id && student.routeProgress.completed.Prototype ? student.profile.id : undefined) : displayMentor?.nextStudentId
+  const learner = cohort.find(({ id }) => id === learnerId)
+  const learnerName = learner?.name ?? (learnerId === student.profile.id ? student.profile.name : undefined)
+  const successor = orgSignal?.successor ?? leader.successor
+  const outgoing = successor ? leader.outgoing : null
+  const campusTrack = (endpoint: DiagramPoint) => diagramPath([selectionPoint, [202, selectionPoint[1]], endpoint])
+  const fromSignal = activeSignal?.sourceId && positions.get(activeSignal.sourceId)
+  const toSignal = activeSignal && positions.get(activeSignal.campusId)
+  const roleRecipient = orgSignal?.nextStudentId || prototypeSignal ? orgPoints.learner : orgSignal?.successor ? orgPoints.successor : null
+  const pulsePath = fromSignal && toSignal ? organization
+    ? diagramPath([fromSignal, [202, fromSignal[1]], [202, toSignal[1]], toSignal]) : track(fromSignal, toSignal)
+    : orgSignal?.nextStudentId ? learnerName && mentorName ? track(orgPoints.mentor, orgPoints.learner) : null
+    : orgSignal?.successor ? outgoing ? track(orgPoints.lead, orgPoints.successor) : campusTrack(orgPoints.successor)
+    : prototypeSignal && learnerName ? campusTrack(orgPoints.learner) : null
   const term = clock.calendar.find(({ endDay }) => clock.simDay < endDay)?.label ?? 'Beyond the term'
   const departure = realCampuses.find(({ workshops }) => workshops.some(({ status }) => status === 'planned'))
   const midtermDeparture = departure?.workshops.some(({ id, status }) => id === 'alvin-planned' && status === 'planned')
 
   function choose(id: string) {
     if (id === selected.id) return
+    setPulse(undefined)
     setParams({ campus: id })
     emit('mission.campus.inspected', 'mission', { campusId: id })
   }
@@ -117,6 +169,8 @@ export function Network() {
           {modes.map((view) => <button type="button" key={view} aria-pressed={mode === view} onClick={() => {
             if (view === mode) return
             setMode(view)
+            setPulse(undefined)
+            setArrival(undefined)
             emit('mission.network.viewed', 'mission', { view })
           }}>{view}</button>)}
         </div>
@@ -124,19 +178,23 @@ export function Network() {
       </div>
       <div className="mc-network-grid">
         <div className="mc-map-view">
-          <svg viewBox="0 0 1024 480" aria-labelledby="network-title network-desc">
+          <svg viewBox={`0 0 1024 ${height}`} aria-labelledby="network-title network-desc">
             <title id="network-title">Campus signal box</title>
             <desc id="network-desc">Select a station for campus activity. Lines show illustrative connections, not actual transit routes.</desc>
-            <defs><pattern id="mc-plot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#354a3d" strokeWidth=".75" /></pattern></defs>
-            <rect width="1024" height="480" fill="url(#mc-plot-grid)" />
-            <motion.path className="mc-coast" d={geography} initial={false} animate={{ opacity: mode === 'Geographic' ? 1 : 0 }} transition={transition} />
+            <defs>
+              <pattern id="mc-plot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#354a3d" strokeWidth=".75" /></pattern>
+              <clipPath id="mc-geographic-frame"><rect width="760" height={height} /></clipPath>
+            </defs>
+            <rect width="1024" height={height} fill="url(#mc-plot-grid)" />
+            <motion.path clipPath="url(#mc-geographic-frame)" className="mc-coast" d={geography} initial={false} animate={{ opacity: mode === 'Geographic' ? 1 : 0 }} transition={transition} />
             <AnimatePresence initial={false}>
               {mode === 'Geographic' && <motion.g key="legend-geo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <text x="460" y="106" className="mc-map-annotation">SAN FRANCISCO BAY</text>
-                <text x="90" y="318" className="mc-map-annotation">PACIFIC OCEAN</text>
+                <text x="480" y="82" className="mc-map-annotation">SAN FRANCISCO BAY</text>
+                <text x="43" y="188" className="mc-map-annotation">PACIFIC OCEAN</text>
                 <path d="M88 125V92l-5 8m5-8 5 8" className="mc-north-arrow" /><text x="84" y="80" className="mc-map-annotation">N</text>
-                <text x="806" y="340" className="mc-map-annotation">LOCATION NOT VERIFIED</text>
-                <path d="M806 351h162" className="mc-north-arrow" />
+                <rect x="760" width="264" height={height} className="mc-siding" />
+                <text x="784" y="57" className="mc-map-annotation">LOCATION NOT VERIFIED</text>
+                <path d="M784 74h216" className="mc-north-arrow" />
               </motion.g>}
               {mode === 'Network' && <motion.g key="legend-track" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <text x="40" y="54" className="mc-map-annotation">PENINSULA LINE</text>
@@ -144,13 +202,19 @@ export function Network() {
                 <text x="760" y="395" className="mc-map-annotation">OFF-MAP / EXAMPLE</text>
               </motion.g>}
               {organization && <motion.g key="legend-organization" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {[['Campus', 40], ['Leadership', 338], ['Mentors', 548], ['Students', 764]].map(([label, x]) =>
-                  <text key={label} x={x} y="45" className="mc-map-annotation">{label}</text>)}
-                {signalOrigin && signal?.campusId !== selected.id && <path className="mc-track" opacity=".35" d={orgTrack(signalOrigin)} />}
-                <path className="mc-track mc-track--active" d={orgTrack([sx, sy])} />
-                {lane.map(([x, y], i) => <g key={x}><circle cx={x} cy={y} r="7" className="mc-role-node" />
-                  <text x={x + 15} y={y - 18} className="mc-org-label">{[selected.leader ?? 'No lead listed', mentorHours ? 'Hours allocated' : 'No hours allocated', roster.length ? roster.map(({ name }) => name).join(' / ') : 'No demo students'][i]}</text>
-                </g>)}
+                <text x="40" y="45" className="mc-map-annotation">CAMPUS</text>
+                <text x="296" y="45" className="mc-map-annotation">{selected.name.toUpperCase()} / PEOPLE</text>
+                <path d="M296 62H972" className="mc-north-arrow" />
+                {leader.active && <path className="mc-track" d={campusTrack(leader.active === successor ? orgPoints.successor : orgPoints.lead)} />}
+                {outgoing && successor && <path className="mc-track" d={track(orgPoints.lead, orgPoints.successor)} />}
+                {mentorName && <path className="mc-track" d={campusTrack(orgPoints.mentor)} />}
+                {mentorName && learnerName && !prototypeSignal && <path className="mc-track" d={track(orgPoints.mentor, orgPoints.learner)} />}
+                <OrgStop point={orgPoints.lead} heading={outgoing ? 'Outgoing lead' : 'Active lead'} name={outgoing ?? (leader.active !== successor ? leader.active : null)} kind="synthetic" />
+                <OrgStop point={orgPoints.successor} heading={leader.active && leader.active === successor ? 'Successor / active lead' : 'Successor'} name={successor} kind="synthetic" />
+                <OrgStop point={orgPoints.mentor} heading="Mentor" name={mentorName} kind={displayMentor?.provenance ?? mentor?.provenance}
+                  detail={displayMentor?.role && mentorRoles[displayMentor.role]} />
+                <OrgStop point={orgPoints.learner} heading={prototypeSignal ? 'Student' : 'Next learner'} name={learnerName}
+                  kind={learner?.provenance ?? (learnerId === student.profile.id ? student.profile.provenance : undefined)} />
               </motion.g>}
             </AnimatePresence>
             {[...links, ...branches].map(([from, to], i) => {
@@ -159,20 +223,14 @@ export function Network() {
               const active = from === 'menlo' && to !== 'alvin' || to === 'menlo' || (to === 'foothill' || from === 'foothill') && to !== 'sample'
               const path = track(a, b)
               return <motion.path key={`${from}-${to}`} className={`mc-track ${active ? 'mc-track--active' : ''} ${i >= links.length ? 'mc-track--branch' : ''}`}
-                initial={false} animate={{ d: path, opacity: organization || mode === 'Geographic' && i >= links.length && to !== signal?.campusId ? 0 : active ? 1 : .62 }} transition={transition} />
+                initial={false} animate={{ d: path, opacity: organization ? 0 : i >= links.length ? .75 : active ? 1 : .62 }} transition={transition} />
             })}
-            {!organization && signal && signalIndex >= 0 && links.map(([from, to], i) => {
-              const a = positions.get(from), b = positions.get(to)
-              if (!a || !b) return null
-              return <SignalBlocks key={`${signal.id}-${replay}-${mode}-${from}`} path={i < signalIndex ? track(b, a) : track(a, b)}
-                delay={Math.min(Math.abs(i - signalIndex), Math.abs(i + 1 - signalIndex)) * 430} />
-            })}
-            {signalOrigin && organization && <SignalBlocks key={`${signal?.id}-${replay}-org`} path={orgTrack(signalOrigin)} delay={0} />}
-            {signalOrigin && !organization && signalDestination && <SignalBlocks key={`${signal?.id}-${replay}-${mode}`} path={track(signalOrigin, signalDestination)} delay={0} />}
+            {pulsePath && <SignalBlocks key={`blocks-${pulseKey}`} path={pulsePath} delay={0} />}
+            {pulsePath && roleRecipient && <circle key={`arrival-${pulseKey}`} cx={roleRecipient[0]} cy={roleRecipient[1]} r="13" className="mc-event-ring mc-role-arrival" />}
             {campuses.map((campus, i) => {
               const point = positions.get(campus.id)!
               const [dx, dy] = mode === 'Geographic' ? geoLabels[campus.id] ?? [16, 0] :
-                mode === 'Network' && campus.id === 'west-valley' ? [-14, 23] : [15, organization ? 0 : i % 2 === 0 ? -17 : 21]
+                mode === 'Network' && campus.id === 'west-valley' ? [14, 23] : [15, organization ? 0 : i % 2 === 0 ? -17 : 21]
               return <motion.g key={campus.id} className={`mc-map-stop mc-stop--${campus.status}`}
                 role="button" tabIndex={0} aria-label={`${campus.name}, ${status[campus.status]}`} aria-pressed={campus.id === selected.id}
                 onClick={() => choose(campus.id)} onKeyDown={(event) => {
@@ -181,9 +239,10 @@ export function Network() {
                 initial={false} animate={{ x: point[0], y: point[1] }} transition={transition}>
                 <circle r="16" className="mc-hit" />
                 {campus.id === selected.id && <circle r="12" className="mc-focus-ring" />}
-                {signal?.campusId === campus.id && <circle key={`${signal.id}-${replay}`} r="13" className="mc-event-ring" />}
+                {activeSignal?.campusId === campus.id && (!organization || !pulsePath || fromSignal) &&
+                  <circle key={pulseKey} r="13" className="mc-event-ring" style={{ animationDelay: pulsePath ? '360ms' : undefined }} />}
                 <circle r="7" className="mc-station-dot" />
-                <motion.text initial={false} animate={{ x: dx, y: dy }} transition={transition} textAnchor={dx < 0 ? 'end' : 'start'} dominantBaseline="central">{nameOf(campus)}</motion.text>
+                <motion.text initial={false} animate={{ x: dx, y: dy }} transition={transition} textAnchor={dx < 0 ? 'end' : 'start'} dominantBaseline="central">{nameOf(campus).length > 22 ? `${nameOf(campus).slice(0, 20)}…` : nameOf(campus)}</motion.text>
               </motion.g>
             })}
           </svg>
@@ -197,12 +256,16 @@ export function Network() {
           <h3>{selected.name}</h3>
           <p className="mc-muted">{selected.city ?? 'Location not verified'}{selected.status === 'illustrative-new' && ' · Example only'}</p>
           <dl>
-            <div><dt>Workshop activity</dt><dd>{selected.workshops.length ? <ul>{selected.workshops.map(({ id, title, detail, status }) =>
+            <div><dt>Workshop history</dt><dd>{selected.workshops.length ? <ul>{selected.workshops.map(({ id, title, detail, status, host }) =>
               <li key={id}>{title} <Prov kind={status === 'documented' || selected.id === 'alvin' ? 'documented' : 'illustrative'} />
+                {host && <small>Host: {host}</small>}
                 {detail && <small>{detail}</small>}</li>)}</ul> : 'No workshop in the record'}</dd></div>
-            <div><dt>Leadership readiness</dt><dd>{selected.leader ?? 'Lead not verified'}{selected.successor && ` / Successor: ${selected.successor}`}{readiness.length > 0 && <ul>{readiness.map(([key, value]) => <li key={key}><Reading>{key}: {value}</Reading></li>)}</ul>}</dd></div>
-            <div><dt>Student journeys</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
-            <div><dt>Mentor availability</dt><dd><Reading>{mentorHours} hours allocated</Reading></dd></div>
+            <div><dt>Leadership readiness</dt><dd>{leader.active ? <>{leader.active} <Prov kind="synthetic" /></> : 'Active lead not recorded'}
+              {leader.successor && leader.successor !== leader.active && <small>Successor: {leader.successor} <Prov kind="synthetic" /></small>}
+              {readiness.length > 0 && <ul>{readiness.map(([key, value]) => <li key={key}><Reading>{key}: {value}</Reading></li>)}</ul>}</dd></div>
+            <div><dt>Student journeys</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {signals.some((item) => item?.campusId === selected.id && item.studentId === id && item.nextStudentId) || id === student.profile.id && student.mentorStatus === 'mentoring' ?
+              'mentoring' : id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
+            <div><dt>Mentor resources</dt><dd><Reading>{mentorHours} hours reserved</Reading></dd></div>
             <div><dt>Resource distribution</dt><dd>{selectedAllocation.length ? <Link to="/mission/allocation">View active allocation →</Link> : 'No demo allocation yet'}</dd></div>
           </dl>
           {selected.status === 'prospective' && <Link className="mc-text-link" to="/mission/expansion">Compare expansion candidates →</Link>}
@@ -212,11 +275,14 @@ export function Network() {
     <div className="mc-dispatch">
       <div><p className="mono mc-kicker">Departures / {term}</p><FlapBoard text={departure ? `${departure.name} · ${midtermDeparture ? 'NOV 3' : 'PLANNED'}` : 'NO WORKSHOPS LISTED'} />
         <p className="mc-muted">{midtermDeparture ? <>Listed in the midterm. Date and delivery not reconfirmed. <Prov kind="documented" /></> : departure ? <>On the demo schedule. Not confirmed. <Prov kind="synthetic" /></> : 'No planned workshops in the record.'}</p></div>
-      <div className="mc-dispatch-right"><p className="mono mc-kicker"><i /> Signal log</p><p aria-live="polite" className="mc-log-text">{signal ? <>{`${signal.label} · ${observed?.name}`} <Prov kind="synthetic" /></> : 'Awaiting a network event'}</p>
+      <div className="mc-dispatch-right"><div className="mc-log-heading"><p className="mono mc-kicker"><i /> Signal log{signal && (arrival === signal.id ? ' / New arrival' : ' / Previous event')}</p>
         {signal && <button type="button" className="mc-text-link" onClick={() => {
-          setReplay((value) => value + 1)
+          if (organization) setParams({ campus: signal.campusId }, { replace: true })
+          setArrival(undefined)
+          setPulse((previous) => ({ id: signal.id, count: (previous?.count ?? 0) + 1, mode }))
           emit('mission.signal.replayed', 'mission', { campusId: signal.campusId, eventId: signal.id })
         }}>Replay signal →</button>}</div>
+        <p aria-live="polite" className="mc-log-text">{signal ? <>{signal.label} · {signal.successor ?? observed?.name}{signal.successor && ` / ${observed?.name}`} <Prov kind={signal.provenance ?? 'synthetic'} /></> : 'Awaiting a network event'}</p></div>
     </div>
   </section>
 }

@@ -7,10 +7,11 @@ export const defaultWeights: Weights = { need: 5, reach: 4, relationships: 4, le
 export function rankCampuses(candidates: Candidate[], weights: Weights) {
   const total = factors.reduce((sum, key) => sum + Math.max(0, weights[key]), 0)
   return candidates.map((campus) => {
-    const contributions = factors.map((factor) => ({
-      factor, points: total ? campus.ratings[factor] * Math.max(0, weights[factor]) / total : 0,
-    })).sort((a, b) => b.points - a.points)
-    return { ...campus, score: contributions.reduce((sum, { points }) => sum + points, 0), contributions }
+    const contributions = factors.map((factor) => {
+      const weight = Math.max(0, weights[factor])
+      return { factor, weight, points: total ? campus.ratings[factor] * weight / total : 0 }
+    }).sort((a, b) => b.points - a.points)
+    return { ...campus, scored: total > 0, score: contributions.reduce((sum, { points }) => sum + points, 0), contributions }
   }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
 }
 
@@ -18,17 +19,21 @@ export function explainMovement(previous: ReturnType<typeof rankCampuses>, curre
   const before = previous.findIndex((row) => row.id === id)
   const after = current.findIndex((row) => row.id === id)
   const direction = before - after
-  if (before < 0 || after < 0 || direction === 0) return null
-  const crossed = direction > 0 ? previous[after] : current[before]
-  const competitorBefore = previous.find((row) => row.id === crossed.id)
-  const competitorAfter = current.find((row) => row.id === crossed.id)
-  if (!competitorBefore || !competitorAfter) return null
-  const point = (row: typeof previous[number], factor: Factor) => row.contributions.find((entry) => entry.factor === factor)?.points ?? 0
-  const margin = (factor: Factor) =>
-    (point(current[after], factor) - point(competitorAfter, factor)) -
-    (point(previous[before], factor) - point(competitorBefore, factor))
-  const factor = [...factors].sort((a, b) => direction * (margin(b) - margin(a)))[0]
-  return { direction, factor, comparedWith: crossed.name }
+  const oldRow = previous[before], newRow = current[after]
+  if (!oldRow?.scored || !newRow?.scored || !direction) return null
+  const crossed = current.flatMap((rival) => {
+    if (rival.id === id || !rival.scored) return []
+    const oldRival = previous.find((row) => row.id === rival.id)
+    if (!oldRival?.scored || direction * (oldRow.score - oldRival.score) >= -1e-9 ||
+      direction * (newRow.score - rival.score) <= 1e-9) return []
+    const drivers = newRow.contributions.map(({ factor, weight }) => {
+      const oldWeight = oldRow.contributions.find((entry) => entry.factor === factor)!.weight
+      return { factor, weight, oldWeight, effect: Math.sign(direction) * (weight - oldWeight) * (newRow.ratings[factor] - rival.ratings[factor]) }
+    }).filter(({ effect }) => effect > 0).sort((a, b) => b.effect - a.effect)
+    const driver = drivers[0]
+    return driver ? [{ comparedWith: rival.name, ...driver }] : []
+  }).sort((a, b) => b.effect - a.effect)
+  return crossed.length ? { direction, ...crossed[0], crossed } : null
 }
 
 function candidate(id: string, name: string, values: number[], unknown: string[]): Candidate {

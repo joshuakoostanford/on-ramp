@@ -34,7 +34,7 @@ export function Expansion() {
   const commit = useOnRamp((state) => state.commit)
   const ranking = rankCampuses(expansionCandidates, weights)
   const [previous, setPrevious] = useState(ranking)
-  const [selected, setSelected] = useState(ranking[0].id)
+  const [selected, setSelected] = useState<string>()
   const selectedRow = ranking.find(({ id }) => id === selected) ?? ranking[0]
   const reduced = useReducedMotion()
 
@@ -61,19 +61,20 @@ export function Expansion() {
       <div className="mc-stack">
         <section className="mc-bank mc-priority-board" aria-labelledby="rank-title">
           <header className="mc-bank-title"><h3 id="rank-title">Candidate order</h3><span className="mono mc-muted">Not a launch decision</span></header>
+          <p className="mc-priority-status" aria-live="polite">{ranking[0].scored ? <>Top candidate <strong>{ranking[0].name}</strong></> : <strong>Unscored tie · no active priorities</strong>}</p>
           <ol className="mc-rank-list">
-            {ranking.map(({ id, name, score, unknown, contributions }, index) => {
+            {ranking.map(({ id, name, score, scored, unknown, contributions }, index) => {
               const move = explainMovement(previous, ranking, id)
               return <motion.li layout={reduced ? false : 'position'} key={id} transition={{ type: 'spring', stiffness: 345, damping: 36 }}>
                 <button type="button" aria-pressed={id === selectedRow.id} className="mc-rank-row" onClick={() => {
                   setSelected(id)
                   useOnRamp.getState().emit('mission.expansion.candidate.inspected', 'mission', { campusId: id })
                 }}>
-                  <span className="mc-rank-position"><Reading>{String(index + 1).padStart(2, '0')}</Reading></span>
-                  <span><strong>{name}</strong><small>{move ? `${move.direction > 0 ? 'Rose above' : 'Fell below'} ${move.comparedWith}: ${factorNames[move.factor].toLowerCase()}` :
-                    score > 0 ? `Top factor: ${factorNames[contributions[0].factor].toLowerCase()}` : 'No scored factors'}</small></span>
+                  <span className="mc-rank-position">{scored ? <Reading>{String(index + 1).padStart(2, '0')}</Reading> : '—'}</span>
+                  <span><strong>{name}</strong><small>{move ? `${move.direction > 0 ? 'Rose above' : 'Fell below'} ${move.comparedWith} as ${factorNames[move.factor].toLowerCase()} ${move.weight > move.oldWeight ? 'rose' : 'fell'}.` :
+                    scored ? `Top factor: ${factorNames[contributions[0].factor].toLowerCase()}` : 'No scored factors'}</small></span>
                   <span className="mc-row-verify">{unknown[0]} unverified</span>
-                  <span className="mc-score"><Reading>{score.toFixed(1)}</Reading></span>
+                  <span className="mc-score">{scored ? <Reading>{score.toFixed(1)}</Reading> : 'Unscored'}</span>
                 </button>
               </motion.li>
             })}
@@ -84,7 +85,7 @@ export function Expansion() {
             <Link to={`/mission?campus=${selectedRow.id}`} className="mc-text-link">Locate campus →</Link></div>
           <div><p className="mono mc-kicker">Weighted point contributions</p>
             <ul>{selectedRow.contributions.filter(({ points }) => points > 0).map(({ factor, points }) => <li key={factor}>{factorNames[factor]} <Reading>{points.toFixed(1)}</Reading></li>)}</ul>
-            {!selectedRow.score && <p>Raise a weight to score candidates.</p>}
+            {!selectedRow.scored && <p>Raise a weight to score candidates.</p>}
           </div>
         </div>
         <p className="mc-muted">Scores use illustrative ratings, not observed campus data. Each rating contributes in proportion to its share of the total weight.</p>
@@ -130,14 +131,26 @@ export function Allocation() {
     if (recovering) setFeedback(<ServiceNotice kind="restored">The original credit pool is back. The plan was recalculated.</ServiceNotice>)
   }
 
-  const fallback = ['lovable', 'replit', 'canva'].map((id) => toolById(id)?.freeAlternative).map((id) => id ? toolById(id) : undefined)
-    .filter((tool) => tool?.publicFree)
+  const before = mission.cutPlan && summarize(workshopOffers, mission.cutPlan.before)
+  const after = mission.cutPlan && summarize(workshopOffers, mission.cutPlan.after)
+  const changed = before && after && {
+    retained: workshopOffers.filter(({ id }) => before.selected.includes(id) && after.selected.includes(id)),
+    dropped: workshopOffers.filter(({ id }) => before.selected.includes(id) && !after.selected.includes(id)),
+    added: workshopOffers.filter(({ id }) => !before.selected.includes(id) && after.selected.includes(id)),
+  }
+  const paper = toolById('paper')
 
   return <section>
     <ConsoleHeading label="Dispatch desk" title="Resource allocation">Assign workshop packages within a fixed pool. Compare what each objective leaves out.</ConsoleHeading>
     {disrupted && <ServiceNotice kind="change">
-      <p>AI credits fell from <Reading>{mission.preCutCredits}</Reading> to <Reading>{pool.credits}</Reading>. Dispatch has rerun the plan.</p>
-      <p>For displaced workshops, switch to {fallback.map((tool) => tool?.name).join(', ')}. These are public alternatives, not NGF commitments.</p>
+      <p>AI credits: <Reading>{mission.preCutCredits} → {pool.credits}</Reading>{before && after &&
+        <> · Estimated workshop slots: <Reading>{before.reach} → {after.reach}</Reading></>}</p>
+      {changed ? <div className="mc-cut-detail">
+        <dl>{([['Kept', changed.retained], ['Dropped', changed.dropped], ['Added', changed.added]] as const).map(([label, offers]) =>
+          <div key={label}><dt>{label}</dt><dd>{offers.map(({ name }) => name).join(', ') || 'None'}</dd></div>)}</dl>
+        {!!changed.dropped.length && paper?.publicFree && <p><strong>Free workflow for {changed.dropped.map(({ name }) => name).join(' and ')}</strong><br />
+          Use {paper.name.toLowerCase()} to sketch and test with a partner. {paper.limitations} This does not replace a hosted build or restore the estimated slots.</p>}
+      </div> : <p>The plan was recalculated. No pre-cut workshop selection was saved.</p>}
     </ServiceNotice>}
     <div className="mc-register" aria-label="Resource pools">{resources.map((key) => <ResourceGauge key={key} label={resourceNames[key]} value={plan.used[key]} total={pool[key]} />)}</div>
     <div className="mc-workbench mc-allocation">

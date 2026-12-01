@@ -37,7 +37,7 @@ export function Validate() {
   const canLog = Boolean(latest || studio.external?.Prototype)
   const scoped = studio.observations.filter((entry) => entry.version === version)
   return <section className="student-content studio-workspace validation-workspace">
-    <StudioHeading line="Validation Lab" title="Test your prototype" synthetic={Boolean(student.project.provenance)} />
+    <StudioHeading title="Test your prototype" synthetic={Boolean(student.project.provenance)} />
     <motion.section key={`${version}/${experiment?.theme ?? 'none'}`} className="validation-lead" aria-labelledby="next-experiment"
       initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: .6, ease: [.2, .8, .2, 1] }}>
       <div className="validation-lead-meta mono"><span>Next experiment{latest ? ` / V${version}` : ''}</span>{experiment && <span>{experiment.theme} / {experiment.impact} × {experiment.confidence} = {experiment.score} <Prov kind={experiment.simulatedOnly ? 'synthetic' : recordedKind} /></span>}</div>
@@ -81,7 +81,7 @@ export function Validate() {
           <button key={number} type="button" aria-pressed={number === version} onClick={() => setPicked(number)}><Stop state={number === version ? 'current' : 'done'} />V{number}</button>)}</div>}</div>
       <div className="validation-evidence-grid">
         <div>
-          <p className="studio-help">Priority = impact × confidence for this version. Confidence counts distinct recorded notes, 1 to 3. Simulated notes alone score 1.</p>
+          <p className="studio-help">Priority = impact × confidence.</p>
           {priorities.length ? <ol className="validation-priority">{priorities.map((item) => <li key={item.theme}>
             <div className="validation-priority-label"><strong>{item.theme}</strong><span className="mono">{item.impact} × {item.confidence} = {item.score} <Prov kind={item.simulatedOnly ? 'synthetic' : recordedKind} /></span></div>
             {item.entries.map(({ id, text, origin: source }) => <p key={id}>{text} {source === 'simulated' && <Prov kind="synthetic" />}</p>)}

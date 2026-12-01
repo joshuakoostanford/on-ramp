@@ -4,7 +4,7 @@ export function RouteShell({ title, label, description }: { title: string; label
   return (
     <main id="main-content" className="shell-content">
       <p className="mono">{label} / On-Ramp</p>
-      <h1>{title}</h1>
+      <h1 className="reveal-line" key={title}><span>{title}</span></h1>
       <p>{description}</p>
       <Button to="/" variant="quiet">← Back to On-Ramp</Button>
     </main>

@@ -1,12 +1,15 @@
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 import menloPhoto from '../assets/photos/menlo-room.jpg'
 import foothillPhoto from '../assets/photos/foothill-group.jpg'
 import { Button } from '../ui/Button'
+import { CountUp } from '../ui/CountUp'
 import { Prov } from '../ui/Prov'
 import { RoutePath } from '../ui/RoutePath'
 import { Stop } from '../ui/Stop'
+import { Wordmark } from '../ui/Wordmark'
 import './landing.css'
 
 const origin = [151, 437] as const
@@ -64,46 +67,72 @@ function SignalMap({ progress, reduced }: { progress: MotionValue<number>; reduc
 
 function Hero() {
   const section = useRef<HTMLElement>(null)
+  const tour = useRef(false)
   const reduced = Boolean(useReducedMotion())
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
   const progress = useMotionValue(scrollYProgress.get())
   useMotionValueEvent(scrollYProgress, 'change', (value) => progress.set(value))
   const markMask = useTransform(progress, [.27, .69], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'])
   const markOpacity = useTransform(progress, [.16, .36], [0, 1])
-  const originLabel = useTransform(progress, [0, .48], [1, 0])
-  const networkLabel = useTransform(progress, [.83, .94], [0, 1])
+  const originLabel = useTransform(progress, [0, .22, .3], [1, 1, 0])
+  const movingLabel = useTransform(progress, [.3, .35, .5, .57], [0, 1, 1, 0])
+  const campusLabel = useTransform(progress, [.57, .64, .76, .83], [0, 1, 1, 0])
+  const networkLabel = useTransform(progress, [.83, .93], [0, 1])
+  const rail = useTransform(progress, [0, 1], [.025, 1])
+  const parallaxX = useSpring(0, { stiffness: 360, damping: 36 })
+  const parallaxY = useSpring(0, { stiffness: 360, damping: 36 })
+
+  useEffect(() => {
+    function skip(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape' || !tour.current || document.querySelector('dialog[open]')) return
+      tour.current = false
+      section.current?.nextElementSibling?.scrollIntoView({ behavior: 'instant' })
+    }
+    window.addEventListener('keydown', skip)
+    return () => window.removeEventListener('keydown', skip)
+  }, [])
+
+  function followPointer(event: PointerEvent<HTMLDivElement>) {
+    if (reduced || event.pointerType !== 'mouse') return
+    const frame = event.currentTarget.getBoundingClientRect()
+    parallaxX.set(((event.clientX - frame.left) / frame.width - .5) * 14)
+    parallaxY.set(((event.clientY - frame.top) / frame.height - .5) * 14)
+  }
 
   function moveAlongRoute() {
     if (!section.current) return
     const top = section.current.getBoundingClientRect().top + window.scrollY
     const distance = Math.max(section.current.offsetHeight - window.innerHeight, 0)
-    const next = window.scrollY < top + distance * .4 ? top + distance * .76 : top + section.current.offsetHeight
+    tour.current = window.scrollY < top + distance * .4
+    const next = tour.current ? top + distance * .96 : top + section.current.offsetHeight
     window.scrollTo({ top: next, behavior: reduced ? 'instant' : 'smooth' })
   }
 
   return (
     <section ref={section} className="intro" aria-labelledby="hero-title">
       <div className="intro-stage">
-        <div className="intro-grid">
-          <div className="intro-edition mono"><span className="edition-mark" /> Next Generation Founders <span className="hero-slash">/</span> An invitation to build</div>
-          <div className="hero-diagram">
+        <div className="intro-grid" onPointerMove={followPointer} onPointerLeave={() => { parallaxX.set(0); parallaxY.set(0) }}>
+          <div className="intro-edition mono"><span className="edition-mark" /> From Next Generation Founders</div>
+          <motion.div className="hero-diagram" style={reduced ? undefined : { x: parallaxX, y: parallaxY }}>
             <SignalMap progress={progress} reduced={reduced} />
-            <div className="diagram-index mono">
+            <div className="diagram-index mono" aria-hidden="true">
               <motion.span style={{ opacity: reduced ? 0 : originLabel }}><span /> An idea</motion.span>
-              <motion.span style={{ opacity: reduced ? 1 : networkLabel }}><span /> A living network</motion.span>
+              <motion.span style={{ opacity: reduced ? 0 : movingLabel }}><span /> En route</motion.span>
+              <motion.span style={{ opacity: reduced ? 0 : campusLabel }}><span /> At the campus</motion.span>
+              <motion.span style={{ opacity: reduced ? 1 : networkLabel }}><span /> The network</motion.span>
             </div>
-          </div>
+          </motion.div>
           <div className="hero-copy">
             <div className="hero-wordmark" aria-hidden="true">
-              <span className="mark-outline">ON-RAMP</span>
-              <motion.span className="mark-fill" style={{ clipPath: reduced ? 'none' : markMask, opacity: reduced ? 1 : markOpacity }}>ON-RAMP</motion.span>
+              <span className="mark-outline"><Wordmark /></span>
+              <motion.span className="mark-fill" style={{ clipPath: reduced ? 'none' : markMask, opacity: reduced ? 1 : markOpacity }}><Wordmark /></motion.span>
             </div>
-            <h1 id="hero-title">Every idea<br />deserves a <em>way in.</em></h1>
+            <h1 id="hero-title" aria-label="Every idea deserves a way in."><span className="reveal-line"><span>Every idea</span></span><span className="reveal-line"><span>deserves a <strong className="accent-word">way in.</strong></span></span></h1>
             <p>From your first idea to something that changes your community.</p>
           </div>
           <div className="hero-footer">
             <button className="hero-scroll mono" type="button" onClick={moveAlongRoute}><span aria-hidden="true">↓</span> Follow the route</button>
-            <span className="hero-coordinate mono">Idea <span>⟶</span> Community</span>
+            <span className="hero-coordinate mono" aria-hidden="true"><span>Idea</span><span className="rail-progress"><motion.i style={{ scaleX: reduced ? 1 : rail }} /></span><span>Network</span></span>
           </div>
         </div>
       </div>
@@ -115,14 +144,26 @@ function ChapterLabel({ number, name }: { number: string; name: string }) {
   return <p className="chapter-label mono"><Stop state="done" /><span>{number}</span><span>{name}</span></p>
 }
 
+function ChapterHeading({ id, lines }: { id: string; lines: ReactNode[] }) {
+  const reduced = useReducedMotion()
+  return (
+    <motion.h2 id={id} initial={reduced ? false : 'before'} whileInView="after" viewport={{ once: true, amount: .65 }}
+      variants={{ after: { transition: { staggerChildren: .055 } } }}>
+      {lines.map((line, index) => <span className="chapter-mask" key={index}><motion.span
+        variants={{ before: { y: '108%' }, after: { y: 0 } }}
+        transition={{ duration: reduced ? 0 : .56, ease: [.2, .8, .2, 1] }}>{line}</motion.span></span>)}
+    </motion.h2>
+  )
+}
+
 function Access() {
   return (
     <section className="access chapter paper" aria-labelledby="access-title">
       <div className="chapter-frame">
         <ChapterLabel number="01" name="Access" />
         <div className="access-heading">
-          <h2 id="access-title">Talent is everywhere.<br /><em>Access isn’t.</em></h2>
-          <p>Tools cost money. Knowing where to start can be just as hard. NGF brings AI credits and hands-on workshops to the communities where students already are.</p>
+          <ChapterHeading id="access-title" lines={['Talent is everywhere.', <strong className="accent-word">Access isn’t.</strong>]} />
+          <p>AI tools cost money. The first build can be hard to start alone. NGF brings credits and hands-on workshops to campus clubs.</p>
         </div>
         <div className="access-photos">
           <figure>
@@ -146,8 +187,8 @@ function Agency() {
         <ChapterLabel number="02" name="Agency" />
         <div className="agency-body">
           <div className="agency-copy">
-            <h2 id="agency-title">Make it <em>real.</em></h2>
-            <p>Maya works nights. She wants a way to find study partners with the same schedule. On-Ramp helps her turn that problem into a first build she can put in someone’s hands.</p>
+            <ChapterHeading id="agency-title" lines={['Make a ', <strong className="accent-word">first version.</strong>]} />
+            <p>Maya works nights. She builds a way to find study partners who are still up when she gets off work.</p>
             <div className="agency-profile mono">Maya / Sample student <Prov kind="synthetic" /></div>
           </div>
           <figure className="project-sheet">
@@ -187,8 +228,8 @@ function Impact() {
             <figcaption className="mono">How a project can travel <Prov kind="illustrative" /></figcaption>
           </figure>
           <div className="impact-copy">
-            <h2 id="impact-title">One build.<br /><em>More builders.</em></h2>
-            <p>A project can help the people it was made for. Sharing how it was built gives the next student somewhere to start.</p>
+            <ChapterHeading id="impact-title" lines={['One build.', <strong className="accent-word">More builders.</strong>]} />
+            <p>Maya can share what she made and how she made it. The next student has a place to start.</p>
           </div>
         </div>
       </div>
@@ -201,14 +242,14 @@ function Renewal() {
     <section className="renewal chapter paper" aria-labelledby="renewal-title">
       <div className="chapter-frame">
         <ChapterLabel number="04" name="Renewal" />
-        <h2 id="renewal-title">When you leave,<br /><em>the route stays.</em></h2>
+        <ChapterHeading id="renewal-title" lines={['When you leave,', <strong className="accent-word">the route stays.</strong>]} />
         <div className="renewal-body">
           <ol className="handoff-line" aria-label="Illustrative campus leadership handoff">
             <li><Stop state="done" /><span>Start a workshop</span></li>
             <li><Stop state="done" /><span>Save what worked</span></li>
             <li><Stop state="upcoming" /><span>Prepare the next lead</span></li>
           </ol>
-          <div><p>Campus leaders leave behind the contacts, workshop plans and lessons they wish they’d had. The next lead can start with those, not with a blank page.</p><Prov kind="illustrative" /></div>
+          <div><p>Leave your club contacts and workshop plan to the next lead. They can run the next session without starting over.</p><Prov kind="illustrative" /></div>
         </div>
       </div>
     </section>
@@ -221,9 +262,9 @@ function Traction() {
       <div className="chapter-frame">
         <h2 className="mono" id="traction-title">NGF’s work so far <span> / </span> Documented traction</h2>
         <dl className="traction-strip">
-          <div><dt>Students reached<br /><small>NGF team count</small></dt><dd>300+ <Prov kind="documented" /></dd></div>
-          <div><dt>Colleges</dt><dd>20+ <Prov kind="documented" /></dd></div>
-          <div><dt>AI credits distributed</dt><dd>$5,000+ <Prov kind="documented" /></dd></div>
+          <div><dt>Students reached<br /><small>NGF team count</small></dt><dd><CountUp value={300} /><Prov kind="documented" /></dd></div>
+          <div><dt>Colleges</dt><dd><CountUp value={20} /><Prov kind="documented" /></dd></div>
+          <div><dt>AI credits distributed</dt><dd><CountUp value={5000} prefix="$" /><Prov kind="documented" /></dd></div>
           <div><dt>Technology partner</dt><dd>Lovable <Prov kind="documented" /></dd></div>
         </dl>
       </div>
@@ -240,12 +281,12 @@ export function Landing() {
       <Impact />
       <Renewal />
       <Traction />
-      <footer className="landing-end dark">
+      <footer className="landing-end dark" aria-labelledby="end-title">
         <div className="chapter-frame">
           <p className="chapter-label mono"><Stop state="current" /> The next stop</p>
-          <h2>A future where every<br />campus is an <em>on-ramp.</em></h2>
+          <ChapterHeading id="end-title" lines={['A future where every', <>campus is an <strong className="accent-word">on-ramp.</strong></>]} />
           <div className="end-actions">
-            <Button to="/student">Start your route <span aria-hidden="true">↗</span></Button>
+            <Button to="/student" magnetic>Start your route <span aria-hidden="true">↗</span></Button>
             <Button to="/present" variant="quiet">Present <span aria-hidden="true">↗</span></Button>
           </div>
           <div className="end-credit mono"><span>On-Ramp by Next Generation Founders</span><span>Ignite / Access / Community</span></div>

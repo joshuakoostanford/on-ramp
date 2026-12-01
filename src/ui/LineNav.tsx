@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { NavLink } from 'react-router-dom'
+import { CommandPalette } from './CommandPalette'
 import { Stop } from './Stop'
 
 const stations = [
@@ -11,6 +13,7 @@ const stations = [
 ]
 
 export function LineNav() {
+  const reduced = useReducedMotion()
   return (
     <header className="line-nav">
       <NavLink to="/" className="line-brand" aria-label="On-Ramp home">
@@ -20,11 +23,17 @@ export function LineNav() {
       <nav aria-label="On-Ramp stations" className="line-stations">
         {stations.map(({ to, label, short }) => (
           <NavLink key={to} to={to} end={to === '/'} aria-label={label} className="line-station mono">
-            {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} /><span className="station-full">{label}</span><span className="station-short">{short}</span></>}
+            {({ isActive }) => <>
+              <span className="station-marker"><Stop />{isActive && (
+                reduced ? <Stop className="station-current" state="current" /> :
+                  <motion.span aria-hidden="true" className="station-current ui-stop ui-stop--current" layoutId="active-station" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />
+              )}</span>
+              <span className="station-full">{label}</span><span className="station-short">{short}</span>
+            </>}
           </NavLink>
         ))}
       </nav>
-      <NavLink to="/present" className="line-present mono">Present <span aria-hidden="true">↗</span></NavLink>
+      <div className="line-actions"><CommandPalette /><NavLink to="/present" className="line-present mono">Present <span aria-hidden="true">↗</span></NavLink></div>
     </header>
   )
 }

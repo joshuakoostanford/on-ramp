@@ -11,9 +11,8 @@
   --line-ignite: var(--tan);
   --line-access: var(--sage);
   --line-community: var(--green);
-  --display: "Archivo Variable", Arial, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "Martian Mono", monospace;
+  --display: "Overpass Variable", Arial, sans-serif;
+  --mono: "Overpass Mono", monospace;
   --text-label: .6875rem;
   --text-body: 1rem;
   --text-lead: clamp(1.15rem, 1.55vw, 1.72rem);
@@ -28,6 +27,6 @@
   --space-16: 4rem;
   --gutter: clamp(1.25rem, 5vw, 7rem);
   --nav-height: 4.5rem;
-  --ease-out: cubic-bezier(.2, .75, .25, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }

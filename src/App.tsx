@@ -1,5 +1,4 @@
 import { useLayoutEffect } from 'react'
-import { LayoutGroup } from 'motion/react'
 import { HashRouter, matchPath, Route, Routes, useLocation } from 'react-router-dom'
 import { environments } from './data/environments'
 import Campus from './pages/campus'
@@ -29,7 +28,7 @@ function EnvironmentRoutes() {
 
   return (
     <div className={`page-shell ${environment?.paper ? 'paper' : 'dark'}`}>
-      {!['/', '/launch','/film'].includes(pathname) && <LayoutGroup id="on-ramp-nav"><LineNav /></LayoutGroup>}
+      {!['/', '/launch','/film'].includes(pathname) && <LineNav />}
       <div className="route-stage">
         <LineWipe code={routeCode(pathname)} key={pathname} />
         <Routes>

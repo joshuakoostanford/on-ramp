@@ -25,8 +25,6 @@ function offlineEntry(): Plugin {
         html.source = html.source.replace(/<script type="module"(?: crossorigin)? src="/g, '<script defer src="')
           .replace(/(<link rel="stylesheet") crossorigin/g,'$1')
       }
-      const plates=['recto','verso'].map(name=>'data:image/webp;base64,'+readFileSync(new URL(`./public/press/${name}.webp`,import.meta.url)).toString('base64'))
-      this.emitFile({type:'asset',fileName:'press/offline-plates.js',source:`window.__transferPlates=${JSON.stringify(plates)};`})
       const files=publicFiles().filter(name=>!name.match(/\.(mp4|mov)$/i))
       const hash=createHash('sha256').update(Object.keys(bundle).sort().join(';'))
       files.forEach(name=>hash.update(name).update(readFileSync(join(publicDir,name))))

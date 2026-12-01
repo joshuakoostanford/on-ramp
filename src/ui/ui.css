@@ -1,27 +1,25 @@
+.imprint { display: inline-flex; align-items: center; gap: .36em; font: 740 clamp(1.45rem, 2.1vw, 2.35rem)/1 var(--poster); letter-spacing: -.065em; white-space: nowrap; }
+.imprint svg { width: 1.16em; height: 1em; }
 .line-nav {
-  position: relative;
-  z-index: 5;
-  min-height: var(--nav-height);
-  padding-inline: var(--gutter);
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 4.5fr) 1fr;
-  align-items: center;
-  gap: var(--space-8);
-  border-bottom: 1px solid var(--rule);
+  --rule: rgb(25 45 59 / .24);
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center;
+  gap: clamp(1rem,3vw,4rem); min-height: var(--nav-height); padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule); color: var(--shell-ink); background: var(--shell-stock);
 }
-.line-brand { display: flex; align-items: center; width: clamp(5.4rem, 8vw, 7.5rem); }
-.line-brand .wordmark-letters { stroke-width: 13; }
-.line-brand .wordmark-ramp { stroke-width: 7; }
-.line-actions { justify-self: end; display: flex; align-items: center; gap: 1.1rem; white-space: nowrap; }
-.line-present { white-space: nowrap; padding-block: .7rem; }
-.line-present:hover, .line-present[aria-current] { color: var(--accent); }
-.line-stations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; text-align: center; }
-.line-stations::before { content: ''; position: absolute; inset: 16px 8.33% auto; border-top: 2px solid var(--rule); }
-.line-station { position: relative; display: grid; justify-items: center; gap: .45rem; padding-top: 4px; color: var(--content); opacity: .76; letter-spacing: .035em; }
-.line-station:hover, .line-station[aria-current] { opacity: 1; }
-.station-marker { position: relative; display: flex; }
-.station-current { position: absolute; inset: -3px; border: 1.5px solid var(--accent); border-radius: 50%; }
-.station-short { display: none; }
+.line-nav .imprint { font-size: clamp(1.25rem,1.6vw,1.9rem); }
+.line-stations { display: flex; align-self: stretch; }
+.line-station {
+  position: relative; display: inline-flex; align-items: center; padding: .6em clamp(.65rem,1.1vw,1.5rem);
+  color: inherit; font: 480 clamp(.95rem,1.06vw,1.19rem)/1.2 var(--poster);
+}
+.line-station:hover { background: rgb(25 45 59 / .055); }
+.line-station[aria-current] { font-weight: 710; }
+.line-station[aria-current]::after { position: absolute; content: ''; height: 3px; background: currentColor; inset: auto .7em -1px; }
+.line-actions { display: flex; align-items: center; margin-left: auto; gap: 1.75rem; white-space: nowrap; font: 520 clamp(.94rem,1.05vw,1.18rem)/1.25 var(--poster); }
+.line-actions .palette-trigger { color: inherit; font: inherit; text-transform: none; letter-spacing: normal; }
+.line-nav .line-present { padding-block: .55em; }
+.line-present:hover, .line-present[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
+.line-nav :focus-visible { outline-offset: -3px; }
 .ui-stop { display: inline-block; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; background: var(--surface); }
 .ui-stop--done { background: currentColor; }
 .ui-stop--current { color: var(--accent); background: currentColor; animation: stop-pulse 3.5s ease-out infinite; }
@@ -73,14 +71,15 @@ kbd { font: inherit; letter-spacing: 0; }
 .palette-empty { padding: 1.1rem .6rem; }
 .palette-foot { justify-content: flex-start; margin-top: .65rem; padding-top: .65rem; border-top: 1px solid var(--rule); color: var(--green); }
 .palette-foot kbd { margin-right: .35rem; }
-@media (max-width: 1080px) {
-  .station-full { display: none; }
-  .station-short { display: inline; }
+@media (max-width: 950px) {
+  .line-nav { gap: .75rem; padding-inline: 1rem; }
+  .line-station { padding-inline: .6em; }
+  .line-actions { gap: .75rem; }
 }
-@media (max-width: 760px) {
-  .line-nav { grid-template-columns: 1fr 1fr; gap: .3rem .6rem; padding-block: .3rem .6rem; }
-  .line-stations { grid-row: 2; grid-column: 1 / -1; width: 100%; }
-  .line-actions { gap: .6rem; }
-  .line-present, .palette-trigger { padding-block: .35rem; }
-  .line-station { font-size: .58rem; }
+@media (max-width: 740px) {
+  .line-nav { flex-wrap: wrap; min-height: 0; gap: 0; padding-top: .5rem; }
+  .line-stations { order: 1; width: 100%; justify-content: space-between; }
+  .line-station { justify-content: center; min-height: 2.55rem; padding-inline: .28em; font-size: .87rem; }
+  .line-actions .palette-trigger kbd { display: none; }
+  .line-actions > * { padding-block: .5rem; }
 }

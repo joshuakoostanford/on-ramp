@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
 const lock = JSON.parse(read('package-lock.json'))
 const sections = [
-  'ON-RAMP / BUNDLED MATERIAL\n\nThe two workshop photographs come from the team’s original NGF midterm materials. The ink proofs are adaptations of those photographs; they are not additional events. The printed transfer artwork and its geometry were created for On-Ramp.',
+  'ON-RAMP / BUNDLED MATERIAL\n\nThe workshop photographs come from the team’s original NGF midterm materials. The six transfer tickets and their engravings were designed and generated for On-Ramp using the locally bundled typefaces.',
   'BRICOLAGE GROTESQUE\n\n' + read('src/assets/type/BRICOLAGE-OFL.txt'),
   'DEPARTURE MONO\n\n' + read('src/assets/type/DEPARTURE-OFL.txt'),
   'GEOGRAPHIC DATA\n\n' + read('src/data/geo/README.md'),

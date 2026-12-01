@@ -1,4 +1,6 @@
 :root {
+  --shell-ink: #192d3b;
+  --shell-stock: #f5f1e6;
   --forest: #0e2a19;
   --ink: #0f1a13;
   --cream: #f4f5f0;
@@ -13,7 +15,7 @@
   --line-community: var(--green);
   --display: "Overpass Variable", Arial, sans-serif;
   --mono: "Overpass Mono", monospace;
-  --text-label: .6875rem;
+  --text-label: .75rem;
   --text-body: 1rem;
   --text-lead: clamp(1.15rem, 1.55vw, 1.72rem);
   --text-title: clamp(3.75rem, 8vw, 10rem);
@@ -26,7 +28,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --gutter: clamp(1.25rem, 5vw, 7rem);
-  --nav-height: 4.5rem;
+  --nav-height: 3.45rem;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }

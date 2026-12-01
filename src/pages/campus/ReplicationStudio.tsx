@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button'
 import { diagramPath } from '../../ui/diagram'
 import { Prov } from '../../ui/Prov'
 import { Timetable } from '../../ui/Ticket'
-import { loadExpansionDraft, openCampusWorkshop } from './commands'
+import { openCampusWorkshop } from './commands'
 
 function NetworkExtension({ plans, sources, joining, selected }: {
   plans: ExpansionPlan[]; sources: { id: string; name: string }[]; joining?: string; selected?: string
@@ -118,9 +118,7 @@ export function ReplicationStudio() {
         <h3 className="campus-plate mono">{plan.station.name} / Expansion plan <Prov kind="illustrative" /></h3>
         <div className="expansion-plan-actions">
           <div className="campus-inline">
-            <Button variant="quiet" onClick={() => {
-              if (loadExpansionDraft(plan.station.id)) navigate('/campus?expansion=' + encodeURIComponent(plan.station.id))
-            }}>Edit in Composer</Button>
+            <Button variant="quiet" to={'/campus?expansion=' + encodeURIComponent(plan.station.id)}>Edit in Composer</Button>
             <Button variant="quiet" to={'/campus/kit/expansion/' + plan.station.id}>Export kit</Button>
             <Button onClick={() => {
               if (!openCampusWorkshop(plan.station.id, plan.curriculum)) return

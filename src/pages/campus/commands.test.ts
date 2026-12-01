@@ -4,7 +4,7 @@ import { planExpansion } from '../../engine/replication'
 import { firstMeeting, outstandingMentorRequests, workshopForCampus } from '../../state/slices/campus'
 import { beginStudent, logCheckIn, requestMentor, startMayaRoute } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
-import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, loadExpansionDraft, openCampusWorkshop, regenerateCampusDraft, saveCampusDraft, transferCampusItem, undoCampusDraftGeneration } from './commands'
+import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, openCampusWorkshop, regenerateCampusDraft, saveCampusDraft, transferCampusItem, undoCampusDraftGeneration } from './commands'
 import { demoHandoff } from './demo'
 import { demoGiveForward } from '../student/build/demo'
 import { logFirstMeeting } from './commands'
@@ -127,16 +127,17 @@ describe('saved workshop and station curricula', () => {
     const deAnza = planExpansion(initial.campuses, { ...brief, target: 'De Anza College', focus: 'Rehearse an interview.' })!
     useOnRamp.setState({ campuses: [...initial.campuses.filter(({ id }) => id !== deAnza.station.id), harbor.station, deAnza.station],
       campusExpansions: [harbor, deAnza] })
-    expect(loadExpansionDraft('missing')).toBe(false)
-    expect(loadExpansionDraft(harbor.station.id)).toBe(true)
-    expect(state().campusProgram).toBe(harbor.curriculum)
-    const updated = composeWorkshop({ ...state().campusProgram.brief, objective: 'Test a repair intake form.' })
-    saveCampusDraft(updated, 'campus.workshop.composed', 'brief', harbor.station.id)
+    const main = regenerateCampusDraft({ ...defaultBrief, duration: 75 }, null)
+    const updated = regenerateCampusDraft({ ...harbor.curriculum.brief, objective: 'Test a repair intake form.' }, harbor.station.id)
     const saved = JSON.parse(state().exportState())
     expect(workshopForCampus(harbor.station.id, initial.campusProgram, saved.campusExpansions)).toEqual(updated)
     expect(workshopForCampus(deAnza.station.id, initial.campusProgram, saved.campusExpansions)).toEqual(deAnza.curriculum)
     expect(workshopForCampus('menlo', initial.campusProgram, saved.campusExpansions)).toBe(initial.campusProgram)
     expect(state().campuses.find(({ id }) => id === harbor.station.id)?.workshops[0].title).toBe('Test a repair intake form workshop')
+    expect(saved.campusProgram).toEqual(main)
+    expect(undoCampusDraftGeneration(harbor.station.id)).toEqual(harbor.curriculum)
+    expect(state().campusProgram).toEqual(main)
+    expect(undoCampusDraftGeneration(null)).toEqual(initial.campusProgram)
   })
 })
 

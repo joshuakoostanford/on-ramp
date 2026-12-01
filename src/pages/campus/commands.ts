@@ -126,22 +126,12 @@ export function checkInCampusParticipant(name: string, rosterId?: string) {
   return result.participant.id
 }
 
-export function loadExpansionDraft(campusId: string) {
-  const { campusExpansions, commit } = useOnRamp.getState()
-  const plan = campusExpansions.find(({ station }) => station.id === campusId)
-  if (!plan) return false
-  commit('campus.replication.curriculum.loaded', 'campus', { campusId }, ({ campusDraftUndo: { '': _global, ...campusDraftUndo } }) =>
-    ({ campusProgram: plan.curriculum, campusDraftUndo }))
-  return true
-}
-
 function updateCampusDraft(program: WorkshopProgram, type: string, field: string, campusId: string | null, previous?: WorkshopProgram) {
   useOnRamp.getState().commit(type, 'campus', { field, campusId }, (state) => {
     const key = campusId ?? ''
     const { [key]: _used, ...remainingUndo } = state.campusDraftUndo
-    if (campusId) delete remainingUndo['']
     return {
-      campusProgram: program,
+      campusProgram: campusId ? state.campusProgram : program,
       campusDraftUndo: previous ? { ...remainingUndo, [key]: previous } : remainingUndo,
       campusExpansions: campusId ? state.campusExpansions.map((plan) => plan.station.id === campusId
         ? { ...plan, curriculum: program, station: withExpansionWorkshop(plan.station, program.brief.objective, plan.sourceName) }

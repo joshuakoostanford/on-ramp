@@ -1,7 +1,6 @@
 import { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { campusReadiness } from '../../engine/readiness'
-import { handoffPhase } from '../../engine/succession'
+import { effectiveCustody } from '../../engine/succession'
 import { workshopTimeline } from '../../engine/workshopComposer'
 import type { WorkshopProgram } from '../../engine/workshopComposer'
 import { useOnRamp } from '../../state/store'
@@ -47,20 +46,20 @@ function workshopKit(program: WorkshopProgram) {
   </Ticket>)
 }
 
-function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp.getState>) {
+export function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp.getState>) {
   const campus = state.campuses.find(({ id }) => id === campusId)
   const handoff = state.campusHandoffs[campusId]
   if (!campus || !handoff) return null
-  const phase = handoffPhase(handoff, state.clock.simDay)
-  const received = phase === 'in-office' ? handoff.items.map(({ id }) => id) : handoff.received
-  const readiness = campusReadiness(handoff.items, received, phase === 'in-office' || phase === 'continued')
+  const { lead, incoming, items, readiness } = effectiveCustody(handoff, state.clock.simDay)
   return standalone(<Ticket title={campus.name + ' / Leadership transfer'} number={'C-TRANSFER-' + campusId.toUpperCase()}>
     <p className="dispatch">Transfer register / Simulation copy <Prov kind="synthetic" /></p>
-    <p><strong>{handoff.lead} → {handoff.successor ?? 'Awaiting assignment'}</strong></p>
+    <p><strong>Active lead: {lead?.name ?? 'Vacant'} {lead && <Prov kind={lead.provenance} />}</strong></p>
+    <p>Outgoing: {handoff.lead} · Successor: {incoming?.name ?? 'Not assigned'}</p>
     <p>Academic day {state.clock.simDay} · Departure day {handoff.graduateDay} · {readiness.score}/100 readiness <Prov kind="illustrative" /></p>
-    <Timetable caption="Items in custody" headings={['Item', 'Category', 'Owner', 'Instructions']}
-      rows={handoff.items.map(({ id, title, category, text }) => [
-        title, category, phase === 'in-office' ? handoff.lead : received.includes(id) ? handoff.successor : 'Awaiting transfer', text,
+    <Timetable caption="Items in custody" headings={['Item', 'Category', 'Owner', 'Transfer', 'Instructions']}
+      rows={items.map(({ title, category, text, owner, accepted, acceptedDay }) => [
+        title, category, owner?.name ?? 'Unassigned',
+        accepted ? <span>Accepted{acceptedDay !== null && <> · Day {acceptedDay} <Prov kind="illustrative" /></>}</span> : 'Not transferred', text,
       ])} />
     <section className="document-notes"><h3>Documented workshop record <Prov kind="documented" /></h3>
       {campus.workshops.filter(({ status }) => status === 'documented').map(({ id, title, host, detail }) => <p key={id}>{title}. Hosted by {host}. {detail}</p>)}

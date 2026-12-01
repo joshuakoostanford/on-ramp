@@ -1,13 +1,18 @@
 import { seed } from '../../data/seed'
 import type { CohortStage } from '../../data/seed'
+import type { MentorRequest, StudentBlocker } from '../../data/student'
 import { composeWorkshop, defaultBrief } from '../../engine/workshopComposer'
 import type { WorkshopProgram } from '../../engine/workshopComposer'
+import { effectiveCustody } from '../../engine/succession'
 import type { Succession } from '../../engine/succession'
 import type { ExpansionPlan } from '../../engine/replication'
+import type { AppEvent } from '../store'
 
 export type LiveParticipant = { id: string; name: string; completed: string[]; project: string; nextStep: string }
 export type LiveSession = {
+  id?: string
   campusId: string
+  host?: { name: string; provenance: 'synthetic' }
   program: WorkshopProgram
   index: number
   remaining: number
@@ -17,12 +22,45 @@ export type LiveSession = {
 }
 
 export type CampusSlice = {
-  campuses: typeof seed.campuses
-  cohort: typeof seed.cohort
+  campuses: CampusRecord[]
+  cohort: CohortMember[]
   campusProgram: WorkshopProgram
   campusLive: LiveSession | null
   campusHandoffs: Record<string, Succession>
   campusExpansions: ExpansionPlan[]
+}
+
+type CampusRecord = typeof seed.campuses[number] & {
+  leaderProvenance?: 'synthetic' | null
+  custody?: ReturnType<typeof effectiveCustody>
+}
+
+export type CohortMember = typeof seed.cohort[number] & {
+  attendance?: string[]
+  prototypeDay?: number
+  blockers?: StudentBlocker[]
+  checkIn?: { day: number; note: string }
+}
+
+export function syncCampusRecords(campuses: CampusRecord[], handoffs: CampusSlice['campusHandoffs'], day: number) {
+  let changed = false
+  const next = campuses.map((campus) => {
+    const handoff = handoffs[campus.id]
+    if (!handoff) return campus
+    const custody = effectiveCustody(handoff, day)
+    const current = {
+      leader: custody.lead?.name ?? null,
+      leaderProvenance: custody.lead?.provenance ?? null,
+      successor: custody.incoming?.name ?? null,
+      readiness: Object.fromEntries(custody.readiness.components.map(({ title, value }) => [title.toLowerCase(), value])),
+      knowledge: custody.items.filter(({ owner }) => owner).map(({ id, title, text }) => ({ id, title, text })),
+      custody,
+    }
+    if (Object.entries(current).every(([key, value]) => JSON.stringify(value) === JSON.stringify(campus[key as keyof CampusRecord]))) return campus
+    changed = true
+    return { ...campus, ...current }
+  })
+  return changed ? next : campuses
 }
 
 function exampleHandoff(lead: string, candidates: string[], room: string): Succession {
@@ -38,17 +76,20 @@ function exampleHandoff(lead: string, candidates: string[], room: string): Succe
   ] }
 }
 
-export const createCampusSlice = (): CampusSlice => ({
-  campuses: structuredClone(seed.campuses),
-  cohort: structuredClone(seed.cohort),
-  campusProgram: composeWorkshop(defaultBrief),
-  campusLive: null,
-  campusHandoffs: {
+export const createCampusSlice = (): CampusSlice => {
+  const campusHandoffs = {
     foothill: exampleHandoff('Avery Chen', ['Jordan Patel', 'Riley Santos'], 'Startup Club'),
     menlo: exampleHandoff('Casey Flores', ['Sasha Kim', 'Remy Singh'], 'International Business Club'),
-  },
-  campusExpansions: [],
-})
+  }
+  return {
+    campuses: syncCampusRecords(structuredClone(seed.campuses), campusHandoffs, seed.clock.simDay),
+    cohort: structuredClone(seed.cohort),
+    campusProgram: composeWorkshop(defaultBrief),
+    campusLive: null,
+    campusHandoffs,
+    campusExpansions: [],
+  }
+}
 
 export const cohortStages: { id: CohortStage; label: string; prompt: string }[] = [
   { id: 'registered', label: 'Registered', prompt: 'Send a room, a time and a paper-first option before the workshop.' },
@@ -59,16 +100,98 @@ export const cohortStages: { id: CohortStage; label: string; prompt: string }[] 
   { id: 'mentoring', label: 'Mentoring', prompt: 'Share a short facilitator brief before the next session.' },
 ]
 
-export function cohortSnapshot(cohort: CampusSlice['cohort'], student: typeof seed.student) {
-  const current = cohort.find(({ id, campusId }) => id === student.profile.id && campusId === student.profile.campusId)
-  const previous = current ? cohortStages.findIndex(({ id }) => id === current.stage) : -1
-  const completed = student.routeProgress.completed
-  const stage = student.mentorStatus === 'mentoring' ? 5
-    : student.validation.length || completed.Validate ? 4
-    : student.checkIns.length ? 3
-    : completed.Prototype ? 2 : 0
-  if (!current && stage === 0 && !student.mentorRequests.length && student.profile.provenance !== 'synthetic') return cohort
-  const next = { id: student.profile.id, campusId: student.profile.campusId, name: student.profile.name,
-    stage: cohortStages[Math.max(previous, stage)].id, provenance: 'synthetic' as const }
+function sameMember(a: { id: string; campusId: string }, b: { id: string; campusId: string }) {
+  return a.id === b.id && a.campusId === b.campusId
+}
+
+function laterStage(a: CohortStage, b: CohortStage) {
+  return cohortStages.findIndex(({ id }) => id === a) > cohortStages.findIndex(({ id }) => id === b) ? a : b
+}
+
+function saveMember(cohort: CohortMember[], next: CohortMember) {
+  const current = cohort.find((row) => sameMember(row, next))
+  if (current && JSON.stringify(current) === JSON.stringify(next)) return cohort
   return current ? cohort.map((row) => row === current ? next : row) : [...cohort, next]
+}
+
+export function cohortSnapshot(cohort: CohortMember[], student: typeof seed.student, returningDay?: number) {
+  const { profile, routeProgress: { completed } } = student
+  const current = cohort.find((row) => sameMember(row, profile))
+  const checkIn = student.checkIns.reduce<CohortMember['checkIn']>((latest, entry) =>
+    !latest || entry.day >= latest.day ? { day: entry.day, note: entry.note } : latest, current?.checkIn)
+  if (!current && !completed.Prototype && !checkIn && !student.mentorRequests.length &&
+    !student.blockers.length && profile.provenance !== 'synthetic') return cohort
+  const prototypeDay = current?.prototypeDay ?? completed.Prototype?.day
+  const returned = prototypeDay !== undefined && Math.max(checkIn?.day ?? -1, returningDay ?? -1) > prototypeDay
+  const stage = prototypeDay === undefined ? 'registered'
+    : student.mentorStatus === 'mentoring' ? 'mentoring'
+    : student.validation.length || completed.Validate ? 'validated'
+    : returned ? 'continued' : 'first-project'
+  return saveMember(cohort, {
+    ...current, id: profile.id, campusId: profile.campusId, name: profile.name, provenance: 'synthetic',
+    stage: laterStage(current?.stage ?? 'registered', stage), prototypeDay, checkIn, blockers: student.blockers,
+  })
+}
+
+function recordPayload(payload: AppEvent['payload']) {
+  return payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
+}
+
+export function applyCohortEvent(cohort: CohortMember[], event: AppEvent, active: typeof seed.student) {
+  const payload = recordPayload(event.payload)
+  if (event.source !== 'student' || typeof payload?.studentId !== 'string' || typeof payload.campusId !== 'string') return cohort
+  const key = { id: payload.studentId, campusId: payload.campusId }
+  const current = cohort.find((row) => sameMember(row, key))
+  const name = current?.name ?? (sameMember(key, active.profile) ? active.profile.name :
+    typeof payload.studentName === 'string' ? payload.studentName : 'Student')
+  if (event.type === 'student.milestone.completed' && payload.phase === 'Prototype') {
+    return saveMember(cohort, { ...current, ...key, name, provenance: 'synthetic',
+      stage: laterStage(current?.stage ?? 'registered', 'first-project'), prototypeDay: current?.prototypeDay ?? event.t })
+  }
+  if (current?.prototypeDay === undefined) return cohort
+  if (event.type === 'student.milestone.completed' && payload.phase === 'Validate') {
+    return saveMember(cohort, { ...current, stage: laterStage(current.stage, 'validated') })
+  }
+  if (event.type === 'student.mentor.joined') return saveMember(cohort, { ...current, stage: 'mentoring' })
+  return cohort
+}
+
+export function outstandingMentorRequests(events: AppEvent[], local: MentorRequest[]) {
+  const requests = new Map<string, MentorRequest>()
+  const key = (studentId: string, campusId: string) => JSON.stringify([studentId, campusId])
+  function record(request: MentorRequest) {
+    const pair = key(request.studentId, request.campusId)
+    if (request.status === 'matched') requests.delete(pair)
+    else requests.set(pair, request)
+  }
+  for (const { type, source, payload } of events) {
+    if (source !== 'student' || type !== 'student.mentor.requested') continue
+    const request = recordPayload(payload)
+    if (typeof request?.id !== 'string' || typeof request.studentId !== 'string' || typeof request.campusId !== 'string' ||
+      typeof request.note !== 'string' || typeof request.day !== 'number') continue
+    record({ id: request.id, studentId: request.studentId, campusId: request.campusId, note: request.note, day: request.day, status: 'requested' })
+  }
+  local.forEach(record)
+  return [...requests.values()]
+}
+
+export function rosterMatches(cohort: CohortMember[], campusId: string, name: string) {
+  return cohort.filter((row) => row.campusId === campusId && row.name.trim().toLowerCase() === name.trim().toLowerCase())
+}
+
+export function recordAttendance(cohort: CohortMember[], session: LiveSession, name: string, newId: string, rosterId?: string) {
+  if (!session.id || session.closed || !name.trim()) return null
+  const member = rosterId ? rosterMatches(cohort, session.campusId, name).find(({ id }) => id === rosterId) : undefined
+  if (rosterId && !member) return null
+  const id = member?.id ?? newId
+  const existing = session.participants.find((row) => row.id === id)
+  const participant = existing ?? { id, name: member?.name ?? name.trim(), completed: [], project: '', nextStep: '' }
+  const attendance = member?.attendance ?? []
+  const updated = attendance.includes(session.id) ? attendance : [...attendance, session.id]
+  return {
+    participant,
+    participants: existing ? session.participants : [...session.participants, participant],
+    cohort: saveMember(cohort, { ...member, id, campusId: session.campusId, name: participant.name,
+      stage: laterStage(member?.stage ?? 'registered', 'attended'), provenance: 'synthetic', attendance: updated }),
+  }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { blockers } from '../../data/student'
-import { cohortSnapshot, cohortStages } from '../../state/slices/campus'
+import { cohortStages, outstandingMentorRequests } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
@@ -21,12 +21,11 @@ export function Cohort() {
   const emit = useOnRamp((s) => s.emit)
   const [campusId, setCampus] = useState('all')
   const [selected, setSelected] = useState(1)
-  const snapshot = cohortSnapshot(cohort, student)
-  const rows = snapshot.filter((row) => campusId === 'all' || campusId === row.campusId)
+  const rows = cohort.filter((row) => campusId === 'all' || campusId === row.campusId)
   const atStop = rows.filter((row) => row.stage === cohortStages[selected].id)
-  const requests = student.mentorRequests.filter((request) => request.status === 'requested' && (campusId === 'all' || campusId === request.campusId))
+  const requests = outstandingMentorRequests(events, student.mentorRequests).filter((request) => campusId === 'all' || campusId === request.campusId)
+  const supportRows = rows.filter((row) => row.blockers?.length || row.checkIn)
   const studentVisible = campusId === 'all' || campusId === student.profile.campusId
-  const loggedRequests = new Set(events.filter(({ type }) => type === 'campus.cohort.mentor.reviewed').map(({ payload }) => payload))
 
   return <section className="campus-content">
     <header className="campus-heading">
@@ -41,7 +40,7 @@ export function Cohort() {
         const count = rows.filter((row) => row.stage === id).length
         return <li key={id}><button type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
           <span className="cohort-count mono">{count}</span><span className="track-disc">
-            {studentVisible && id === snapshot.find((row) => row.id === student.profile.id)?.stage &&
+            {studentVisible && id === cohort.find((row) => row.id === student.profile.id && row.campusId === student.profile.campusId)?.stage &&
               <Ripple match={(e) => e.source === 'student' && ['student.milestone.completed', 'student.mentor.requested', 'student.check-in.logged'].includes(e.type)} />}
           </span><strong>{label}</strong>
         </button></li>
@@ -51,24 +50,32 @@ export function Cohort() {
       <div className="campus-panel">
         <h3 className="campus-plate mono">{cohortStages[selected].label} <Prov kind="synthetic" /></h3>
         <div className="campus-fields"><p>{cohortStages[selected].prompt}</p>
-          {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={row.id}><strong>{row.name}</strong>
+          {atStop.length ? <ul className="campus-manifest">{atStop.map((row) => <li key={JSON.stringify([row.campusId, row.id])}><strong>{row.name}</strong>
             <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}</span></li>)}</ul> : <p>No students at this stop.</p>}
         </div>
       </div>
       <aside className="campus-panel">
         <h3 className="campus-plate mono">Support desk <Prov kind="synthetic" /></h3>
         <div className="campus-fields">
-          {studentVisible && student.blockers.map((id) => <ServiceNotice key={id} kind="change">
-            <strong>{student.profile.name}: {blockers.find((item) => item.id === id)?.label}.</strong> {interventions[id]}
-          </ServiceNotice>)}
-          {requests.map((request) => <div key={request.id} className="campus-support">
-            <strong>{snapshot.find((row) => row.id === request.studentId)?.name ?? 'Student'} requested a mentor.</strong>
-            <p>{request.note}</p><p>Ask for an opt-in introduction. Verify mentor availability before promising a match.</p>
-            <Button variant="quiet" disabled={loggedRequests.has(request.id)} onClick={() => emit('campus.cohort.mentor.reviewed', 'campus', request.id)}>
-              {loggedRequests.has(request.id) ? 'Reviewed locally' : 'Mark reviewed'}
-            </Button>
+          {supportRows.map((row) => <div key={JSON.stringify([row.campusId, row.id])} className="campus-support">
+            {row.blockers?.map((id) => <ServiceNotice key={id} kind="change">
+              <strong>{row.name}: {blockers.find((item) => item.id === id)?.label}.</strong> {interventions[id]}
+            </ServiceNotice>)}
+            {row.checkIn && <><strong>{row.name} checked in.</strong><p>{row.checkIn.note}</p></>}
           </div>)}
-          {!requests.length && (!studentVisible || !student.blockers.length) && <p>No blockers or mentor requests are logged for this selection.</p>}
+          {requests.map(({ id, studentId, campusId, note }) => {
+            const reviewed = events.some(({ type, payload }) => type === 'campus.cohort.mentor.reviewed' &&
+              (payload === id || (payload && typeof payload === 'object' && !Array.isArray(payload) &&
+                payload.id === id && payload.studentId === studentId && payload.campusId === campusId)))
+            return <div key={JSON.stringify([campusId, studentId])} className="campus-support">
+              <strong>{cohort.find((row) => row.id === studentId && row.campusId === campusId)?.name ?? 'Student'} requested a mentor.</strong>
+              <p>{note}</p><p>Ask for an opt-in introduction. Verify mentor availability before promising a match.</p>
+              <Button variant="quiet" disabled={reviewed} onClick={() => emit('campus.cohort.mentor.reviewed', 'campus', { id, studentId, campusId })}>
+                {reviewed ? 'Reviewed locally' : 'Mark reviewed'}
+              </Button>
+            </div>
+          })}
+          {!requests.length && !supportRows.length && <p>No blockers, check-ins or mentor requests are logged for this selection.</p>}
         </div>
       </aside>
     </div>

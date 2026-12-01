@@ -39,7 +39,7 @@ export function Radar() {
 
   return <section className="student-content radar" aria-labelledby="radar-title">
     <div className="radar-header">
-      <div><p className="mono route-kicker">Problem signals <Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Choose a problem to see who you could talk to.</p></div>
+      <div><p className="mono route-kicker"><Prov kind="illustrative" /></p><h2 id="radar-title">Find a problem.</h2><p>Choose a problem to see who you could talk to.</p></div>
       <div className="radar-filters">
         <label className="mono">Interest<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}><option value="all">All interests</option>{interests.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
         <label className="mono">Experience<select value={skill} onChange={(event) => setSkill(event.target.value as Experience)}><option value="none">New to building</option><option value="low">No-code experience</option><option value="code">Can code</option></select></label>
@@ -48,7 +48,7 @@ export function Radar() {
     </div>
     <div className="radar-layout">
       <figure className="radar-instrument">
-        <figcaption className="mono"><span>Signal field</span><span>Closer to center = better fit</span></figcaption>
+        <figcaption className="mono"><span>Closer to center = better fit</span></figcaption>
         <svg viewBox="0 0 688 488" role="group" aria-label="Curated problems by fit. Use Tab to move between signals.">
           {rings.map((radius, index) => <rect key={radius} x={center[0] - radius} y={center[1] - radius} width={2 * radius} height={2 * radius}
             rx={radius * .30} transform={`rotate(45 ${center.join(' ')})`} className={`radar-ring ring-${index}`} />)}

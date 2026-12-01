@@ -11,7 +11,7 @@ type StopLink = readonly [string, string]
 const hints: Record<string, string> = {
   Route: 'Your next step', Radar: 'Pick a problem', Build: 'Make and export a site', Tools: 'What each AI tool is for',
   Momentum: 'Recover after a setback', Validate: 'Record feedback', Portfolio: 'Show your work', 'Give Forward': 'Mentor the next student',
-  'Workshop composer': 'Plan a session', 'Live workshop': 'Run the room', 'Cohort intelligence': 'Who came, who continued',
+  'Workshop composer': 'Plan a session', 'Live workshop': 'Run the room', 'Student roster': 'Who came, who continued',
   Succession: 'Hand off to the next lead', 'Replication kit': 'Start at another campus',
   'Campus network': 'Every campus and its lead', Expansion: 'Where to go next', Allocation: 'Assign credits and volunteers',
   Partnerships: 'Sponsors and hosts', Memory: 'Decisions on record',

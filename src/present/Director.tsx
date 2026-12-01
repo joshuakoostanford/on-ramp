@@ -125,11 +125,11 @@ export function Director({children}:{children:ReactNode}){
     </svg>}
     {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Sample controls">
       <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} style={{flexGrow:1}}><b style={{transform:`scaleX(${i<=run.index?1:0})`}}/></i>)}</div>
-      <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Sample　{run.index+1}/{acts.length}　{collapsed?'＋':'−'}</button>
+      <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Sample {run.index+1}/{acts.length}</button>
         <div className="director-cue" key={run.index}><strong>{act.title}</strong><p>{act.cue}</p></div>
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
         <button onClick={()=>go(run.index+1)}>{run.index===acts.length-1?'Finish':'Next'} →</button>
-        {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start()}>Restart</button></>}<button onClick={restore}>Exit sample</button></div>
+        {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen"><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg></button><button onClick={()=>start()}>Restart</button></>}<button onClick={restore}>Exit sample</button></div>
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}

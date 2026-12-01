@@ -9,6 +9,7 @@ import './styles/optics.css'
 import './styles/pro.css'
 import { WorkspaceRecovery } from './ui/WorkspaceRecovery'
 import { installMotion } from './ui/motion'
+import './styles/narrow.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')

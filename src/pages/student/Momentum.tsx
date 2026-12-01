@@ -36,7 +36,7 @@ export function Momentum() {
 
   return <section className="student-content momentum" aria-labelledby="momentum-title">
     <div className="momentum-main">
-      <header><p className="mono route-kicker">Follow-up timetable <Prov kind="illustrative" /></p><h2 id="momentum-title">Project check-ins</h2><p>Advance the clock to open a check-in.</p></header>
+      <header><p className="mono route-kicker"><Prov kind="illustrative" /></p><h2 id="momentum-title">Project check-ins</h2><p>Advance the clock to open a check-in.</p></header>
       <div className="momentum-clock">
         <StationClock day={clock.simDay} term={term} />
         <div><Button variant="quiet" onClick={() => advance(1, 'student')}>Advance a day</Button><Button variant="quiet" onClick={() => advance(7, 'student')}>Advance a week</Button></div>

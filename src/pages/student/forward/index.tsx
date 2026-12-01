@@ -64,7 +64,7 @@ export function Forward() {
     return () => { window.removeEventListener('keydown', stop); window.clearTimeout(timeout) }
   }, [play])
   return <section className="student-content studio-workspace forward-workspace">
-    <StudioHeading line="Give Forward" title="One becomes many." synthetic={Boolean(student.project.provenance)} />
+    <StudioHeading title="Mentor the next student" synthetic={Boolean(student.project.provenance)} />
     <StudioPanel title={meeting ? 'First meeting' : handoff ? 'Mentor offer' : 'Route connection'} cue={<>{campus?.name ?? 'Student Studio'} <Prov kind="synthetic" /></>} dark>
       <Connection key={play ? 'play' : 'still'} name={student.profile.name} nextName={nextName} extended={Boolean(handoff)} launched={launched} built={Boolean(student.routeProgress.completed.Prototype)} asked={Boolean(student.routeProgress.completed.Problem)} play={play && !reduced} />
       <div className="handoff-caption">

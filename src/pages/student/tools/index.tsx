@@ -73,10 +73,10 @@ export function Tools() {
   const { site, problem } = studio.brief
   const prompt = phase === 'Prototype'
     ? `Make a prototype for ${site.audience || 'the people named in the brief'}. Use this problem: ${problem || 'the problem in the brief'}. Show one action that helps reach this outcome: ${site.promise || 'test the idea'}. Use sample data.`.replace(/\.\./g, '.')
-    : `For ${site.title || 'this project'}, help me ${next?.label.toLowerCase() || 'leave a useful handoff'}. Use this audience: ${site.audience || 'the people in my brief'}. Keep the first step small enough to try today.`
+    : `For ${site.title || 'this project'}, help me ${next?.label.toLowerCase() || 'leave a useful handoff'}. Use this audience: ${(site.audience || 'the people in my brief').replace(/\.+$/, '')}. Keep the first step small enough to try today.`
   const stopLabel = prototypeOpen ? `Prototype: ${prototype!.label}.` : 'Prototype already finished.'
   return <section className="student-content studio-workspace tool-workspace">
-    <StudioHeading line="AI Tool Navigator" title="Recommended tools" synthetic={Boolean(student.project.provenance)} />
+    <StudioHeading title="Recommended tools" synthetic={Boolean(student.project.provenance)} />
     <div className="tools-control">
       <div className="tools-next"><span className="mono">This stop</span><FlapBoard text={next?.label ?? 'Route complete'} /></div>
       <div className="tools-controls-right">

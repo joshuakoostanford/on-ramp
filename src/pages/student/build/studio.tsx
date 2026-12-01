@@ -10,9 +10,9 @@ export function useProjectStation() {
   return { student, studio: projectStudio(student) }
 }
 
-export function StudioHeading({ line, title, children, synthetic = false }: { line: string; title: string; children?: ReactNode; synthetic?: boolean }) {
+export function StudioHeading({ line, title, children, synthetic = false }: { line?: string; title: string; children?: ReactNode; synthetic?: boolean }) {
   return <header className="studio-heading">
-    <div className="mono studio-kicker">{line}{synthetic && <Prov kind="synthetic" />}</div>
+    {(line || synthetic) && <div className="mono studio-kicker">{line}{synthetic && <Prov kind="synthetic" />}</div>}
     <h2>{title}</h2>
     {children}
   </header>

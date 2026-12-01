@@ -31,7 +31,7 @@ export function Portfolio() {
   const number = `PORT/${student.project.id.toUpperCase()}`
   return <section className="student-content studio-workspace portfolio-workspace">
     <div className="portfolio-heading">
-      <StudioHeading line="Living Portfolio" title="Project record" synthetic={Boolean(input.provenance)} />
+      <StudioHeading title="Project record" synthetic={Boolean(input.provenance)} />
       <div className="studio-actions portfolio-actions"><Button onClick={() => exportDocument(false)}>Download portfolio ↓</Button><Button variant="quiet" onClick={() => exportDocument(true)}>Printable brief ↓</Button></div>
     </div>
     {unsaved && <p className="portfolio-draft mono">Unsaved Build changes are not in this record. It shows V{latest!.iteration.number}.</p>}

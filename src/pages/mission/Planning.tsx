@@ -44,7 +44,7 @@ export function Expansion() {
   }
 
   return <section>
-    <ConsoleHeading title="Expansion intelligence" />
+    <ConsoleHeading title="Expansion" />
     <div className="mc-workbench mc-expansion">
       <section className="mc-bank" aria-labelledby="weight-title">
         <header className="mc-bank-title"><h3 id="weight-title">Priority weights</h3><Prov kind="illustrative" /></header>

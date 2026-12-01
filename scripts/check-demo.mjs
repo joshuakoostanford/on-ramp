@@ -26,7 +26,10 @@ try {
   await page.getByRole('button',{name:/^5\s*min$/i}).click()
   assert.equal((await sample()).student.minutesAvailable,5)
   assert.equal(await original(),before)
-  await page.getByRole('button',{name:'Exit demo',exact:true}).click()
+  await page.getByRole('button',{name:'Workspaces',exact:true}).click()
+  await page.getByRole('dialog',{name:'Workspaces'}).getByRole('link',{name:'Guided demo'}).click()
+  await page.getByRole('button',{name:/Return to my workspace/}).click()
+  assert.equal(await page.locator('.director').count(),0)
   await page.getByRole('link',{name:/Start my project/}).waitFor()
   // Keep a real edit in the ordinary workspace while rehearsing every chapter.
   await open('/simulator')

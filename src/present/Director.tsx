@@ -133,7 +133,7 @@ export function Director({children}:{children:ReactNode}){
       <g mask="url(#gate-punch)"><rect x="-100" y="-100" width="200" height="200" fill="#192d3b"/><path d="M-100 0H100M0 -100V100" stroke="#6a7c81" strokeWidth=".12"/>
         <circle r="6" fill="none" stroke="var(--ice)" strokeWidth=".22"/>{Array.from({length:12},(_,i)=><path key={i} d="M0 -7v2" transform={`rotate(${i*30})`} stroke="#f5f1e6" strokeWidth=".18"/>)}</g>
     </svg>}
-    {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Demo Mode controls">
+    {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Guided demo controls">
       <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} style={{flexGrow:a.seconds}}><b style={{transform:`scaleX(${i<run.index?1:i>run.index?0:1-run.remaining/a.seconds})`}}/></i>)}</div>
       <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Demo　{run.index+1}/8　{collapsed?'＋':'−'}</button>
         <div className="director-cue" key={run.index}><strong>{act.title}</strong>{!collapsed&&<p>{act.cue}</p>}</div>
@@ -169,7 +169,7 @@ export function DemoHub(){
       <ol className="demo-manifest" aria-label="Start at a chapter" onPointerLeave={()=>setCue(null)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setCue(null)}}>{acts.map((a,i)=><li key={a.stop}><button onFocus={()=>setCue(i)} onPointerEnter={()=>setCue(i)} onClick={()=>api.start(false,i)}>
         <span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></button></li>)}</ol>
     </div>
-    <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span><Link to="/student">Open my workspace　↗</Link></footer>
+    <footer className="demo-foot"><span>← →　Chapter　　 Space　Pause　　 F　Fullscreen</span>{api.canRestore ? <button type="button" onClick={api.restore}>Return to my workspace　↗</button> : <Link to="/student">Open my workspace　↗</Link>}</footer>
   </main>
 }
 export function LaunchScreen(){
@@ -182,6 +182,6 @@ export function LaunchScreen(){
       <p className="mono">NEXT GENERATION FOUNDERS　 /　 LAUNCH FILM</p><Wordmark/><h1>Every idea deserves a way in.</h1>
       {available?<button onClick={()=>setPlay(true)}>Play film　▷</button>:<><p role="status">{failed?'This browser couldn’t play the film.':'The film isn’t in this copy.'}</p><button onClick={()=>api.start(false)}>Enter the live demo　→</button></>}
     </div>}
-    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button>{available&&<button onClick={()=>api.start(false)}>Skip to live product　→</button>}<Link to="/present">Demo Mode</Link></nav>
+    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button>{available&&<button onClick={()=>api.start(false)}>Skip to live product　→</button>}<Link to="/present">Guided demo</Link></nav>
   </main>
 }

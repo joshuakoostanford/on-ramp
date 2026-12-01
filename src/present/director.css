@@ -32,6 +32,7 @@
 .demo-manifest small,.demo-foot {font:13px/1.5 var(--mono)}
 .demo-manifest small {margin-left:auto}
 .demo-foot {display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--alloy-50); padding-top:10px}
+.demo-foot button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 .director {position:fixed; inset:auto 0 0; z-index:20; background:var(--alloy-10); color:#f2f0e5; border-top:1px solid var(--alloy-50)}
 .director-track,.director-line,.director-controls {display:flex; align-items:center}
 .director-track {gap:2px}.director-track i {height:3px; background:var(--alloy-40); flex-basis:0}.director-track b {display:block; height:100%; background:var(--ice); transform-origin:left; transition:transform .4s linear}

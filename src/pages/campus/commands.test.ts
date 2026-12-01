@@ -28,6 +28,9 @@ describe('shared campus custody', () => {
   it('uses the same completed custody in shared state and the handover ticket', () => {
     state().advance(273, 'student')
     expect(appointCampusSuccessor('foothill', 'Riley Santos')).toBe(true)
+    const transfer = handoverKit('foothill', state())
+    expect(transfer).toContain('Lead: Avery Chen (graduated)')
+    expect(transfer).toContain('Successor: Riley Santos')
     for (const score of [25, 38, 63, 100]) {
       expect(transferCampusItem('foothill')).toBe(true)
       expect(foothill()?.custody?.readiness.score).toBe(score)
@@ -39,6 +42,8 @@ describe('shared campus custody', () => {
     useOnRamp.setState(saved)
     const ticket = handoverKit('foothill', state())
     expect(ticket).toContain('Active lead: Riley Santos')
+    expect(ticket).toMatch(/Previous lead: Avery Chen.*?synthetic/)
+    expect(ticket).not.toContain('Successor: Riley Santos')
     expect(ticket).toContain('100/100 readiness')
     expect(ticket).toContain('Accepted · Day 273')
     expect(ticket).toContain('Hosted by Weng Han Fong')

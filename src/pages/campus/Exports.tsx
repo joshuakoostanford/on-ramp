@@ -7,6 +7,7 @@ import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
 import { Ticket, Timetable } from '../../ui/Ticket'
+import { HandoffLeadership } from './HandoffLeadership'
 
 const printStyles = `
 *{box-sizing:border-box}body{margin:0;background:#e3e8df;color:#0f1a13;font:16px/1.42 Arial,sans-serif}
@@ -76,14 +77,13 @@ export function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp
   const campus = state.campuses.find(({ id }) => id === campusId)
   const handoff = state.campusHandoffs[campusId]
   if (!campus || !handoff) return null
-  const { lead, incoming, items, readiness } = effectiveCustody(handoff, state.clock.simDay)
+  const { phase, lead, incoming, items, readiness } = effectiveCustody(handoff, state.clock.simDay)
   const workshops = campus.workshops.filter(({ status }) => status === 'documented')
   const content = { campusId, name: campus.name, workshops, graduateDay: handoff.graduateDay, outgoing: handoff.lead,
     lead, incoming, items, readiness, partners: state.org.partners, program: state.campusProgram }
   return standalone(<Ticket title={campus.name + ' / Leadership transfer'} number={ticketNumber('TX', state.clock.simDay, content)}>
     <p className="dispatch">Transfer register / Simulation copy <Prov kind="synthetic" /></p>
-    <p><strong>Active lead: {lead?.name ?? 'Vacant'} {lead && <Prov kind={lead.provenance} />}</strong></p>
-    <p>Outgoing: {handoff.lead} · Successor: {incoming?.name ?? 'Not assigned'}</p>
+    <HandoffLeadership outgoing={handoff.lead} phase={phase} lead={lead} incoming={incoming} />
     <p>Academic day {state.clock.simDay} · Departure day {handoff.graduateDay} · {readiness.score}/100 readiness <Prov kind="illustrative" /></p>
     <Timetable caption="Items in custody" headings={['Item', 'Category', 'Owner', 'Transfer', 'Instructions']}
       rows={items.map(({ title, category, text, owner, accepted, acceptedDay }) => [

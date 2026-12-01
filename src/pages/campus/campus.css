@@ -1,3 +1,7 @@
+.campus-receipt {display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap}
+.campus-receipt .transfer-punch {flex:none; transform-origin:20% 50%; animation:receipt-punch .52s cubic-bezier(.16,.8,.25,1) both}
+.campus-receipt p {margin:0 0 .4em}
+@keyframes receipt-punch {0%{opacity:0;transform:translateY(-6px) rotate(-4deg) scale(1.04)}52%{opacity:1;transform:translateY(1px) rotate(.8deg) scale(.98)}100%{transform:none}}
 .campus-studio { min-height: calc(100svh - var(--nav-height)); }
 .campus-nav { display: flex; gap: clamp(1rem, 3vw, 3.5rem); padding: 0 var(--gutter); border-bottom: 1px solid var(--rule); color: var(--forest); }
 .campus-nav a { position: relative; padding: 1rem 0 .85rem 1rem; font-weight: 700; }

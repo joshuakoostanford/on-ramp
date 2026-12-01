@@ -6,7 +6,7 @@ export const acts=[
   {title:'Build NightShift', stop:'Agency', route:'/student/build?scene=first-build', seconds:13, cue:'Find a late group. Join it. Download the site.'},
   {title:'Fifteen minutes left', stop:'Continuation', route:'/student', seconds:11, cue:'No time for a meeting. Ask one question by message.'},
   {title:'Maya offers to mentor', stop:'Giving forward', route:'/student/give', seconds:10, cue:'Sam is next. The offer is recorded; no session has happened yet.'},
-  {title:'The next workshop lead', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The successor accepts the handoff and runs a workshop.'},
+  {title:'The next workshop lead', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The new lead accepted the kit and opened the next workshop.'},
   {title:'Follow the handoff', stop:'Systemic impact', route:'/mission?campus=foothill&view=people', seconds:10, cue:'Foothill’s lead, successor and mentor offer share one campus record.'},
   {title:'Lose a sponsor', stop:'Financial resilience', route:'/finance/stress', seconds:11, cue:'Software credits can’t pay for the room.'},
   {title:'A year after graduation', stop:'The future', route:'/simulator', seconds:13, cue:'Which campuses still run workshops without the founders?'},

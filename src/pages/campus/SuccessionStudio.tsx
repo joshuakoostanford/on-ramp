@@ -11,6 +11,7 @@ import { ServiceNotice } from '../../ui/ServiceNotice'
 import { StationClock } from '../../ui/StationClock'
 import { advanceCampusCalendar, appointCampusSuccessor, transferCampusItem } from './commands'
 import { HandoffLeadership } from './HandoffLeadership'
+import { TransferPunch } from './TransferPunch'
 
 const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Service continues' }
 
@@ -29,16 +30,18 @@ function ReadinessDisplay({ value }: { value: number }) {
 function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession }) {
   const reduced = useReducedMotion()
   const { calendar, simDay } = useOnRamp((s) => s.clock)
+  const live = useOnRamp(s => s.campusLive)
   const [candidate, setCandidate] = useState(handoff.candidates[0])
   const { phase, lead, incoming, items, readiness } = effectiveCustody(handoff, simDay)
   const year = calendar.at(-1)?.endDay ?? 365
   const term = calendar.find(({ endDay }) => simDay % year < endDay)
   const nextTerm = simDay + (term?.endDay ?? year) - simDay % year
   const nextItem = items.find(({ accepted }) => !accepted)
+  const room = live?.campusId === campusId && !live.closed && live.host?.name === lead?.name ? live.id : null
   return <>
     <div className="handoff-box">
       <div className="handoff-display">
-        <div><p className="mono">Signal box / Leadership relay <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
+        <div><p className="mono">Campus leads <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
           <HandoffLeadership outgoing={handoff.lead} phase={phase} lead={lead} incoming={incoming} />
         </div>
         <div className="handoff-score"><span className="mono">Readiness <Prov kind="illustrative" /></span><div><ReadinessDisplay value={readiness.score} /><span>/100</span></div></div>
@@ -66,8 +69,12 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
               </select></label><Button type="submit">Assign successor →</Button>
             </form></>}
           {phase === 'transfer' && nextItem && <><p><strong>{nextItem.title}</strong> / {nextItem.text}</p>
-            <Button onClick={() => transferCampusItem(campusId)}>Transfer to {incoming?.name} →</Button></>}
-          {phase === 'continued' && <ServiceNotice kind="restored">{lead?.name} has the run sheet, tasks and club introduction. The next workshop can be planned without {handoff.lead}.</ServiceNotice>}
+            <Button onClick={() => transferCampusItem(campusId)}>Accept as {incoming?.name} →</Button></>}
+          {phase === 'continued' && <div className="campus-receipt">
+            <TransferPunch items={items} />
+            <div><p>{room ? `${lead?.name} opened the next workshop.` : `${lead?.name} has the workshop kit.`}</p>
+              <Button to={'/campus/live?campus=' + encodeURIComponent(campusId) + (room ? '&session=' + encodeURIComponent(room) : '')}>{room ? 'Enter workshop' : 'Set up workshop'} →</Button></div>
+          </div>}
         </div>
         <div className="handoff-calendar"><StationClock day={simDay} term={term?.label ?? 'Academic calendar'} /><Prov kind="illustrative" /></div>
       </div>
@@ -100,7 +107,7 @@ export function SuccessionStudio() {
   if (!campus) return null
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Continuity desk / Succession</p><h2>Pass the torch.</h2><p>Keep the program running when its first lead leaves.</p></div>
+      <div><h2>Leadership handoff</h2></div>
       <div className="campus-inline">
         <label className="campus-field">Handoff station<select value={campusId} onChange={(e) => setParams({ campus: e.target.value })}>
           {campuses.filter(({ id }) => handoffs[id]).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}

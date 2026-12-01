@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
 import { Ticket, Timetable } from '../../ui/Ticket'
 import { HandoffLeadership } from './HandoffLeadership'
+import { TransferPunch } from './TransferPunch'
 
 const printStyles = `
 *{box-sizing:border-box}body{margin:0;background:#e3e8df;color:#0f1a13;font:16px/1.42 Arial,sans-serif}
@@ -83,6 +84,7 @@ export function handoverKit(campusId: string, state: ReturnType<typeof useOnRamp
     lead, incoming, items, readiness, partners: state.org.partners, program: state.campusProgram }
   return standalone(<Ticket title={campus.name + ' / Leadership transfer'} number={ticketNumber('TX', state.clock.simDay, content)}>
     <p className="dispatch">Transfer register / Simulation copy <Prov kind="synthetic" /></p>
+    <TransferPunch items={items} />
     <HandoffLeadership outgoing={handoff.lead} phase={phase} lead={lead} incoming={incoming} />
     <p>Academic day {state.clock.simDay} · Departure day {handoff.graduateDay} · {readiness.score}/100 readiness <Prov kind="illustrative" /></p>
     <Timetable caption="Items in custody" headings={['Item', 'Category', 'Owner', 'Transfer', 'Instructions']}

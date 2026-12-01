@@ -118,12 +118,12 @@ export function ReplicationStudio() {
         <h3 className="campus-plate mono">{plan.station.name} / Expansion plan <Prov kind="illustrative" /></h3>
         <div className="expansion-plan-actions">
           <div className="campus-inline">
-            <Button variant="quiet" to={'/campus?expansion=' + encodeURIComponent(plan.station.id)}>Edit in Composer</Button>
+            <Button variant="quiet" to={'/campus?campus=' + encodeURIComponent(plan.station.id)}>Edit in Composer</Button>
             <Button variant="quiet" to={'/campus/kit/expansion/' + plan.station.id}>Export kit</Button>
             <Button onClick={() => {
               if (!openCampusWorkshop(plan.station.id, plan.curriculum)) return
               const session = useOnRamp.getState().campusLive
-              navigate('/campus/live?session=' + encodeURIComponent(session?.id ?? ''))
+              navigate('/campus/live?' + new URLSearchParams({ campus: plan.station.id, session: session?.id ?? '' }))
             }}>{live && !live.closed ? 'Close saved workshop and run at' : 'Run at'} {plan.station.name}</Button>
           </div>
           {live && !live.closed && <p>Running this plan closes {live.program.title} at {campuses.find(({ id }) => id === live.campusId)?.name ?? 'the saved campus'}.</p>}

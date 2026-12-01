@@ -27,7 +27,7 @@ function ExpansionKitPreview() {
 export default function CampusPage() {
   const { pathname, search } = useLocation()
   const params = new URLSearchParams(search)
-  const campus = params.get('campus')
+  const campus = params.get('expansion') ?? params.get('campus')
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <main id="main-content" className="campus-studio">
     <StudioBar code="C" title="Campus Studio" links={stops.map(([path, label]) => [

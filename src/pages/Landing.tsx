@@ -26,7 +26,7 @@ function Masthead() {
   return <header className="press-mast">
     <a className="press-brand" href="#/" aria-label="On-Ramp home"><RampGlyph/>On-Ramp</a>
     <span className="press-by">Next Generation<br/>Founders</span>
-    <nav aria-label="On-Ramp main navigation"><CommandPalette/><Link to="/present">Demo Mode</Link><Link className="mast-open" to="/student">Open studio <b>↗</b></Link></nav>
+    <nav aria-label="On-Ramp main navigation"><CommandPalette/><Link to="/present">Demo Mode</Link><Link className="mast-open" to="/student">Student Studio <b>↗</b></Link></nav>
   </header>
 }
 function SignalIntro(){
@@ -91,20 +91,20 @@ export function Landing() {
         </div>
         <div className="press-art"><TransferObject progress={progress}/></div>
         <div className="press-verso" aria-hidden={!turned}>
-          <span className="press-micro">REVERSE　 /　 PROJECT IN TRANSIT</span>
+          <span className="press-micro">REVERSE　 /　 STUDENT PROJECT</span>
           <h2>{student.project.name}</h2>
           <div className="press-pass"><span className="press-micro">ISSUED TO</span><strong>{student.profile.name}</strong><span className="press-micro">PROJECT</span><p>{student.project.summary}</p><span className="press-micro">ROUTE</span><div className="press-punches" aria-label="Completed milestones">{['Problem','Audience','Prototype','Validate','Pitch','Launch','Give'].map((phase)=><i key={phase} title={phase} data-punched={student.progress[phase]==='done'}/>)}</div></div>
-          <Link className="press-textlink" tabIndex={turned?0:-1} to="/student">Read the route　↗</Link>
+          <Link className="press-textlink" tabIndex={turned?0:-1} to="/student">Open project　↗</Link>
           {student.profile.provenance && <small className="press-micro">COMPOSITE STUDENT　 /　 DEMO DATA</small>}
         </div>
         <div className="press-caption"><span className="press-cross">+</span><div><span className="press-micro">FIG. 01　/　THE TRANSFER</span><small className="press-still-caption">Continuous-feed paper. Two printed faces.</small><small className="press-live-caption">Printed on both sides. Drag to turn.</small></div></div>
-        <div className="press-rail"><button type="button" onClick={()=>go('field-report')}>↓　 Follow the route</button><span className="press-scale"/><span>01　 /　 03</span></div>
+        <div className="press-rail"><button type="button" onClick={()=>go('field-report')}>↓　 Workshop notes</button><span className="press-scale"/><span>01　 /　 03</span></div>
       </div>
     </section>
     <section id="field-report" className="press-report">
       <div className="report-upper"><span className="press-micro">02　/　FIELD NOTES</span><span className="press-micro">DOCUMENTED WORKSHOPS　 ·　 CALIFORNIA</span></div>
       <div className="report-grid">
-        <div className="report-title"><h2>The room<br/>is a start.</h2><p>At Foothill, a student club brought the workshop back. On-Ramp gives the next lead the contacts, lesson plan, and follow-up notes to do it again.</p><Link className="press-textlink" to="/campus/succession">See the handoff　↗</Link></div>
+        <div className="report-title"><h2>Workshop<br/>notes.</h2><p>Foothill’s Startup Club invited NGF back. The next lead can use the contacts, lesson plan and follow-up notes in Campus Studio.</p><Link className="press-textlink" to="/campus/succession">See the handoff　↗</Link></div>
         <figure key={note} className="report-photo"><div className="contact-print" data-original={original}>
           <img src={selected.photo} alt={`Participants at the documented ${selected.campus} NGF workshop`}/>
           <img className="contact-screen" src={selected.plate} alt="" loading="lazy"/>

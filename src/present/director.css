@@ -77,3 +77,9 @@ body:has(.director) .line-wipe {display:none}
 @media(max-width:800px){.sample-jacket{grid-template-columns:1fr}.night-orbits{grid-area:1/1;max-height:22svh}.sample-jacket header{grid-area:2/1}.demo-foot {gap:12px}.director-line {gap:4px; flex-wrap:wrap}.director-cue {flex:1}.director-cue p {display:none}}
 @media(max-width:600px){.director.slim .director-line{gap:.2rem}.director.slim .director-cue{display:none}.director.slim .director-controls button{padding-inline:.55rem}}
 @media(prefers-reduced-motion:reduce){.director-cue {animation:none}.director-aperture{display:none}.demo-manifest strong{transition:none}}
+
+.director.slim .director-cue {display:flex;align-items:baseline;gap:.8rem}
+.director.slim .director-cue p {font-size:.86rem;max-width:46ch;color:#b9cbd8}
+.sample-spot {outline:1.5px solid #9fd0f3;outline-offset:7px;border-radius:.5rem}
+@media(prefers-reduced-motion:no-preference){.sample-spot {animation:sample-spot 1.5s cubic-bezier(.2,.8,.2,1) .35s 3 backwards}}
+@keyframes sample-spot {from{outline-offset:26px;outline-color:#9fd0f300;box-shadow:0 0 0 0 #9fd0f355}60%{outline-color:#9fd0f3}to{box-shadow:0 0 0 22px #9fd0f300}}

@@ -7,9 +7,11 @@ import './ui/system.css'
 import { App } from './App'
 import './styles/optics.css'
 import { WorkspaceRecovery } from './ui/WorkspaceRecovery'
+import { installMotion } from './ui/motion'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
+installMotion()
 createRoot(root).render(<StrictMode><WorkspaceRecovery><App /></WorkspaceRecovery></StrictMode>)
 
 if(import.meta.env.PROD && location.protocol!=='file:' && 'serviceWorker' in navigator){

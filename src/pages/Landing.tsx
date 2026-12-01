@@ -132,7 +132,7 @@ export function Landing() {
 
   return <main id="main-content" className="edition-home">
     <section className="boarding" id="boarding" ref={reel} aria-labelledby="edition-title" tabIndex={-1}>
-      <div className="boarding-cover">
+      <div className="boarding-cover" onPointerMove={e=>{const s=e.currentTarget.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')}}>
         <header className="edition-mast">
           <BrandLink/><IndexMenu/>
         </header>

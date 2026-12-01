@@ -2,14 +2,14 @@ import { changeTime, toggleBlocker } from '../state/studentActions'
 import { useOnRamp } from '../state/store'
 
 export const acts=[
-  {title:'After the late shift', stop:'Access', route:'/student', cue:'Maya needs a study group that meets after work.'},
-  {title:'Build NightShift', stop:'Agency', route:'/student/build?scene=first-build', cue:'Find a late group. Join it. Download the site.'},
-  {title:'Fifteen minutes left', stop:'Continuation', route:'/student', cue:'No time for a meeting. Ask one question by message.'},
-  {title:'Maya offers to mentor', stop:'Giving forward', route:'/student/give', cue:'Sam is next. The offer is recorded; no session has happened yet.'},
-  {title:'The next workshop lead', stop:'Succession', route:'/campus/succession', cue:'The new lead accepted the kit and opened the next workshop.'},
-  {title:'Follow the handoff', stop:'Systemic impact', route:'/mission?campus=foothill&view=people', cue:'Foothill’s lead, successor and mentor offer share one campus record.'},
-  {title:'Lose a sponsor', stop:'Financial resilience', route:'/finance/stress', cue:'Software credits can’t pay for the room.'},
-  {title:'A year after graduation', stop:'The future', route:'/simulator', cue:'Which campuses still run workshops without the founders?'},
+  {title:'After the late shift', stop:'Access', route:'/student', cue:'Maya has 30 minutes. On-Ramp picks her next step.'},
+  {title:'Build NightShift', stop:'Agency', route:'/student/build?scene=first-build', cue:'Set when the shift ends, join a group, then download the site.'},
+  {title:'Fifteen minutes left', stop:'Continuation', route:'/student', cue:'Switch to 5 min. The next step shrinks to fit.'},
+  {title:'Maya offers to mentor', stop:'Giving forward', route:'/student/give', cue:'Maya offered to mentor Sam. Record their first meeting.'},
+  {title:'The next workshop lead', stop:'Succession', route:'/campus/succession', cue:'Jordan accepted the handoff. Enter the next workshop.'},
+  {title:'Follow the handoff', stop:'Systemic impact', route:'/mission?campus=foothill&view=people', cue:'One record: who led, who took over, who mentors.'},
+  {title:'Lose a sponsor', stop:'Financial resilience', route:'/finance/stress', cue:'Switch a shock on or off. The plan redraws.'},
+  {title:'A year after graduation', stop:'The future', route:'/simulator', cue:'Drag the month to compare both futures.'},
 ] as const
 const units=import.meta.glob<Record<string,()=>void>>('../pages/**/demo.ts',{eager:true})
 function run(unit:string,fn:string){

@@ -56,3 +56,6 @@
 .studio-fold[open] > :not(summary), .studio-stops[open] nav { animation: studio-unfold .38s var(--ease-out) both; }
 @keyframes studio-unfold { from { opacity: .2; transform: translateY(-.45rem); } }
 @media print { .studio-bar { display: none; } }
+
+.studio-stops a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; white-space: nowrap; }
+.studio-stops a small { font-size: .74rem; font-weight: 400; opacity: .68; }

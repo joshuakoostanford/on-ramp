@@ -8,6 +8,16 @@ import type { RouteCode } from '../ui/RouteBullet'
 import './studio-focus.css'
 
 type StopLink = readonly [string, string]
+const hints: Record<string, string> = {
+  Route: 'Your next step', Radar: 'Pick a problem', Build: 'Make and export a site', Tools: 'What each AI tool is for',
+  Momentum: 'Recover after a setback', Validate: 'Record feedback', Portfolio: 'Show your work', 'Give Forward': 'Mentor the next student',
+  'Workshop composer': 'Plan a session', 'Live workshop': 'Run the room', 'Cohort intelligence': 'Who came, who continued',
+  Succession: 'Hand off to the next lead', 'Replication kit': 'Start at another campus',
+  'Campus network': 'Every campus and its lead', Expansion: 'Where to go next', Allocation: 'Assign credits and volunteers',
+  Partnerships: 'Sponsors and hosts', Memory: 'Decisions on record',
+  'Impact flow': 'From workshop to project', 'Longitudinal impact': 'What lasts over time', 'Theory of change': 'Why it should work',
+  'Impact multiplier': 'Students who teach students', 'Annual model': 'Cost of a year', 'Stress test': 'Lose a sponsor or a lead',
+}
 
 export function StudioBar({ code, title, links, children }: {
   code: RouteCode; title: string; links?: readonly StopLink[]; children?: ReactNode
@@ -41,7 +51,7 @@ export function StudioBar({ code, title, links, children }: {
       }}>
         <summary aria-label={`Change view: ${current ?? title}`}>{current ?? 'Views'}</summary>
         <nav aria-label={title + ' stations'}>
-          {links.map(([path, label]) => <NavLink key={path} to={path} end viewTransition onClick={() => { if (menu.current) menu.current.open = false }}>{label}</NavLink>)}
+          {links.map(([path, label]) => <NavLink key={path} to={path} end viewTransition aria-label={label} aria-description={hints[label]} onClick={() => { if (menu.current) menu.current.open = false }}>{label}{hints[label] && <small aria-hidden="true">{hints[label]}</small>}</NavLink>)}
         </nav>
       </details>}
       <IndexMenu label="Workspaces"/>

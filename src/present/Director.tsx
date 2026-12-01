@@ -36,11 +36,14 @@ export function Director({children}:{children:ReactNode}){
   const chapter=run?.index
   useEffect(()=>{
     if(chapter===undefined || !shotTargets[chapter])return
+    let spot:Element|null=null
     const id=requestAnimationFrame(()=>{
       const el=document.querySelector(shotTargets[chapter])
-      if(el)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+      if(!el)return
+      el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+      el.classList.add('sample-spot');spot=el
     })
-    return ()=>cancelAnimationFrame(id)
+    return ()=>{cancelAnimationFrame(id);spot?.classList.remove('sample-spot')}
   },[chapter])
   useEffect(()=>{try{if(run)sessionStorage.setItem(runKey,JSON.stringify(run));else sessionStorage.removeItem(runKey)}catch{/* Current run still works in memory. */}},[run])
   const start=(index=0)=>{
@@ -120,10 +123,10 @@ export function Director({children}:{children:ReactNode}){
       <g mask="url(#gate-punch)"><rect x="-100" y="-100" width="200" height="200" fill="#192d3b"/><path d="M-100 0H100M0 -100V100" stroke="#6a7c81" strokeWidth=".12"/>
         <circle r="6" fill="none" stroke="var(--ice)" strokeWidth=".22"/>{Array.from({length:12},(_,i)=><path key={i} d="M0 -7v2" transform={`rotate(${i*30})`} stroke="#f5f1e6" strokeWidth=".18"/>)}</g>
     </svg>}
-    {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Guided demo controls">
+    {run&&!run.done&&<aside className={`director${collapsed?' slim':''}`} aria-label="Sample controls">
       <div className="director-track" aria-hidden="true">{acts.map((a,i)=><i key={a.title} style={{flexGrow:1}}><b style={{transform:`scaleX(${i<=run.index?1:0})`}}/></i>)}</div>
       <div className="director-line"><button className="director-index" onClick={()=>setCollapsed(!collapsed)} aria-expanded={!collapsed}>Sample　{run.index+1}/{acts.length}　{collapsed?'＋':'−'}</button>
-        <div className="director-cue" key={run.index}><strong>{act.title}</strong>{!collapsed&&<p>{act.cue}</p>}</div>
+        <div className="director-cue" key={run.index}><strong>{act.title}</strong><p>{act.cue}</p></div>
         <div className="director-controls"><button onClick={()=>go(run.index-1)} disabled={!run.index} aria-label="Previous chapter">←</button>
         <button onClick={()=>go(run.index+1)}>{run.index===acts.length-1?'Finish':'Next'} →</button>
         {!collapsed&&<><button onClick={()=>void fullscreen()} aria-label="Toggle fullscreen">⛶</button><button onClick={()=>start()}>Restart</button></>}<button onClick={restore}>Exit sample</button></div>

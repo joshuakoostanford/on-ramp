@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import { SignBand } from '../../ui/SignBand'
 import { Stop } from '../../ui/Stop'
 import { createMissionSlice } from '../../state/slices/mission'
@@ -39,14 +39,13 @@ export default function MissionPage() {
     <SignBand code="M" title="NGF Mission Control" subtitle="Next Generation Founders / Signal box" />
     <nav className="mc-line" aria-label="Mission Control stations">
       <span className="mono mc-line-id">M / Operations line</span>
-      {stops.map(({ path, label }) => <NavLink key={label} to={`/mission${path}`} end
-        aria-current={path === '/memory' && paletteMemory ? 'page' : path === '' && paletteMemory ? 'false' : undefined} className="mono">
-        {({ isActive }) => <><Stop state={(paletteMemory ? path === '/memory' : isActive) ? 'current' : 'upcoming'} />{label}</>}
+      {stops.map(({ path, label }) => <NavLink key={label} to={`/mission${path}`} end className="mono">
+        {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{label}</>}
       </NavLink>)}
     </nav>
     <div className="mc-frame">
       <Routes>
-        <Route index element={paletteMemory ? <Panel key="memory"><Memory /></Panel> : <Panel key="network"><Network /></Panel>} />
+        <Route index element={paletteMemory ? <Navigate replace to={{ pathname: '/mission/memory', search: search.toString() }} /> : <Panel key="network"><Network /></Panel>} />
         <Route path="expansion" element={<Panel key="expansion"><Expansion /></Panel>} />
         <Route path="allocation" element={<Panel key="allocation"><Allocation /></Panel>} />
         <Route path="partnerships" element={<Panel key="partnerships"><Partnerships /></Panel>} />

@@ -2,21 +2,21 @@ import { changeTime, toggleBlocker } from '../state/studentActions'
 import { useOnRamp } from '../state/store'
 
 export const acts=[
-  {title:'A place at the table', stop:'Access', route:'/student', seconds:9, cue:'Maya works evenings. Her first idea is a study group that starts after her shift.'},
-  {title:'The first build', stop:'Agency', route:'/student/build?scene=first-build', seconds:13, cue:'NightShift is a working prototype. Filter a group, join it, or take the whole site home.'},
-  {title:'Fifteen minutes left', stop:'Continuation', route:'/student/tools', seconds:11, cue:'A week passes. Maya’s credits expire. Her next step fits the time and tools she has left.'},
-  {title:'Leave the light on', stop:'Giving forward', route:'/student/give', seconds:10, cue:'Maya records what she learned and offers to help the next builder.'},
-  {title:'A change of hands', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The lead graduates. The next lead inherits the plan and runs the next workshop.'},
-  {title:'Read the whole line', stop:'Systemic impact', route:'/mission', seconds:10, cue:'One student, one mentor, one campus handoff. All three are visible beyond this workshop.'},
-  {title:'Pull the sponsorship', stop:'Financial resilience', route:'/finance/stress', seconds:11, cue:'Remove the projected sponsor cash. Credits are not cash: they cannot cover the trip or the room.'},
-  {title:'After graduation', stop:'The future', route:'/simulator', seconds:13, cue:'Move past graduation. Which campuses can still run a workshop, and what limits the others?'},
+  {title:'Maya’s workshop', stop:'Access', route:'/student', seconds:9, cue:'Maya wants a study group that meets after work.'},
+  {title:'The first build', stop:'Agency', route:'/student/build?scene=first-build', seconds:13, cue:'Find a NightShift group, join it or download the prototype.'},
+  {title:'Fifteen minutes left', stop:'Continuation', route:'/student/tools', seconds:11, cue:'A week later, Maya’s credits expire. She has 15 minutes to work.'},
+  {title:'Maya becomes a mentor', stop:'Giving forward', route:'/student/give', seconds:10, cue:'Maya saves her test notes and offers to mentor Sam.'},
+  {title:'A new campus lead', stop:'Succession', route:'/campus/succession', seconds:13, cue:'The graduating lead hands the workshop plan to a successor.'},
+  {title:'Campus activity', stop:'Systemic impact', route:'/mission', seconds:10, cue:'Choose a campus to see its students, mentors and lead.'},
+  {title:'Sponsor loss', stop:'Financial resilience', route:'/finance/stress', seconds:11, cue:'Remove projected sponsor cash. Tool credits can’t pay for travel.'},
+  {title:'After graduation', stop:'The future', route:'/simulator', seconds:13, cue:'Advance past graduation to see which campuses can still host workshops.'},
 ] as const
 export type Playback={index:number; applied:number; timed:boolean; playing:boolean; remaining:number; done:boolean}
 export const startPlayback=(timed:boolean):Playback=>({index:0,applied:0,timed,playing:timed,remaining:acts[0].seconds,done:false})
 const units=import.meta.glob<Record<string,()=>void>>('../pages/**/demo.ts',{eager:true})
 function run(unit:string,fn:string){
   const command=units[`../pages/${unit}/demo.ts`]?.[fn]
-  if(!command)throw new Error(`This release does not include the ${acts.find(a=>a.route.includes(unit.split('/')[0]))?.stop ?? unit} command.`)
+  if(!command)throw new Error(`This build can’t open the ${acts.find(a=>a.route.includes(unit.split('/')[0]))?.stop ?? unit} chapter. Choose Exit to restore your workspace.`)
   command()
 }
 export function applyAct(index:number){

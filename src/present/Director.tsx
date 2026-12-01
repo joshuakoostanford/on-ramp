@@ -49,7 +49,7 @@ export function Director({children}:{children:ReactNode}){
   const restore=()=>{
     let saved=backup.current
     try{saved??=sessionStorage.getItem(backupKey)}catch{/* Memory fallback. */}
-    if(saved){try{const prev=JSON.parse(saved);useRehearsalStorage(false);useOnRamp.setState(prev)}catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
+    if(saved){try{const prev=JSON.parse(saved);useRehearsalStorage(false);useOnRamp.setState(prev)}catch{setError('Couldn’t restore your workspace. Export this run from Local notebook before leaving.');return}}
     setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey);sessionStorage.removeItem(rehearsalKey)}catch{/* Memory fallback. */}
     setError('');nav('/present')
   }
@@ -100,15 +100,15 @@ export function Director({children}:{children:ReactNode}){
       </div>
       {error&&<p role="alert">{error}</p>}
     </aside>}
-    {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration"><p className="mono">End of the line · Demo Mode</p><p>One student becomes a builder.<br/>One builder becomes a mentor.<br/>One campus becomes a network.</p><h2>Every campus is an on-ramp.</h2><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay from the start</button></section>}
+    {run?.done&&<section className="director-end" role="dialog" aria-modal="true" aria-label="End of the demonstration"><p className="mono">Demo Mode complete</p><p>One student becomes a builder.<br/>One builder becomes a mentor.<br/>One campus becomes a network.</p><h2>Every campus is an on-ramp.</h2><button autoFocus onClick={restore}>Return to my workspace　↗</button><button onClick={()=>start(run.timed)}>Replay from the start</button></section>}
   </DirectorContext.Provider>
 }
 export function DemoHub(){
   const api=useContext(DirectorContext)!
   return <main id="main-content" className="demo-hub">
-    <div className="dispatch-sheet"><div className="demo-folio mono">ON-RAMP　/　OPERATOR’S COPY<span>RUN 01—08</span></div>
-      <div className="demo-grid"><div className="demo-intro"><h1>Demo<br/>Mode.</h1><p>Follow one project from a workshop to the next campus lead. The controls work on the actual product.</p>
-      <div className="demo-switches"><button onClick={()=>api.start(true)}>Start 90-second run　→</button><button onClick={()=>api.start(false)}>Explore at my pace</button></div><small>Your current workspace returns when you exit the run.</small><Link to="/launch">Screen the launch film　↗</Link></div>
+    <div className="dispatch-sheet"><div className="demo-folio mono">ON-RAMP　/　DEMO MODE<span>8 CHAPTERS</span></div>
+      <div className="demo-grid"><div className="demo-intro"><h1>Demo<br/>Mode.</h1><p>Follow Maya’s sample project from her first workshop to mentoring.</p>
+      <div className="demo-switches"><button onClick={()=>api.start(true)}>Play 90-second demo　→</button><button onClick={()=>api.start(false)}>Explore at my pace</button></div><small>Exit to restore your workspace.</small><Link to="/launch">Watch the launch film　↗</Link></div>
       <ol className="demo-manifest">{acts.map((a,i)=><li key={a.stop}><span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><small>{a.seconds}s</small></li>)}</ol></div>
       <div className="demo-foot mono">Space　play / pause　 ·　 ← →　chapter　 ·　 F　fullscreen　 ·　 Esc　pause</div>
     </div>
@@ -121,8 +121,8 @@ export function LaunchScreen(){
   return <main id="main-content" className="launch-theatre">
     {play&&!failed?<video src={src} autoPlay controls playsInline onError={()=>setFailed(true)} onEnded={()=>api.start(false)} aria-label="On-Ramp launch film"/>:<div className="theatre-slate">
       <p className="mono">NEXT GENERATION FOUNDERS　 /　 LAUNCH FILM</p><Wordmark/><h1>Every idea deserves a way in.</h1>
-      {failed?<p role="status">The film couldn’t play here. You can still enter the live demo.</p>:<button onClick={()=>setPlay(true)}>Play film　▷</button>}
+      {failed?<p role="status">The film couldn’t play. Choose “Skip to demo” to continue.</p>:<button onClick={()=>setPlay(true)}>Play film　▷</button>}
     </div>}
-    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button><button onClick={()=>api.start(false)}>Skip to live product　→</button><Link to="/present">Demo Mode</Link></nav>
+    <nav aria-label="Theatre controls"><button onClick={()=>void fullscreen()}>Fullscreen</button><button onClick={()=>api.start(false)}>Skip to demo　→</button><Link to="/present">Demo Mode</Link></nav>
   </main>
 }

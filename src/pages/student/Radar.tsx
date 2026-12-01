@@ -34,7 +34,7 @@ export function Radar() {
       return
     }
     if (student.problemId !== brief.id) chooseProblem(brief)
-    navigate('/student')
+    navigate('/student/build')
   }
 
   return <section className="student-content radar" aria-labelledby="radar-title">

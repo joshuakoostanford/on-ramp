@@ -46,7 +46,7 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
       <p className="outcome-when mono">{month<graduation?`Projected · ${dateOf(shown)}`:dateOf(shown)}</p>
       <div className="outcome-chart" ref={chart} data-seen={seen}
         onPointerMove={e=>{
-          if(e.pointerType==='touch')return
+          if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion:reduce)').matches)return
           const box=e.currentTarget.getBoundingClientRect(), el=e.currentTarget
           el.style.setProperty('--ry',((e.clientX-box.left)/box.width-.5)*26+'deg')
           el.style.setProperty('--rx',(.5-(e.clientY-box.top)/box.height)*14+'deg')
@@ -59,8 +59,7 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
         <svg aria-hidden="true" data-motion="own" viewBox="0 0 600 160" preserveAspectRatio="none"
           onPointerMove={e=>{
             if(e.pointerType==='touch')return
-            const box=e.currentTarget.getBoundingClientRect()
-            const m=Math.round(((e.clientX-box.left)/box.width*600-12)/576*MAX_MONTH)
+            const m=Number((e.target as Element).getAttribute('data-m')??NaN)
             setProbe(m>=graduation&&m<=MAX_MONTH?m:null)
           }} onPointerLeave={()=>setProbe(null)}>
           <defs><clipPath id={clip}><rect x="0" y="0" width={x(month)+1} height="160"/></clipPath>
@@ -74,13 +73,14 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
             {month>=graduation&&<circle cx={x(month)} cy={y(w,month)} r="4.2"/>}
             {probe!==null&&<circle className="outcome-probe-dot" cx={x(probe)} cy={y(w,probe)} r="3.4"/>}</g>)}
           </g>
+          {Array.from({length:MAX_MONTH+1},(_,m)=><rect key={m} data-m={m} x={x(m)-288/MAX_MONTH} y="0" width={576/MAX_MONTH} height="160" fill="transparent"/>)}
           <path className="outcome-cursor" d={`M${x(month)} 4V153`}/>
           {probe!==null&&<path className="outcome-probe" d={`M${x(probe)} 4V153`}/>}
         </svg>
-        </div>
         {probe!==null&&<div className="outcome-probe-chip" aria-hidden="true" style={{left:`${x(probe)/6}%`}} data-side={probe>MAX_MONTH*.8?'left':'right'}>
           {worldIds.map(w=><b key={w} data-world={w}>{series[w][probe][metric]}</b>)}<span>{dateOf(probe)}</span>
         </div>}
+        </div>
         <div className="outcome-dates"><span>{dateOf(0)}</span><span>Graduation</span><span>{dateOf(MAX_MONTH)}</span></div>
       </div>
     </div>

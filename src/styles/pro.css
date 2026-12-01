@@ -106,7 +106,7 @@
 /* Cards: large radius, no outline, one soft shadow, a plain title, and a lift on hover. */
 .page-shell {--r:1.75rem;--pro-panel:#fff;--pro-edge:0 1px 2px #1019200a,0 18px 40px -28px #1c304159}
 .page-shell.dark {--pro-panel:#ffffff0d;--pro-edge:inset 0 .5px 0 #ffffff24,0 22px 44px -30px #000}
-.page-shell:not(.dark):has(.studio-bar) {background:#f5f5f7}
+.page-shell:not(.dark):has(.studio-bar):not(:has(.student-entry)) {background:#f5f5f7}
 .page-shell .route-stage :is(.campus-plate,.mc-bank-title) {border-bottom:0;padding:1.25rem 1.5rem .5rem;min-height:0}
 .page-shell .route-stage .campus-plate,
 .page-shell .route-stage .mc-bank-title h3 {font:620 1.12rem/1.2 var(--poster);letter-spacing:-.015em;text-transform:none}
@@ -177,7 +177,7 @@
 @keyframes stage-turn {from{transform:rotateX(58deg) rotateY(-38deg) scale(.86);opacity:0}}
 @media(prefers-reduced-motion:reduce){.outcome-3d {transition:none}}
 @media(max-width:700px){.outcome-3d {transform:rotateX(7deg) rotateY(-7deg)}}
-.month-lens > input:focus-visible,.sim-scrubber :focus-visible {outline:0}
+.month-lens > input:focus-visible,.sim-scrubber input:focus-visible {outline:0}
 .sim-scrubber:has(input:focus-visible) .month-lens {border-radius:999px;box-shadow:0 0 0 2px #58a9ffb3}
 
 /* Workspace bar: flat, full width, translucent. Name left, tabs centred, Workspaces right, one baseline. */
@@ -198,11 +198,11 @@
 .page-shell .studio-address small[data-demo=true] {opacity:1;padding:.28rem .55rem;border-radius:999px;background:#2f7fd61f;color:#1d62ad}
 .page-shell.dark .studio-address small[data-demo=true] {color:#8cc4ff}
 .page-shell .studio-bar-tools {flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:.4rem}
-.page-shell .studio-tabs {position:absolute;left:50%;top:50%;translate:-50% -50%;padding:0;gap:.15rem;background:none;box-shadow:none}
-.page-shell .studio-tabs a {padding:.48rem .85rem;font:500 .84rem/1 var(--poster);letter-spacing:-.005em;opacity:.66}
-.page-shell .studio-tabs a:hover,.page-shell .studio-tabs a[aria-current=page] {opacity:1}
-.page-shell .studio-tabs a[aria-current=page] {font-weight:600}
-.page-shell .studio-tabs i {top:0;bottom:0;background:color-mix(in srgb,currentColor 9%,transparent);box-shadow:inset 0 .5px 0 #ffffff80}
+.page-shell .studio-bar .studio-tabs {position:absolute;left:50%;top:50%;translate:-50% -50%;padding:0;gap:.15rem;background:none;box-shadow:none}
+.page-shell .studio-bar .studio-tabs a {padding:.48rem .85rem;font:500 .84rem/1 var(--poster);letter-spacing:-.005em;opacity:.66}
+.page-shell .studio-bar .studio-tabs a:hover,.page-shell .studio-bar .studio-tabs a[aria-current=page] {opacity:1}
+.page-shell .studio-bar .studio-tabs a[aria-current=page] {font-weight:600}
+.page-shell .studio-bar .studio-tabs i {top:0;bottom:0;background:color-mix(in srgb,currentColor 9%,transparent);box-shadow:inset 0 .5px 0 #ffffff80}
 .page-shell.dark .studio-tabs i {box-shadow:inset 0 .5px 0 #ffffff33}
 .page-shell .studio-bar .index-trigger,.page-shell .studio-stops summary {min-height:2rem;padding:.4rem .75rem;border-radius:999px;font:500 .84rem/1 var(--poster);color:inherit;background:none;box-shadow:none;border:0;transition:background-color .2s}
 .page-shell .studio-bar .index-trigger:hover,.page-shell .studio-stops summary:hover {background:color-mix(in srgb,currentColor 9%,transparent)}
@@ -214,3 +214,66 @@
   .page-shell .studio-bar-tools {flex:0 0 auto;flex-wrap:nowrap}
   .page-shell .studio-stops summary {max-width:9.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+@media print {.page-shell .studio-bar {display:none}}
+@media(prefers-reduced-motion:reduce){.page-shell .outcome-3d {transform:rotateX(9deg) rotateY(-11deg)}}
+.page-shell .outcome-3d > .outcome-probe-chip {translate:0 0 60px}
+.page-shell .route-stage main .prov {color:inherit;opacity:.62}
+
+/* Segmented controls inside a page (Build stages, test material, versions). */
+.page-shell .route-stage main div.studio-tabs {display:inline-flex;flex-wrap:wrap;gap:.15rem;padding:.2rem;border:0;border-radius:999px;background:#1019200f;margin-bottom:1.4rem}
+.page-shell .route-stage main div.studio-tabs button {border:0;border-radius:999px;padding:.55rem 1rem;font:540 .9rem/1 var(--poster);background:none;color:inherit;opacity:.68;transition:opacity .2s,background-color .25s,box-shadow .25s,scale .3s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage main div.studio-tabs button:hover {opacity:1;background:#10192012}
+.page-shell .route-stage main div.studio-tabs button:active {scale:.96;transform:none}
+.page-shell .route-stage main div.studio-tabs button[aria-pressed=true] {opacity:1;font-weight:620;color:#1d1d1f;background:#fff;box-shadow:0 1px 2px #1019201f,0 6px 14px -8px #1c304166}
+
+/* Folds: separate cards with air between them. */
+.page-shell .route-stage .studio-fold,.page-shell .route-stage .studio-fold:not(.studio-fold + .studio-fold),.page-shell .route-stage .studio-fold:not(:has(+ .studio-fold)) {border-radius:1.35rem;margin-top:.7rem}
+.page-shell .route-stage .studio-fold > summary {transition:padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.page-shell .route-stage .studio-fold > summary:hover {padding-left:.35rem}
+.page-shell .route-stage .route-shelf {margin-top:.7rem;padding:0 1.5rem;border-radius:1.35rem;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .route-stage .route-shelf > summary {display:flex;align-items:center;justify-content:space-between;min-height:3.7rem;list-style:none;font:600 1.02rem/1.2 var(--poster);letter-spacing:-.01em;transition:padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.page-shell .route-stage .route-shelf > summary::-webkit-details-marker {display:none}
+.page-shell .route-stage .route-shelf > summary::after {content:"";width:.5rem;height:.5rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg;margin-right:.35rem;transition:rotate .45s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .route-stage .route-shelf[open] > summary::after {rotate:225deg}
+.page-shell .route-stage .route-shelf > summary:hover {text-decoration:none;padding-left:.35rem}
+.page-shell .route-stage .route-shelf ul {position:static;min-width:0;max-width:none;margin:0 0 1.2rem;border:0;border-radius:1rem;overflow:auto;background:#1019200a;box-shadow:none}
+.page-shell .route-stage .route-shelf button {border-radius:0;transition:background-color .2s,padding-left .3s}
+.page-shell .route-stage .route-shelf button:is(:hover,:focus-visible) {background:#2f7fd61a;color:inherit;padding-left:1.3rem}
+
+/* Setup answers: each row lifts into a card, the number lights and the arrow travels. */
+.page-shell .onboard-choices {gap:.35rem}
+.page-shell .onboard-choices button,.page-shell .onboard-choices button:last-child {position:relative;border:0;border-radius:1.1rem;min-height:3.6rem;padding-inline:1.1rem;background:#1019200a;
+  transition:background-color .25s,box-shadow .35s,translate .35s cubic-bezier(.2,.8,.2,1),scale .3s cubic-bezier(.3,1.4,.5,1)}
+.page-shell .onboard-choices kbd {color:#1d62ad;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;transition:background-color .25s,color .25s,scale .35s cubic-bezier(.3,1.5,.5,1)}
+.page-shell .onboard-choices button > :last-child {opacity:.35;transition:translate .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.page-shell .onboard-choices button:is(:hover,:focus-visible),.page-shell .onboard-choices button[aria-pressed=true] {background:#fff;translate:.4rem 0;box-shadow:0 1px 2px #1019200f,0 18px 34px -22px #1c304180}
+.page-shell .onboard-choices button:is(:hover,:focus-visible) kbd,.page-shell .onboard-choices button[aria-pressed=true] kbd {background:#2f7fd6;color:#fff;scale:1.12}
+.page-shell .onboard-choices button:is(:hover,:focus-visible) > :last-child {opacity:1;translate:.45rem 0;color:#1d62ad}
+.page-shell .onboard-choices button:active {scale:.985;transform:none}
+@media(prefers-reduced-motion:no-preference){
+  html.motion .onboard-choices button {animation:roster-in .6s cubic-bezier(.2,.8,.2,1) backwards}
+  html.motion .onboard-choices button:nth-child(2){animation-delay:60ms} html.motion .onboard-choices button:nth-child(3){animation-delay:120ms}
+  html.motion .onboard-choices button:nth-child(4){animation-delay:180ms} html.motion .onboard-choices button:nth-child(n+5){animation-delay:240ms}
+}
+@media(prefers-reduced-motion:reduce){.page-shell .onboard-choices button,.page-shell .onboard-choices button *,.page-shell .studio-tabs button,.page-shell .studio-fold > summary,.page-shell .route-shelf * {transition:none!important}}
+.page-shell .student-entry .studio-transfer .die-orbit {width:100%;max-width:100%}
+.page-shell .outcome-3d > .outcome-probe-chip {top:2.4rem}
+.page-shell .student-entry .studio-transfer .press-camera {grid-template-columns:minmax(0,1fr);place-items:center}
+.page-shell .outcome-chart {padding-inline:1% 5%}
+.page-shell:has(.outcome-chart) {overflow-x:clip}
+.page-shell .route-stage .studio-panel,.page-shell .tools-control,.page-shell .validation-lead,.page-shell .momentum-clock {border-radius:1.35rem;overflow:clip}
+.page-shell .route-stage .studio-panel:not(.studio-panel-dark) {border:0;background:var(--pro-panel);box-shadow:var(--pro-edge)}
+.page-shell .tools-prompt {border-radius:.9rem}
+.page-shell main iframe {border-radius:1.35rem}
+@media(max-width:700px){
+  .page-shell .studio-identity {overflow:hidden}
+  .page-shell .studio-identity h1 {overflow:hidden;text-overflow:ellipsis}
+  .page-shell .studio-address small[data-demo=true] {font-size:0;padding:.3rem;gap:0;align-self:center}
+  .page-shell .studio-stops summary {max-width:7.5rem}
+}
+@media(max-width:700px){.page-shell .studio-bar .index-trigger {font-size:0;gap:0;padding:.5rem .6rem}}
+.page-shell .studio-stops nav {background:#fbfbfd;color:#1d1d1f;border:0;box-shadow:0 1px 2px #10192014,0 24px 50px -20px #1c304199}
+.page-shell.dark .studio-stops nav,.page-shell .student-studio:has(.student-entry) .studio-stops nav {background:#16212a;color:#f5f5f7;box-shadow:inset 0 .5px 0 #ffffff24,0 24px 50px -20px #000}
+.page-shell .studio-bar {z-index:40}
+.outcome-chart svg :is(.outcome-probe,.outcome-path,.outcome-area,.outcome-rule,.outcome-cursor,circle) {pointer-events:none}

@@ -40,6 +40,8 @@ try {
   await button(/Not yet/).click()
   await button('Reuse').click()
   await button(/Use this problem/).click()
+  await page.waitForURL(/#\/student\/build/)
+  await page.evaluate(() => { location.hash = '#/student' })
   await button(/^15\s*min/i).click()
   const panel = text => page.locator('details[name="route-inspector"]').filter({has:page.locator('summary').getByText(text,{exact:true})})
   for (const label of ['Your route','Why this step?','Adjust for a setback']) {
@@ -88,6 +90,8 @@ try {
   await button('Food access').click()
   await button(/Use this problem/).click()
   await button(/Save and switch/).click()
+  await page.waitForURL(/#\/student\/build/)
+  await page.goto(app + '#/student')
   await page.reload()
   await page.getByText(/^Saved routes \(/).click()
   await button(/Move-out map/).click()

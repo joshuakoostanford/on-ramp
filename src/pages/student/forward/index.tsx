@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { joinMentor, mentorAssignments, mentorRoles, phaseEvidence } from '../../../state/slices/student'
@@ -20,15 +21,27 @@ const nextStops = [{ x: 624, y: 168, text: 'First question' }, { x: 736, y: 168,
 const easing = [.2, .8, .2, 1] as const
 
 function Connection({ name, nextName, extended, launched, built, asked, play }: { name: string; nextName: string; extended: boolean; launched: boolean; built: boolean; asked: boolean; play: boolean }) {
-  return <div className="handoff-map">
+  return <div className="handoff-map" onPointerMove={e => {
+    if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--ry', ((e.clientX - box.left) / box.width - .5) * 14 + 'deg')
+    e.currentTarget.style.setProperty('--rx', (.5 - (e.clientY - box.top) / box.height) * 10 + 'deg')
+  }} onPointerLeave={e => { e.currentTarget.style.removeProperty('--ry'); e.currentTarget.style.removeProperty('--rx') }}>
     <Ripple match={(event) => event.type === 'student.mentor.joined'} />
     <svg role="img" aria-label={extended ? `${name}’s finished route connects to ${nextName}’s first question, first draft and first test.` : `${name}’s route from idea to sharing.`} viewBox="0 0 928 248">
       <path className="handoff-grid" d="M32 56H896M32 96H896M32 136H896M32 176H896M32 216H896" />
       <text x="56" y="48" className="handoff-name">{name}’s route</text>
-      <path d={original} className="handoff-trunk" />
+      <defs>
+        <linearGradient id="handoff-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6fb4ff"/><stop offset=".55" stopColor="#d9ecff"/><stop offset="1" stopColor="#8fc6ff"/></linearGradient>
+        <filter id="handoff-glow" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
+      {[5,4,3,2,1].map(k => <path key={k} d={original} className="handoff-depth" transform={`translate(${k * 1.6} ${k * 3.2})`} style={{ opacity: .34 - k * .05 }} />)}
+      <path d={original} className="handoff-halo" filter="url(#handoff-glow)" />
+      <path d={original} className="handoff-trunk" pathLength={1} />
+      <path d={original} className="handoff-pulse" pathLength={1} />
       <path d={extension} className="handoff-extension handoff-dormant" />
       {extended && <motion.path className="handoff-extension" d={extension} initial={play ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: play ? 1.1 : 0, ease: easing }} />}
-      {stations.map(({ x, y, text }, index) => <g key={text}><circle cx={x} cy={y} r="10" className={index === 0 ? asked ? 'handoff-complete' : 'handoff-live' : index === 1 && built || index === 2 && launched ? 'handoff-complete' : ''} /><text x={x} y={y + 32} textAnchor={index === 0 ? 'start' : 'middle'}>{text}</text></g>)}
+      {stations.map(({ x, y, text }, index) => <g key={text} className="handoff-stop" style={{ '--i': index } as CSSProperties}><circle cx={x} cy={y} r="10" className="handoff-ring" /><circle cx={x} cy={y} r="10" className={index === 0 ? asked ? 'handoff-complete' : 'handoff-live' : index === 1 && built || index === 2 && launched ? 'handoff-complete' : ''} /><text x={x} y={y + 32} textAnchor={index === 0 ? 'start' : 'middle'}>{text}</text></g>)}
       {extended && <motion.g initial={play ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: play ? .55 : 0, duration: play ? .45 : 0, ease: easing }}><text x="600" y="121" className="handoff-name">{nextName}’s route</text></motion.g>}
       {extended && nextStops.map(({ x, y, text }, index) => <motion.g key={text} initial={play ? { opacity: 0, scale: .4 } : false} animate={{ opacity: 1, scale: 1 }} style={{ transformOrigin: `${x}px ${y}px` }}
         transition={{ delay: play ? .7 + index * .2 : 0, type: 'spring', stiffness: 420, damping: 22 }}><circle cx={x} cy={y} r="10" className={index === 0 ? 'handoff-live' : ''} /><text x={x} y={y + 32} textAnchor="middle">{text}</text></motion.g>)}

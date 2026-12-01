@@ -35,3 +35,32 @@
 .handoff-where dt{font-size:.82rem;color:var(--green)}
 .handoff-where dd{margin:.2rem 0 0;font-size:1.05rem}
 .handoff-ready .evidence-gate{color:var(--ink)}
+
+.handoff-map{perspective:1000px}
+.handoff-map svg{overflow:visible;transform:rotateX(calc(16deg + var(--rx,0deg))) rotateY(calc(-6deg + var(--ry,0deg)));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.handoff-map .handoff-trunk{stroke:url(#handoff-steel);stroke-dasharray:1;filter:drop-shadow(0 1px 0 #fff8)}
+.handoff-depth{fill:none;stroke:#0b1f33;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.handoff-halo{fill:none;stroke:#58a9ff;stroke-width:14;stroke-linecap:round;opacity:.45}
+.handoff-pulse{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:.07 1;stroke-dashoffset:.07;opacity:.9;filter:drop-shadow(0 0 6px #9fd0ff)}
+.handoff-extension.handoff-dormant{animation:handoff-march 1.6s linear infinite}
+.handoff-map .handoff-ring{fill:none;stroke:#8fc6ff;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.handoff-stop{cursor:default}
+.handoff-stop>circle:not(.handoff-ring){transform-box:fill-box;transform-origin:center;transition:scale .35s cubic-bezier(.3,1.5,.5,1)}
+.handoff-stop:hover>circle:not(.handoff-ring){scale:1.45}
+.handoff-stop>text{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.handoff-stop:hover>text{translate:0 5px}
+@keyframes handoff-march{to{stroke-dashoffset:-22}}
+@keyframes handoff-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes handoff-run{0%{stroke-dashoffset:.07;opacity:0}8%{opacity:.9}70%{stroke-dashoffset:-1;opacity:.9}71%,100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes handoff-ping{0%{scale:1;opacity:.8}100%{scale:3.2;opacity:0}}
+@keyframes handoff-pop{from{scale:0}to{scale:1}}
+@keyframes handoff-tilt{from{transform:rotateX(52deg) rotateY(-22deg) translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+  .handoff-map svg{animation:handoff-tilt 1.2s cubic-bezier(.2,.8,.2,1) backwards}
+  .handoff-map .handoff-trunk{animation:handoff-draw 1.3s cubic-bezier(.3,.7,.2,1) .25s backwards}
+  .handoff-halo{animation:outcome-fill 1s ease-out 1s backwards}
+  .handoff-pulse{animation:handoff-run 3.4s cubic-bezier(.4,0,.3,1) 1.6s infinite}
+  .handoff-stop>circle:not(.handoff-ring){animation:handoff-pop .5s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.3s) backwards}
+  .handoff-map .handoff-ring{animation:handoff-ping 2.6s ease-out calc(1.6s + var(--i)*.5s) infinite}
+}
+@media(prefers-reduced-motion:reduce){.handoff-map svg{transition:none}.handoff-extension.handoff-dormant{animation:none}.handoff-pulse{display:none}}

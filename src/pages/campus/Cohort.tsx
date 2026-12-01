@@ -30,6 +30,7 @@ function Tick({ value }: { value: number }) {
 }
 
 export function Cohort() {
+  const reduced = useReducedMotion()
   const campuses = useOnRamp((s) => s.campuses)
   const cohort = useOnRamp((s) => s.cohort)
   const student = useOnRamp((s) => s.student)
@@ -72,7 +73,7 @@ export function Cohort() {
       <ol className="cohort-line">{cohortStages.map(({ id, label }, index) => {
         const count = rows.filter((row) => row.stage === id).length
         return <li key={id} style={{ '--i': index } as CSSProperties}><button type="button" aria-pressed={index === selected} onClick={() => select(campusId, id)}>
-          {index === selected && <motion.i layoutId="roster-lens" className="roster-lens" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+          {index === selected && <motion.i layoutId="roster-lens" className="roster-lens" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }} />}
           <span className="cohort-count"><Tick value={count} /></span><span className="track-disc">
             {studentVisible && id === cohort.find((row) => row.id === student.profile.id && row.campusId === student.profile.campusId)?.stage &&
               <Ripple match={(e) => e.source === 'student' && ['student.milestone.completed', 'student.mentor.requested', 'student.check-in.logged'].includes(e.type)} />}
@@ -87,8 +88,8 @@ export function Cohort() {
           {atStop.length ? <motion.ul key={selected} className="roster-chips" initial="out" animate="in" exit="out"
             variants={{ in: { transition: { staggerChildren: .05 } }, out: {} }}>
             {atStop.map((row) => <motion.li key={JSON.stringify([row.campusId, row.id])} aria-current={row === focused ? 'true' : undefined}
-              variants={{ out: { opacity: 0, y: 18, scale: .92, filter: 'blur(6px)' }, in: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' } }}
-              transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
+              variants={reduced ? { out: { opacity: 1 }, in: { opacity: 1 } } : { out: { opacity: 0, y: 18, scale: .92, filter: 'blur(6px)' }, in: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' } }}
+              transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 26 }}>
               <i aria-hidden="true">{row.name.slice(0, 1)}</i><strong>{row.name}</strong>
               <span>{campuses.find(({ id }) => id === row.campusId)?.name ?? 'Campus not set'}
                 {row.stage === 'validated' && row.mentorOffered && ' · offered to mentor'}</span></motion.li>)}

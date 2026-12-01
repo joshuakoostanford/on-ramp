@@ -233,14 +233,14 @@
 }
 
 /* Views sit in the bar as tabs; the dropdown remains for narrow screens. */
-.studio-tabs {display:none;position:relative;isolation:isolate;align-items:center;padding:.18rem;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:inset 0 .5px 1px #0003}
-.studio-tabs a {padding:.5rem .82rem;border-radius:999px;font:540 .9rem/1 var(--poster);letter-spacing:-.01em;white-space:nowrap;opacity:.72;transition:opacity .2s}
-.studio-tabs a:hover,.studio-tabs a[aria-current=page] {opacity:1}
-.studio-tabs a[aria-current=page] {font-weight:640}
-.studio-tabs i {position:absolute;z-index:-1;left:0;top:.18rem;bottom:.18rem;width:var(--lens-w,0);transform:translateX(var(--lens-x,0));border-radius:999px;background:var(--glass-body);box-shadow:var(--glass-rim),0 1px 3px #132c411f;transition:transform .5s cubic-bezier(.22,1.2,.3,1),width .5s cubic-bezier(.22,1.2,.3,1)}
-@media(min-width:1180px) {.studio-tabs {display:flex}.studio-tabs~.studio-stops {display:none}}
-@media(prefers-reduced-motion:reduce) {.studio-tabs i {transition:none}}
-@media(forced-colors:active) {.studio-tabs a[aria-current=page] {outline:2px solid Highlight}}
+.studio-bar .studio-tabs {display:none;position:relative;isolation:isolate;align-items:center;padding:.18rem;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:inset 0 .5px 1px #0003}
+.studio-bar .studio-tabs a {padding:.5rem .82rem;border-radius:999px;font:540 .9rem/1 var(--poster);letter-spacing:-.01em;white-space:nowrap;opacity:.72;transition:opacity .2s}
+.studio-bar .studio-tabs a:hover,.studio-bar .studio-tabs a[aria-current=page] {opacity:1}
+.studio-bar .studio-tabs a[aria-current=page] {font-weight:640}
+.studio-bar .studio-tabs i {position:absolute;z-index:-1;left:0;top:.18rem;bottom:.18rem;width:var(--lens-w,0);transform:translateX(var(--lens-x,0));border-radius:999px;background:var(--glass-body);box-shadow:var(--glass-rim),0 1px 3px #132c411f;transition:transform .5s cubic-bezier(.22,1.2,.3,1),width .5s cubic-bezier(.22,1.2,.3,1)}
+@media(min-width:1180px) {.studio-bar .studio-tabs {display:flex}.studio-bar .studio-tabs~.studio-stops {display:none}}
+@media(prefers-reduced-motion:reduce) {.studio-bar .studio-tabs i {transition:none}}
+@media(forced-colors:active) {.studio-bar .studio-tabs a[aria-current=page] {outline:2px solid Highlight}}
 .edition-home .press-foot .press-enter {display:inline-flex;align-items:center}
 
 /* Motion pass: a highlight that follows the pointer across glass. */

@@ -29,6 +29,7 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
   const y = (world:World,m:number) => 145-128*series[world][m][metric]/ceiling
   const path = (world:World) => series[world].slice(graduation).map((_,i)=>`${i===0?'M':'L'}${x(graduation+i)} ${y(world,graduation+i)}`).join(' ')
   const area = (world:World) => `${path(world)} L${x(MAX_MONTH)} 145 L${x(graduation)} 145Z`
+  const shown = month<graduation ? MAX_MONTH : month
   const details=continuityVerdict(histories[record],month)
   return <section id="sim-verdict" className="outcome" tabIndex={-1} aria-labelledby="outcome-title">
     <header className="outcome-head"><h2 id="outcome-title">After graduation</h2><Prov kind="illustrative"/></header>
@@ -39,9 +40,10 @@ export function Outcomes({month,histories,sponsor,scrubber,change}: {
       <button type="button" onClick={e=>change(e.currentTarget)}>Change scenario</button>
     </div>
     <div className="outcome-instrument">
-      <dl className="outcome-readout" aria-label={`${metrics[metric]} at ${dateOf(month)}`}>
-        {worldIds.map(w=><div key={w} data-world={w}><dt>{worldNames[w]}</dt><dd>{month<graduation?'—':series[w][month][metric]}</dd></div>)}
+      <dl className="outcome-readout" data-ahead={month<graduation?'':undefined} aria-label={`${metrics[metric]} at ${dateOf(shown)}`}>
+        {worldIds.map(w=><div key={w} data-world={w}><dt>{worldNames[w]}</dt><dd>{series[w][shown][metric]}</dd></div>)}
       </dl>
+      <p className="outcome-when mono">{month<graduation?`Projected · ${dateOf(shown)}`:dateOf(shown)}</p>
       <div className="outcome-chart" ref={chart} data-seen={seen}>
         <svg aria-hidden="true" data-motion="own" viewBox="0 0 600 160" preserveAspectRatio="none"
           onPointerMove={e=>{

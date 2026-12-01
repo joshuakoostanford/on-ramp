@@ -26,7 +26,7 @@
 .page-shell .route-stage .mc-audit,.page-shell .route-stage .mc-dossier {border-top:0}
 
 /* Fields */
-.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color],.composer-title-row input)) {
+.page-shell .route-stage main :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color],.campus-title-input)) {
   border:0;border-radius:.7rem;background-color:var(--pro-field);color:inherit;padding:.55rem .8rem;
   box-shadow:inset 0 0 0 .5px var(--pro-hair);transition:box-shadow .2s,background-color .2s}
 .page-shell .route-stage main select {
@@ -63,7 +63,10 @@
 .page-shell .outcome-head {justify-content:flex-start;gap:.8rem}
 .page-shell .outcome-readout {grid-column:1;grid-row:2;margin-top:1rem}
 .page-shell .outcome-control {grid-column:2;grid-row:2;margin:0;gap:.6rem}
-.page-shell .outcome-chart {margin-top:1.4rem}
+.page-shell .outcome-chart {grid-column:1/-1;margin-top:1.4rem}
+.page-shell .outcome-path.future {opacity:.42}
+.page-shell .outcome-readout[data-ahead] dd {opacity:.62}
+.page-shell .outcome-when {grid-column:1/-1;margin:.5rem 0 0;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb0bb}
 .page-shell .outcome-readout dd {font-size:clamp(3rem,6vw,5.6rem);transition:opacity .3s}
 .page-shell .outcome-chart svg {height:clamp(11rem,32svh,22rem)}
 .page-shell .outcome .sim-timeline {

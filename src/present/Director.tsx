@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { rehearsalKey,useOnRamp,useRehearsalStorage } from '../state/store'
 import { acts, applyAct, startPlayback } from './program'
 import type { Playback } from './program'
@@ -12,10 +12,12 @@ const shotTargets=['','.build-preview','.route-dispatch','.handoff-map','.handof
 const runKey='onramp:rehearsal',backupKey='onramp:before-rehearsal'
 type DirectorAPI={start:(timed:boolean,index?:number)=>void;restore:()=>void;canRestore:boolean}
 const DirectorContext=createContext<DirectorAPI|null>(null)
-function readRun():Playback|null{
+type Rehearsal = Playback & { chaptersByEntry: Record<string, number> }
+function readRun(entryKey: string): Rehearsal | null {
   try{
     const run=JSON.parse(sessionStorage.getItem(runKey)??'null')
-    return run&&typeof run.index==='number'&&acts[run.index]&&sessionStorage.getItem(backupKey)?{...run,playing:false}:null
+    if (!run || !Number.isInteger(run.index) || !acts[run.index] || !sessionStorage.getItem(backupKey)) return null
+    return { ...run, playing: false, chaptersByEntry: { ...run.chaptersByEntry, [entryKey]: run.index } }
   }catch{return null}
 }
 export async function fullscreen(){
@@ -24,7 +26,10 @@ export async function fullscreen(){
 }
 export function Director({children}:{children:ReactNode}){
   const nav=useNavigate()
-  const [run,setRun]=useState<Playback|null>(readRun)
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const previousLocation = useRef(location)
+  const [run,setRun]=useState(() => readRun(location.key))
   const [error,setError]=useState('')
   const [collapsed,setCollapsed]=useState(false)
   const backup=useRef<string|null>(null)
@@ -49,20 +54,22 @@ export function Director({children}:{children:ReactNode}){
     setError('')
     try{for(let i=0;i<=index;i++){applyAct(i);applied=i}}
     catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');timed=false}
-    setRun({...startPlayback(timed),index:applied,applied,remaining:acts[applied].seconds});setCollapsed(false);nav(acts[applied].route)
+    setRun({...startPlayback(timed),index:applied,applied,remaining:acts[applied].seconds,chaptersByEntry:run?.chaptersByEntry ?? {}});setCollapsed(false);nav(acts[applied].route)
   }
-  const restore=()=>{
+  const restoreWorkspace=useCallback(()=>{
     let saved=backup.current
     try{saved??=sessionStorage.getItem(backupKey)}catch{/* Memory fallback. */}
     if(saved){try{
       useOnRamp.setState(JSON.parse(saved))
       useRehearsalStorage(false)
       void useOnRamp.persist.rehydrate()
-    }catch{setError('The saved workspace could not be read. Export this run before leaving.');return}}
+    }catch{setError('The saved workspace could not be read. Export this run before leaving.');return false}}
     setRun(null);backup.current=null;try{sessionStorage.removeItem(backupKey);sessionStorage.removeItem(runKey);sessionStorage.removeItem(rehearsalKey)}catch{/* Memory fallback. */}
-    setError('');nav('/present')
-  }
-  const go=useCallback((index:number)=>{
+    setError('')
+    return true
+  },[])
+  const restore=()=>{if(restoreWorkspace())nav('/present')}
+  const go=useCallback((index:number,source:'controls'|'history'='controls')=>{
     if(!run)return
     if(index>=acts.length){setRun({...run,playing:false,done:true});return}
     if(index<0)return
@@ -70,10 +77,30 @@ export function Director({children}:{children:ReactNode}){
       const rewind=index<run.applied
       if(rewind)useOnRamp.getState().resetDemo()
       for(let i=rewind?0:run.applied+1;i<=index;i++)applyAct(i)
-      setRun({...run,index,applied:index,remaining:acts[index].seconds,done:false})
-      setError('');nav(acts[index].route)
+      setRun({...run,index,applied:index,remaining:acts[index].seconds,done:false,playing:source==='controls'&&run.playing})
+      setError('')
+      if(source==='controls')nav(acts[index].route)
     }catch(e){setError(e instanceof Error?e.message:'This chapter could not be loaded.');setRun({...run,playing:false})}
   },[run,nav])
+  useLayoutEffect(() => {
+    if (previousLocation.current === location) return
+    previousLocation.current = location
+    if (!run) return
+
+    // Chapters can share a URL, and a presenter can visit other studios mid-chapter.
+    // Associate each router history entry with the chapter that created it.
+    if (navigationType !== 'POP') {
+      setRun(current => current && ({
+        ...current,
+        chaptersByEntry: { ...current.chaptersByEntry, [location.key]: current.index },
+      }))
+      return
+    }
+
+    const chapter = run.chaptersByEntry[location.key]
+    if (chapter === undefined) restoreWorkspace()
+    else if (chapter !== run.index || run.done) go(chapter, 'history')
+  }, [location, navigationType, run, restoreWorkspace, go])
   useEffect(()=>{
     if(!run?.playing||run.done)return
     const id=setTimeout(()=>{

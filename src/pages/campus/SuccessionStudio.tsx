@@ -10,6 +10,7 @@ import { Prov } from '../../ui/Prov'
 import { ServiceNotice } from '../../ui/ServiceNotice'
 import { StationClock } from '../../ui/StationClock'
 import { advanceCampusCalendar, appointCampusSuccessor, transferCampusItem } from './commands'
+import { HandoffLeadership } from './HandoffLeadership'
 
 const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Service continues' }
 
@@ -38,7 +39,7 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
     <div className="handoff-box" data-landmark="campus-relay">
       <div className="handoff-display">
         <div><p className="mono">Signal box / Leadership relay <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
-          <p>Active lead: <strong>{lead?.name ?? 'Vacant'}</strong> <span> / </span> Successor: <strong>{incoming?.name ?? 'Not assigned'}</strong></p>
+          <HandoffLeadership outgoing={handoff.lead} phase={phase} lead={lead} incoming={incoming} />
         </div>
         <div className="handoff-score"><span className="mono">Readiness <Prov kind="illustrative" /></span><div><ReadinessDisplay value={readiness.score} /><span>/100</span></div></div>
       </div>

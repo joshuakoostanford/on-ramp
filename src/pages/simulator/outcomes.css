@@ -41,3 +41,29 @@
 .outcome-record .sim-resources{--sim-rule:var(--out-rule);--sim-muted:var(--out-ink);--sim-bed:transparent;color:inherit}
 .outcome-record .sim-resources :is(dt,dd){color:inherit}
 @media(max-width:700px){.outcome-instrument{grid-template-columns:1fr}.outcome-readout{grid-template-columns:1fr 1fr}.outcome-readout>div{display:block}}
+
+.outcome-path,.outcome-area{transition:d .6s cubic-bezier(.215,.61,.355,1)}
+.outcome-chart>svg circle{transition:cy .6s cubic-bezier(.215,.61,.355,1)}
+.outcome-chart path.outcome-area{fill:currentColor;opacity:.1}
+.outcome-probe{stroke:var(--optical-blue);stroke-width:1}
+.outcome-chart>svg circle.outcome-probe-dot{transition:none;pointer-events:none}
+.outcome-probe-chip{position:absolute;top:-.4rem;display:flex;align-items:baseline;gap:.55rem;padding:.3rem .6rem;border-radius:1rem;background:var(--out-ink);color:var(--out-ground);font:500 .82rem/1.2 var(--poster);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;transform:translate(.6rem,-100%)}
+.outcome-probe-chip[data-side=left]{transform:translate(calc(-100% - .6rem),-100%)}
+.outcome-probe-chip b{font-size:1.02rem;font-weight:650}
+.outcome-probe-chip b[data-world=baseline]{color:#b9c6cc}
+.outcome-probe-chip b[data-world=onRamp]{color:#9fd0f5}
+@media(prefers-reduced-motion:no-preference){
+  .outcome-chart[data-seen=false] .outcome-wipe{transform:scaleX(0)}
+  .outcome-chart[data-seen=true] .outcome-wipe{animation:outcome-wipe 1.7s cubic-bezier(.215,.61,.355,1) backwards}
+  .outcome-chart[data-seen=false] .outcome-rule,.outcome-chart[data-seen=false] .outcome-cursor{opacity:0}
+  .outcome-chart .outcome-rule,.outcome-chart .outcome-cursor{transition:opacity .7s}
+  .outcome-chart[data-seen=true] .outcome-area{animation:outcome-fill 1.4s ease-out .9s backwards}
+  .outcome-probe-chip{animation:outcome-chip .22s cubic-bezier(.215,.61,.355,1)}
+  .outcome-readout>div{animation:outcome-read .8s cubic-bezier(.215,.61,.355,1) backwards}
+  .outcome-readout>div+div{animation-delay:.12s}
+}
+@media(prefers-reduced-motion:reduce){.outcome-path,.outcome-area,.outcome-chart>svg circle{transition:none}}
+@keyframes outcome-wipe{from{transform:scaleX(0)}}
+@keyframes outcome-fill{from{opacity:0}}
+@keyframes outcome-chip{from{opacity:0;translate:0 .4rem}}
+@keyframes outcome-read{from{opacity:0;translate:0 1.2rem}}

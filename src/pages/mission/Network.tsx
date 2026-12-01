@@ -230,8 +230,10 @@ export function Network() {
               if (!a || !b) return null
               const active = from === 'menlo' && to !== 'alvin' || to === 'menlo' || (to === 'foothill' || from === 'foothill') && to !== 'sample'
               const path = track(a, b)
-              return <motion.path key={`${from}-${to}`} className={`mc-track ${active ? 'mc-track--active' : ''} ${i >= links.length ? 'mc-track--branch' : ''}`}
+              return <g key={`${from}-${to}`}><motion.path className={`mc-track ${active ? 'mc-track--active' : ''} ${i >= links.length ? 'mc-track--branch' : ''}`}
                 initial={false} animate={{ d: path, opacity: organization ? 0 : i >= links.length ? .75 : active ? 1 : .62 }} transition={transition} />
+                {!reduced && active && i < links.length && <motion.path className="mc-stream" style={{ '--i': i } as CSSProperties}
+                  initial={false} animate={{ d: path, opacity: organization ? 0 : 1 }} transition={transition} />}</g>
             })}
             {pulsePath && <SignalBlocks key={`blocks-${pulseKey}`} path={pulsePath} delay={0} />}
             {pulsePath && roleRecipient && <circle key={`arrival-${pulseKey}`} cx={roleRecipient[0]} cy={roleRecipient[1]} r="13" className="mc-event-ring mc-role-arrival" />}
@@ -247,9 +249,10 @@ export function Network() {
                 initial={false} animate={{ x: point[0], y: point[1] }} transition={transition}>
                 <circle r="16" className="mc-hit" />
                 {campus.id === selected.id && <circle r="12" className="mc-focus-ring" />}
+                {campus.id === selected.id && !reduced && <circle key={selected.id} r="12" className="mc-focus-ring mc-sonar" />}
                 {activeSignal?.campusId === campus.id && (!organization || !pulsePath || fromSignal) &&
                   <circle key={pulseKey} r="13" className="mc-event-ring" style={{ animationDelay: pulsePath ? '360ms' : undefined }} />}
-                <circle r="7" className="mc-station-dot" />
+                <circle r="7" className="mc-station-dot" style={{ '--i': i } as CSSProperties} />
                 <motion.text initial={false} animate={{ x: dx, y: dy }} transition={transition} textAnchor={dx < 0 ? 'end' : 'start'} dominantBaseline="central">{nameOf(campus).length > 22 ? `${nameOf(campus).slice(0, 20)}…` : nameOf(campus)}</motion.text>
               </motion.g>
             })}

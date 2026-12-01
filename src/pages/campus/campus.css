@@ -222,3 +222,25 @@
 .composer-workspace .composer-follow { padding-inline: 0; }
 @media (max-width: 960px) { .composer-workspace .composer-brief { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .composer-workspace .composer-brief, .composer-workspace .composer-title-row { grid-template-columns: 1fr; } }
+
+.handoff-rail { overflow: hidden; }
+.handoff-stop .track-disc { transition: transform .35s cubic-bezier(.2,1.5,.35,1); }
+.handoff-stop:hover .track-disc { transform: scale(1.22); }
+@media (prefers-reduced-motion: no-preference) {
+  .handoff-rail { transform-origin: 0 50%; animation: handoff-rail 1s cubic-bezier(.215,.61,.355,1) .15s backwards; }
+  .handoff-rail::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff73, transparent) 0 0 / 22% 100% no-repeat; animation: handoff-run 3.2s cubic-bezier(.45,.05,.3,1) 1.2s infinite backwards; }
+  .handoff-stop { animation: handoff-rise .7s cubic-bezier(.215,.61,.355,1) backwards; }
+  .handoff-stop:nth-child(2) { animation-delay: .25s; } .handoff-stop:nth-child(3) { animation-delay: .4s; }
+  .handoff-stop:nth-child(4) { animation-delay: .55s; } .handoff-stop:nth-child(5) { animation-delay: .7s; }
+  .handoff-received .track-disc { animation: handoff-accept .7s cubic-bezier(.215,.61,.355,1); }
+  .torch-signal { animation: handoff-torch 1.6s ease-in-out infinite; }
+  .handoff-score > div { animation: handoff-rise .8s cubic-bezier(.215,.61,.355,1) .2s backwards; }
+  .handoff-box { animation: handoff-open .9s cubic-bezier(.215,.61,.355,1) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .handoff-stop .track-disc { transition: none; } }
+@keyframes handoff-rail { from { transform: scaleX(0); } }
+@keyframes handoff-run { from { background-position: -30% 0; } to { background-position: 130% 0; } }
+@keyframes handoff-rise { from { opacity: 0; translate: 0 1rem; } }
+@keyframes handoff-accept { from { box-shadow: 0 0 0 0 #b9d4c4; scale: .6; } 60% { scale: 1.2; } to { box-shadow: 0 0 0 1rem #b9d4c400; scale: 1; } }
+@keyframes handoff-torch { 50% { box-shadow: 0 0 0 .5rem #ff5a3c00; } from, to { box-shadow: 0 0 0 0 #ff5a3c99; } }
+@keyframes handoff-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

@@ -117,11 +117,11 @@
   .imprint>svg {view-transition-name:onramp-mark}
   ::view-transition {pointer-events:none}
   ::view-transition-group(transfer-die),::view-transition-group(onramp-mark) {animation-duration:.68s;animation-timing-function:cubic-bezier(.23,.8,.18,1)}
-  ::view-transition-old(root) {animation:sheet-away .46s cubic-bezier(.42,0,.55,1) both}
-  ::view-transition-new(root) {animation:sheet-pull .48s cubic-bezier(.23,.8,.18,1) both}
+  ::view-transition-old(root) {transform-origin:0 50%;animation:sheet-away .5s cubic-bezier(.42,0,.55,1) both}
+  ::view-transition-new(root) {animation:sheet-pull .62s cubic-bezier(.23,.8,.18,1) both}
   :root:has(.setup-stub)::view-transition-new(root) {animation:issue-stock .65s cubic-bezier(.23,.8,.18,1) both}
-  @keyframes sheet-away {to{transform:translateX(-5%) scale(.97);opacity:.1}}
-  @keyframes sheet-pull {from{transform:perspective(100vw) translateX(9%) rotateY(-6deg);clip-path:polygon(103% 0,110% 0,110% 100%,79% 100%)}to{transform:none;clip-path:polygon(-24% 0,110% 0,110% 100%,-24% 100%)}}
+  @keyframes sheet-away {to{transform:perspective(100vw) translateX(-8%) rotateY(5deg) scale(.93);opacity:0;filter:blur(7px)}}
+  @keyframes sheet-pull {from{transform:perspective(100vw) translateX(12%) rotateY(-10deg);clip-path:polygon(103% 0,110% 0,110% 100%,79% 100%)}to{transform:none;clip-path:polygon(-24% 0,110% 0,110% 100%,-24% 100%)}}
   @keyframes issue-stock {from{clip-path:polygon(0 112%,100% 87%,100% 125%,0 125%)}to{clip-path:polygon(0 -10%,100% -35%,100% 125%,0 125%)}}
 }
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}
@@ -189,3 +189,10 @@
 @media (forced-colors:active) { .lens-switch button[aria-pressed=true] {outline:2px solid Highlight}.studio-bar,.station-index {border:1px solid CanvasText} }
 @media (forced-colors:active) { .month-lens svg {visibility:hidden}.sim-frame .month-lens > input {opacity:1;appearance:auto} }
 @media print { .studio-bar {display:none}.page-shell:has(.studio-bar) {background:none} }
+
+/* Motion pass: a highlight that follows the pointer across glass. */
+.studio-bar::after,.lens-switch::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(11rem circle at var(--gx,50%) var(--gy,50%),#ffffff4d,transparent 72%)}
+.lens-switch::after {z-index:-1;background:radial-gradient(5rem circle at var(--gx,50%) var(--gy,50%),#ffffff66,transparent 72%)}
+@media(hover:hover){.studio-bar:hover::after,.lens-switch:hover::after {opacity:1}}
+@media print {.studio-bar::after,.lens-switch::after {display:none}}

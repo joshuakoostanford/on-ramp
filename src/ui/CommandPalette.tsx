@@ -101,8 +101,8 @@ export function CommandPalette() {
         onClick={(event) => { if (event.target === event.currentTarget) setClosing(true) }}
         onAnimationEnd={(event) => { if (event.target === event.currentTarget && closing) dialog.current?.close() }}>
         <div className="palette-inner">
-          <header className="palette-head mono"><h2 id="palette-title">Find a stop</h2><button onClick={() => setClosing(true)} aria-label="Close search" type="button"><kbd>Esc</kbd></button></header>
-          <label className="sr-only" htmlFor="palette-query">Search stations, people, and places</label>
+          <header className="palette-head mono"><h2 id="palette-title">Search On-Ramp</h2><button onClick={() => setClosing(true)} aria-label="Close search" type="button"><kbd>Esc</kbd></button></header>
+          <label className="sr-only" htmlFor="palette-query">Search On-Ramp</label>
           <input ref={input} id="palette-query" type="text" role="combobox" value={query} autoComplete="off"
             placeholder="Search a campus, person, or tool"
             aria-expanded={open} aria-controls="palette-results" aria-autocomplete="list"
@@ -119,7 +119,7 @@ export function CommandPalette() {
               </li>
             ))}
           </ul>
-          {!results.length && <p className="palette-empty" role="status">No matching stops. Try a different word.</p>}
+          {!results.length && <p className="palette-empty" role="status">No matches. Try a campus, name or tool.</p>}
           <footer className="palette-foot mono"><span><kbd>↑ ↓</kbd> Move</span><span><kbd>↵</kbd> Go to stop</span></footer>
         </div>
       </dialog>

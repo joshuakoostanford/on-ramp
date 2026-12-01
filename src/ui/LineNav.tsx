@@ -5,7 +5,7 @@ import { RouteBullet, routeCode } from './RouteBullet'
 import { Wordmark } from './Wordmark'
 
 const stations = [
-  { to: '/', label: 'Landing', short: 'Home' },
+  { to: '/', label: 'Home', short: 'Home' },
   { to: '/student', label: 'Student Studio', short: 'Student' },
   { to: '/campus', label: 'Campus Studio', short: 'Campus' },
   { to: '/mission', label: 'Mission Control', short: 'Mission' },
@@ -33,7 +33,7 @@ export function LineNav() {
           </NavLink>
         ))}
       </nav>
-      <div className="line-actions"><CommandPalette /><NavLink to="/present" className="line-present mono">Demo <span aria-hidden="true">↗</span></NavLink></div>
+      <div className="line-actions"><CommandPalette /><NavLink to="/present" className="line-present mono">Demo Mode <span aria-hidden="true">↗</span></NavLink></div>
     </header>
   )
 }

@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>On-Ramp motion proof</title>
+<link rel="stylesheet" href="m/fonts.css">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0b110e;font-family:Overpass,Arial,sans-serif}
+#shk,#table,#rig,#spin,.face,#fx,#flash,#glow{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#glow{opacity:0}
+#table{perspective:1800px}
+#sheet{position:absolute;left:410px;top:288px;width:1100px;height:504px;transform-style:preserve-3d}
+#sheet>*{position:absolute;left:0;top:0;width:1100px;height:504px}
+#blank{background:#e9e5d3;-webkit-mask:url(m/impression.webp) 0 0/100% 100%;mask:url(m/impression.webp) 0 0/100% 100%}
+#shadow{background:#000;-webkit-mask:url(m/matrix.webp) 0 0/100% 100%;mask:url(m/matrix.webp) 0 0/100% 100%}
+#die{transform-style:preserve-3d}
+#die>*{position:absolute;left:0;top:0;width:1100px;height:504px}
+#sheen{-webkit-mask:url(m/matrix.webp) 0 0/100% 100%;mask:url(m/matrix.webp) 0 0/100% 100%;mix-blend-mode:screen;background-size:300% 100%;
+ background-image:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%,transparent 62%)}
+#type{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;line-height:1;transform-origin:0 0}
+#type span{display:inline-block;vertical-align:top}
+#hr{height:1em;overflow:hidden}
+#hr b{display:block;font-weight:inherit;height:1em}
+#uiw{position:absolute;left:0;top:0;width:1100px;height:860px;transform-origin:0 0;background:#f4f5f0}
+#uiw iframe{border:0;width:1100px;height:860px;display:block}
+.tk{position:absolute;left:715px;top:160px;width:490px;height:760px;filter:drop-shadow(0 30px 50px rgba(0,0,0,.45))}
+#cur{position:absolute;left:0;top:0;width:86px;height:86px;transform-origin:0 0}
+#flash{background:radial-gradient(closest-side at 50% 50%,#fff,rgba(255,255,255,.35) 45%,transparent);opacity:0}
+#wm{position:absolute;left:510px;top:640px;width:900px}
+#wmsh{position:absolute;left:510px;top:640px;width:900px;height:142px;-webkit-mask:url(m/wordmark.png) 0 0/100% 100%;mask:url(m/wordmark.png) 0 0/100% 100%;background-size:300% 100%;
+ background-image:linear-gradient(105deg,transparent 40%,#d7f36b 50%,transparent 60%)}
+.mono{position:absolute;font:600 17px/1 'Overpass Mono',ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#f4f5f0}
+#tag{left:64px;bottom:54px;background:rgba(11,17,14,.86);padding:12px 16px 10px}
+#fine{font-size:20px;left:0;width:1920px;text-align:center;top:870px;color:#9fb1a3}
+</style>
+<div id="stage"><div id="shk">
+ <div id="glow"></div>
+ <div id="type"><span>Shift ends at&nbsp;</span><span id="hr"><b>10</b><b>11</b></span><span style="margin-left:.079em">:</span><span style="margin-left:.079em">00</span><span style="margin-left:.032em">&nbsp;PM</span></div>
+ <div id="rig"><div id="spin">
+  <div class="face" id="f0"><div id="uiw"><iframe id="ui" src="m/nightshift.html"></iframe></div></div>
+  <div class="face"><img class="tk" src="m/student-ticket.webp"></div>
+  <div class="face"><img class="tk" src="m/campus-ticket.webp"></div>
+  <div class="face"><img class="tk" src="m/finance-ticket.webp"></div>
+  <div class="face"><img class="tk" src="m/mission-ticket.webp"></div>
+  <div class="face"><img class="tk" src="m/observatory-ticket.webp"></div>
+  <div class="face"><img class="tk" src="m/simulator-ticket.webp"></div>
+ </div></div>
+ <div id="table"><div id="sheet">
+  <img id="print" src="m/impression.webp"><div id="blank"></div><div id="shadow"></div>
+  <div id="die"></div>
+ </div></div>
+ <img id="wm" src="m/wordmark.png"><div id="wmsh"></div>
+ <canvas id="fx" width="1920" height="1080"></canvas>
+ <svg id="cur" viewBox="0 0 86 86"><path d="M8 6 L8 62 L24 48 L36 76 L48 71 L36 44 L58 44 Z" fill="#0f1a13" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>
+ <div class="mono" id="tag">NightShift prototype / synthetic sample data</div>
+ <div class="mono" id="fine">Classroom motion proof / NightShift uses synthetic sample data</div>
+ <div id="flash"></div>
+</div></div>
+<script src="proof.js"></script>

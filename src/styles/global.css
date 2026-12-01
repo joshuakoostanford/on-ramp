@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './timetable.css';
 @font-face{font-family:"Overpass Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2-variations")}
 @font-face{font-family:"Bricolage";font-style:normal;font-weight:200 800;font-display:swap;src:url("../assets/type/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations")}
 @font-face{font-family:"Departure Mono";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/type/departure-mono.woff2") format("woff2")}

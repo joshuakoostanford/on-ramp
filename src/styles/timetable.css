@@ -1,0 +1,76 @@
+/* Proof scope: the cover, first-build desk and annual ledger. */
+.page-shell:has(.press-home, .build-workspace, .finance-budget) {
+  --ink: #192d3b;
+  --cream: #f5f1e6;
+  --forest: #243d50;
+  --green: #275775;
+  --sage: #a7cbdb;
+  --tan: #cba574;
+  --signal: #ddeb86;
+  --sheet: #eae6da;
+  --field: #fdfbf3;
+  --keyline: #66737a;
+  --reverse-label: #cad7d9;
+  --expense: #526579;
+  --in-kind: #795635;
+  --deficit: #803720;
+  --track-bed: #d8d6c9;
+  --prov-documented: #234d52;
+  --prov-projected: #67471f;
+  --prov-synthetic: #604868;
+  --prov-illustrative: #385368;
+
+  .press-home {
+    --paper: var(--cream);
+    --stock: var(--sage);
+    --charcoal: var(--ink);
+    color: var(--paper);
+  }
+  .press-haze, .press-sticky, .origin-frame { background: var(--ink); }
+  .press-hero-text p, .press-caption, .press-caption small, .press-rail,
+  .press-kicker, .press-kicker span { color: var(--reverse-label); }
+  .press-caption { background: var(--ink); box-shadow: 0 0 0 5px var(--ink); }
+  .press-reel[data-turned=true] .press-caption { background: var(--sheet); box-shadow: 0 0 0 5px var(--sheet); }
+  .press-kicker i { background: var(--signal); }
+  .press-cta { color: var(--ink); background: var(--cream); }
+  .press-cta:hover { background: var(--sage); }
+  .press-cta:focus-visible { outline-color: var(--cream); }
+  .press-mast .mast-open { border-color: var(--reverse-label); }
+  .press-flyleaf { background: var(--sheet); }
+  .press-report, .press-verso { color: var(--ink); }
+  .press-index { background: var(--forest); }
+  .press-links small { color: var(--reverse-label); }
+
+  .route-code-M { --route-color: #c8c3b3; }
+  .sign-band p, .build-preview-head .mono,
+  .studio-panel-head > .mono, .draft-signal-caption { color: var(--reverse-label); }
+  .ui-button--quiet { border-color: var(--keyline); }
+  .sign-band .ui-button--quiet, .build-preview-head .ui-button--quiet { border-color: var(--reverse-label); }
+  .ui-button--quiet:hover { border-color: currentColor; }
+  .student-studio { --station-paper: var(--sheet); }
+  .student-branch > div::before { border-color: var(--keyline); }
+  .build-workspace {
+    --desk-paper: var(--sheet);
+    --desk-rule: var(--track-bed);
+    --desk-white: var(--field);
+  }
+  .studio-tabs button[aria-pressed=true] { color: var(--cream); background: var(--green); }
+  .studio-tabs button:focus-visible { outline-color: var(--ink); }
+  .studio-tabs button:not([aria-pressed=true]):hover { background: var(--track-bed); }
+  .studio-tabs button[aria-pressed=true] .ui-stop { color: var(--signal); }
+  .studio-form :is(textarea, select, input:not([type=checkbox])),
+  .obs-input input { border-color: var(--keyline); }
+  .studio-form :is(textarea, select, input):focus { outline-color: var(--green); }
+  .build-preview { border-color: var(--ink); }
+  .draft-signal { background: var(--forest); --prov-synthetic: #e5c9e3; }
+  .draft-signal circle { fill: var(--forest); }
+  .draft-signal .draft-signal-live { fill: var(--signal); }
+  .draft-signal-rule { stroke: #456073; }
+
+  .finance-ledger { background: var(--sheet); }
+  .finance-budget .obs-scale { background: var(--track-bed); }
+  .finance-budget .obs-scale > [data-tone=sage] { background: var(--expense); }
+  .finance-budget .obs-scale > [data-tone=tan] { background: var(--in-kind); }
+  .finance-budget .obs-scale > [data-tone=alert] { background: var(--deficit); }
+  .finance-balance[data-deficit=true] { color: var(--deficit); }
+}

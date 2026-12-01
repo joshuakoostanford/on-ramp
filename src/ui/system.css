@@ -35,7 +35,7 @@
 .clock-hand { stroke: var(--green); stroke-width: 5; stroke-linecap: square; }
 .clock-center { fill: var(--ink); }
 .station-clock figcaption { display: grid; gap: .3rem; }
-.station-clock strong { font: 700 clamp(1.9rem, 4vw, 3.3rem) var(--mono); letter-spacing: -.08em; line-height: 1; }
+.station-clock strong { font: 400 33px/1.1 "Departure Mono", var(--mono); letter-spacing: -.055em; }
 
 .print-ticket { position: relative; border: 1px solid currentColor; padding: 1.4rem; background: var(--cream); color: var(--ink); margin: 0; }
 .print-ticket > header { border-bottom: 1px dashed currentColor; margin-bottom: 1rem; padding-bottom: .6rem; }

@@ -20,6 +20,7 @@ export function Notebook(){
         <div><dt><Prov kind="synthetic"/></dt><dd>Maya, NightShift, the example cohort and demo feedback are fictional. They are not evidence of measured impact.</dd></div>
         <div><dt><Prov kind="illustrative"/></dt><dd>Scenario choices and model outputs. Change assumptions before drawing conclusions.</dd></div>
       </dl><p><a href="https://nextgenerationfounders.org/" target="_blank" rel="noreferrer">NGF site ↗</a>　<a href="https://github.com/jkdreamr/urbanst133midterm" target="_blank" rel="noreferrer">Original project materials ↗</a></p></details>
+      <details><summary>Continuity diagram</summary><a href={`${import.meta.env.BASE_URL}press/continuity-figure.svg`} target="_blank" rel="noreferrer"><img loading="lazy" src={`${import.meta.env.BASE_URL}press/continuity-figure.svg`} alt="Illustrative: the graduate returns as a mentor for the next workshop. Open full diagram."/></a></details>
       <details><summary>Activity register · {events.length}</summary>{events.length?<ol className="book-log">{events.slice(-24).reverse().map(e=><li key={e.id}><span className="mono">Day {e.t} / {e.source}</span><strong>{e.type.split('.').join(' › ')}</strong></li>)}</ol>:<p>No activity yet. Finish a step in Student Studio to start the register.</p>}</details>
     </dialog>
   </>

@@ -54,10 +54,10 @@ export function Landing() {
   const [turned,setTurned]=useState(false)
   const student=useOnRamp(s=>s.student)
   const selected=fieldNotes[note]
-  const [reduced,setReduced]=useState(false)
+  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)')
-    const onMedia=()=>{setReduced(media.matches);lenis.current?.destroy();lenis.current=media.matches?null:new Lenis({autoRaf:true,lerp:.13})}
+    const onMedia=()=>{setReduced(media.matches);lenis.current?.destroy();lenis.current=media.matches?null:new Lenis({autoRaf:true,lerp:.13});sync()}
     function sync(){
       if(!reel.current)return
       const t=media.matches?0:Math.max(0,Math.min(1,-reel.current.getBoundingClientRect().top/Math.max(1,reel.current.offsetHeight-window.innerHeight)))
@@ -89,7 +89,7 @@ export function Landing() {
           <p>From your first idea to something<br/>that changes your community.</p>
           <Link className="press-cta" to="/student" tabIndex={turned?-1:0}><span>Enter Student Studio</span><b>↗</b></Link>
         </div>
-        <div className="press-art"><TransferObject progress={progress}/></div>
+        <div className="press-art"><TransferObject progress={progress} reduced={reduced}/></div>
         <div className="press-verso" aria-hidden={!turned}>
           <span className="press-micro">REVERSE　 /　 PROJECT IN TRANSIT</span>
           <h2>{student.project.name}</h2>
@@ -98,7 +98,12 @@ export function Landing() {
           {student.profile.provenance && <small className="press-micro">COMPOSITE STUDENT　 /　 DEMO DATA</small>}
         </div>
         <div className="press-caption"><span className="press-cross">+</span><div><span className="press-micro">FIG. 01　/　THE TRANSFER</span><small className="press-still-caption">Continuous-feed paper. Two printed faces.</small><small className="press-live-caption">Printed on both sides. Drag to turn.</small></div></div>
-        <div className="press-rail"><button type="button" onClick={()=>go('field-report')}>↓　 Follow the route</button><span className="press-scale"/><span>01　 /　 03</span></div>
+        <div className="press-rail"><button type="button" onClick={()=>go('field-report')}>↓　 Field notes</button><span className="press-scale"/><button type="button" aria-pressed={turned} onClick={()=>{
+          const sheet=reel.current;if(!sheet)return
+          if(reduced){sheet.style.setProperty('--turn',turned?'0':'1');setTurned(!turned);return}
+          const target=sheet.offsetTop+(turned?0:sheet.offsetHeight-innerHeight)
+          if(lenis.current)lenis.current.scrollTo(target,{duration:.85});else window.scrollTo({top:target,behavior:'smooth'})
+        }}>{turned?'Read front':'Read reverse'}　↺</button><span>01　 /　 03</span></div>
       </div>
     </section>
     <section id="field-report" className="press-report">

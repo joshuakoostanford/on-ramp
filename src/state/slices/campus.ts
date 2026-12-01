@@ -25,6 +25,7 @@ export type LiveSession = {
 export type CampusSlice = {
   campuses: CampusRecord[]
   cohort: CohortMember[]
+  campusCohortMove: CohortMove | null
   campusProgram: WorkshopProgram
   campusDraftUndo: Record<string, WorkshopProgram>
   campusLive: LiveSession | null
@@ -45,6 +46,19 @@ export type CohortMember = typeof seed.cohort[number] & {
   mentorDelivered?: boolean
   blockers?: StudentBlocker[]
   checkIn?: { day: number; note: string }
+}
+
+export type CohortMove = { id: string; name: string; campusId: string; from: CohortStage; to: CohortStage }
+
+export function lastCohortMove(before: CohortMember[], after: CohortMember[], eventId: string): CohortMove | null {
+  const stages = new Map(before.map((row) => [JSON.stringify([row.campusId, row.id]), row.stage]))
+  let move = null
+  for (const row of after) {
+    const identity = JSON.stringify([row.campusId, row.id])
+    const from = stages.get(identity)
+    if (from && from !== row.stage) move = { id: eventId + identity, name: row.name, campusId: row.campusId, from, to: row.stage }
+  }
+  return move
 }
 
 export function syncCampusRecords(campuses: CampusRecord[], handoffs: CampusSlice['campusHandoffs'], day: number, plans: ExpansionPlan[] = []) {
@@ -94,6 +108,7 @@ export const createCampusSlice = (): CampusSlice => {
   return {
     campuses: syncCampusRecords(structuredClone(seed.campuses), campusHandoffs, seed.clock.simDay),
     cohort: structuredClone(seed.cohort),
+    campusCohortMove: null,
     campusProgram: composeWorkshop(defaultBrief),
     campusDraftUndo: {},
     campusLive: null,

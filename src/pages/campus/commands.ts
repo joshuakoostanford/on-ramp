@@ -3,7 +3,7 @@ import type { Succession } from '../../engine/succession'
 import { withExpansionWorkshop } from '../../engine/replication'
 import { composeWorkshop } from '../../engine/workshopComposer'
 import type { WorkshopBrief, WorkshopProgram } from '../../engine/workshopComposer'
-import { applyCohortEvent, cohortSnapshot, recordAttendance, remainingWorkshopSeconds, syncCampusRecords, withoutUnverifiedMentoring, workshopForCampus } from '../../state/slices/campus'
+import { applyCohortEvent, cohortSnapshot, lastCohortMove, recordAttendance, remainingWorkshopSeconds, syncCampusRecords, withoutUnverifiedMentoring, workshopForCampus } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
 
 function syncCampus() {
@@ -30,6 +30,11 @@ function syncCohort(eventStart: number) {
 
 // The Campus entry is imported by the app shell, so this also runs while another studio is open.
 useOnRamp.subscribe((state, previous) => {
+  const latest = state.events.at(-1)
+  if (latest && state.cohort !== previous.cohort) {
+    const move = lastCohortMove(previous.cohort, state.cohort, latest.id)
+    if (move) useOnRamp.setState({ campusCohortMove: move })
+  }
   if (state.clock.simDay !== previous.clock.simDay || state.campusHandoffs !== previous.campusHandoffs ||
     state.campuses !== previous.campuses || state.campusExpansions !== previous.campusExpansions) syncCampus()
   if (state.student !== previous.student || state.events !== previous.events) {

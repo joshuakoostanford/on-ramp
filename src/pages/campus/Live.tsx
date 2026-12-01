@@ -87,7 +87,8 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
   }
 
   const steps = session.participants.filter(({ nextStep }) => nextStep)
-  return <dialog className="campus-live" aria-label={session.closed ? 'Workshop recap' : 'Live workshop'} ref={dialog} onCancel={(e) => { e.preventDefault(); exit() }}>
+  return <dialog className="campus-live" data-landmark={session.closed ? 'campus-live-recap' : 'campus-live'}
+    aria-label={session.closed ? 'Workshop recap' : 'Live workshop'} ref={dialog} onCancel={(e) => { e.preventDefault(); exit() }}>
     <SignBand code="C" title={session.program.title} subtitle={(campus?.name ?? 'Host campus not set') + (session.closed ? ' / Workshop complete' : ' / Live workshop')}
       actions={<Button variant="quiet" onClick={exit}>Leave screen / Esc</Button>} />
     {session.closed ? <div className="live-body live-body--closed">
@@ -194,7 +195,7 @@ export function Live() {
   }
   return <section className="campus-content live-setup">
     <header className="campus-heading">
-      <div><h2>Workshop setup</h2><p>Sign-in stays in this browser. It does not sync between devices.</p></div>
+      <h2>Workshop setup</h2><p>Sign-in stays in this browser.</p>
     </header>
     <div className="campus-split live-setup-panels">
       <section className="campus-panel live-preview" aria-labelledby="saved-workshop">

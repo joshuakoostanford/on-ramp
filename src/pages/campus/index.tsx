@@ -30,7 +30,7 @@ export default function CampusPage() {
   const campus = params.get('campus')
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return <main className="campus-studio">
-    <SignBand code="C" title="Campus Studio" subtitle="Host a workshop. Leave a program." />
+    <SignBand code="C" title="Campus Studio" />
     <nav className="campus-nav mono" aria-label="Campus Studio stops">
       {stops.map(([path, label]) => <NavLink key={path} end={!path} to={(path ? '/campus/' + path : '/campus') +
         (campus ? '?campus=' + encodeURIComponent(campus) : '')}>{label}</NavLink>)}

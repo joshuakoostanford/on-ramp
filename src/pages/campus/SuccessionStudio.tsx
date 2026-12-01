@@ -35,7 +35,7 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
   const nextTerm = simDay + (term?.endDay ?? year) - simDay % year
   const nextItem = items.find(({ accepted }) => !accepted)
   return <>
-    <div className="handoff-box">
+    <div className="handoff-box" data-landmark="campus-relay">
       <div className="handoff-display">
         <div><p className="mono">Signal box / Leadership relay <Prov kind="synthetic" /></p><h3><FlapBoard text={signal[phase]} /></h3>
           <p>Active lead: <strong>{lead?.name ?? 'Vacant'}</strong> <span> / </span> Successor: <strong>{incoming?.name ?? 'Not assigned'}</strong></p>
@@ -99,7 +99,7 @@ export function SuccessionStudio() {
   if (!campus) return null
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Continuity desk / Succession</p><h2>Pass the torch.</h2><p>Keep the program running when its first lead leaves.</p></div>
+      <h2>Campus succession</h2>
       <div className="campus-inline">
         <label className="campus-field">Handoff station<select value={campusId} onChange={(e) => setParams({ campus: e.target.value })}>
           {campuses.filter(({ id }) => handoffs[id]).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}

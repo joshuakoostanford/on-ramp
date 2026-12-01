@@ -82,7 +82,7 @@ export function Composer() {
           <Button type="submit">Generate timetable →</Button>
         </div>
       </form>
-      <div className="campus-panel composer-timetable">
+      <div className="campus-panel composer-timetable" data-landmark="campus-timetable">
         <h3 className="campus-plate mono">Program timetable <Prov kind="illustrative" /></h3>
         <div className="composer-title-row">
           <WorkshopTitle title={program.title} key={program.title} save={(title) => save({ ...program, title }, 'campus.workshop.edited', 'title')} />
@@ -110,6 +110,10 @@ export function Composer() {
               </select></label>
               <Button variant="quiet" disabled={!libraryId} onClick={addModule}>Add module</Button>
             </div>
+            <label className="campus-field composer-follow">Follow-up plan
+              <textarea rows={2} key={program.followUp} defaultValue={program.followUp}
+                onBlur={(e) => { if (e.target.value.trim() !== program.followUp) save({ ...program, followUp: e.target.value.trim() }, 'campus.workshop.edited', 'follow-up') }} />
+            </label>
           </div>
           <div className="campus-fields composer-edit" key={module.id}>
             <div className="campus-paired">
@@ -127,10 +131,6 @@ export function Composer() {
             </div>
           </div>
         </div>
-        <label className="campus-field composer-follow">Follow-up plan
-          <textarea rows={2} key={program.followUp} defaultValue={program.followUp}
-            onBlur={(e) => { if (e.target.value.trim() !== program.followUp) save({ ...program, followUp: e.target.value.trim() }, 'campus.workshop.edited', 'follow-up') }} />
-        </label>
       </div>
     </div>
   </section>

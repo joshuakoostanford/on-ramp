@@ -77,12 +77,12 @@ export function ReplicationStudio() {
   }
   return <section className="campus-content replication-studio">
     <header className="campus-heading">
-      <div><h2>Campus replication</h2><p>Start from a campus that has hosted a workshop.</p></div>
+      <h2>Campus replication</h2>
       {plans.length > 1 && <label className="campus-field">Saved plans<select value={plan?.station.id} onChange={(e) => setParams({ campus: sourceId, plan: e.target.value }, { replace: true })}>
         {plans.map(({ station }) => <option key={station.id} value={station.id}>{station.name}</option>)}
       </select></label>}
     </header>
-    <div className="campus-panel"><h3 className="campus-plate mono">Network extension</h3>
+    <div className="campus-panel" data-landmark="campus-network"><h3 className="campus-plate mono">Network extension</h3>
       <NetworkExtension plans={plans} sources={sources} joining={joining} selected={plan?.station.id} />
     </div>
     <div className="campus-split replication-work">

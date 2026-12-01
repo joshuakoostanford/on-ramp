@@ -57,9 +57,12 @@ describe('local workshop roster', () => {
     expect(state().campusLive?.participants).toHaveLength(1)
     expect(state().cohort).toHaveLength(headcount)
     expect(state().cohort.find(({ id }) => id === 'sam')).toMatchObject({ stage: 'attended', attendance: ['room-a'] })
+    const move = state().campusCohortMove
+    expect(move).toMatchObject({ name: 'Sam', campusId: 'foothill', from: 'registered', to: 'attended' })
     expect(openCampusWorkshop('foothill', program, 'room-b')).toBe(true)
     expect(checkInCampusParticipant('Sam', 'sam')).toBe('sam')
     expect(state().cohort.find(({ id }) => id === 'sam')?.attendance).toEqual(['room-a', 'room-b'])
+    expect(state().campusCohortMove).toBe(move)
     expect(checkInCampusParticipant('Sam')).not.toBe('sam')
     expect(state().cohort).toHaveLength(headcount + 1)
     expect(state().cohort.filter(({ name }) => name === 'Sam')).toHaveLength(2)

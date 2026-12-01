@@ -1,0 +1,28 @@
+export const financialBaseline = {
+  provenance: 'projected',
+  fiscalYearEnd: '2027-10-31',
+  workshops: 24,
+  slotsPerWorkshop: 25,
+  annualSlots: 600,
+  revenue: {
+    grants: 8000,
+    corporate: 5000,
+    individual: 2000,
+    inKindCredits: 12000,
+  },
+  expenses: {
+    creditsDistributed: 12000,
+    suppliesAndFood: 3600,
+    travel: 1440,
+    followUpTools: 600,
+    managementAndGeneral: 2300,
+    fundraising: 500,
+  },
+  suppliesPerWorkshop: 150,
+  travelPerWorkshop: 60,
+  cashExpenses: 8440,
+  totalExpenses: 20440,
+  surplus: 6560,
+  approximateCashCostPerStudent: 14,
+  approximateTotalCostPerStudent: 34,
+} satisfies { provenance: 'projected'; [key: string]: unknown }

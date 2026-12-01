@@ -17,21 +17,40 @@ export const inputsFor = (finance: FinanceSlice['finance']): FinanceInputs => ({
   ...finance.assumptions,
 })
 
-type FinanceActions = Pick<AppState, 'finance' | 'commit'>
+type FinanceActions = Pick<AppState, 'finance' | 'commit' | 'student'>
 
-export function setFinanceInput({ finance, commit }: FinanceActions, key: FinanceInput, value: number) {
+function scenarioPayload({ student }: Pick<FinanceActions, 'student'>, previous: FinanceSlice['finance'], updated: FinanceSlice['finance']) {
+  const before = financeEffects(modelFinance(inputsFor(previous), previous.shocks))
+  const effects = financeEffects(modelFinance(inputsFor(updated), updated.shocks))
+  const delta = <K extends keyof FinanceEffects>(key: K) => effects[key] - before[key]
+  return {
+    effects, before, scenario: { ...updated.shocks }, provenance: 'illustrative',
+    network: { campusCount: effects.campuses, campusDelta: delta('campuses'), workshopDelta: delta('workshops') },
+    resources: {
+      creditSupport: effects.creditSupport, creditSupportDelta: delta('creditSupport'),
+      creditGap: effects.creditGap, volunteerHoursDelta: delta('volunteerHours'),
+      unavailableToolIds: updated.shocks.credits ? ['lovable'] : [],
+    },
+    pathways: {
+      waitlisted: effects.unserved, waitlistDelta: delta('unserved'), continuingBuilderDelta: delta('continuationCapacity'),
+      creditAffectedStudentIds: updated.shocks.credits && student.tools.includes('lovable') ? [student.profile.id] : [],
+    },
+  }
+}
+
+export function setFinanceInput({ finance, commit, student }: FinanceActions, key: FinanceInput, value: number) {
   const next = normalizeInput(key, value)
   if (inputsFor(finance)[key] === next) return
   const updated = { ...finance, assumptions: { ...finance.assumptions, [key]: next } }
-  commit('finance.input.changed', 'finance', { key, value: next, effects: financeEffects(modelFinance(inputsFor(updated), updated.shocks)) }, () => ({ finance: updated }))
+  commit('finance.input.changed', 'finance', { key, value: next, ...scenarioPayload({ student }, finance, updated) }, () => ({ finance: updated }))
 }
 
-export function setFinanceShock({ finance, commit }: FinanceActions, id: ShockId, status: 0 | 1 | 2) {
+export function setFinanceShock({ finance, commit, student }: FinanceActions, id: ShockId, status: 0 | 1 | 2) {
   const previous = finance.shocks[id] ?? 0
   if (status === previous || (status === 2 && previous !== 1)) return
   const updated = { ...finance, shocks: { ...finance.shocks, [id]: status } }
   const action = status === 2 ? 'mitigated' : status === 1 ? 'applied' : 'cleared'
-  commit(`finance.shock.${action}`, 'finance', { id, status, effects: financeEffects(modelFinance(inputsFor(updated), updated.shocks)) }, () => ({ finance: updated }))
+  commit(`finance.shock.${action}`, 'finance', { id, status, ...scenarioPayload({ student }, finance, updated) }, () => ({ finance: updated }))
 }
 
 export function latestFinanceShock(events: readonly AppEvent[]) {

@@ -1,7 +1,7 @@
 export const stages = [
   { label: 'Attendance', definition: 'Checked in at a workshop.', intervention: 'Offer another time or a self-guided build route.' },
   { label: 'First project', definition: 'Made a prototype another person could try.', intervention: 'Reserve build time and hand out a starter template.' },
-  { label: 'Continued building', definition: 'Logged another build session within the follow-up window.', intervention: 'Set a next step before students leave and follow up.' },
+  { label: 'Continued building', definition: 'Logged another build on a later day within thirty days of the first prototype.', intervention: 'Set a next step before students leave and follow up.' },
   { label: 'Validation', definition: 'Recorded feedback from someone the project is meant to help.', intervention: 'Pair each builder with a first tester.' },
   { label: 'Community contribution', definition: 'Left a reusable resource for the next workshop.', intervention: 'Turn a useful project note into a workshop handout.' },
   { label: 'Peer mentorship', definition: 'Held a support session for another builder.', intervention: 'Pair new mentors with experienced facilitators.' },
@@ -22,14 +22,22 @@ export function flowReport(campus: string | null, liveStages: readonly number[])
   })
 }
 
+export function hasFollowUpBuild(events: readonly { source: string; type: string; t: number; payload: unknown }[],
+  studentId: string, projectId: string, prototypeDay: number) {
+  return events.some(({ source, type, t, payload }) =>
+    source === 'student' && type === 'student.build.prototype.saved' && t > prototypeDay && t <= prototypeDay + 30 &&
+    Boolean(payload && typeof payload === 'object' && 'studentId' in payload && payload.studentId === studentId &&
+      'projectId' in payload && payload.projectId === projectId && 'version' in payload && typeof payload.version === 'number' && payload.version > 1))
+}
+
 export const longitudinal = [
-  { metric: '7-day continuation', synthetic: '46 / 80', target: '65%', basis: 'Attendees who logged a build by day seven', count: 46, base: 80 },
-  { metric: '30-day continuation', synthetic: '36 / 80', target: '50%', basis: 'Attendees who logged a build by day thirty', count: 36, base: 80 },
-  { metric: 'Project completion', synthetic: '24 / 58', target: '50%', basis: 'Project starters who shipped a usable version', count: 24, base: 58 },
-  { metric: 'Student confidence', synthetic: '21 / 32', target: '75%', basis: 'Paired survey responses reporting higher confidence', count: 21, base: 32 },
-  { metric: 'Project iteration', synthetic: '13 / 20', target: '70%', basis: 'Validated projects revised after feedback', count: 13, base: 20 },
-  { metric: 'Mentor participation', synthetic: '6 / 12', target: '60%', basis: 'Contributors who held a peer support session', count: 6, base: 12 },
-  { metric: 'Campus renewal', synthetic: '1 / 2', target: '100%', basis: 'Synthetic campus teams that renewed', count: 1, base: 2 },
+  { metric: '7-day continuation', target: .65, basis: 'Attendees who built again during days 1–7 after the workshop', count: 46, base: 80 },
+  { metric: '30-day continuation', target: .5, basis: 'Attendees who built again during days 8–30 after the workshop', count: 36, base: 80 },
+  { metric: 'Project completion', target: .5, basis: 'Project starters who shipped a usable version', count: 24, base: 58 },
+  { metric: 'Student confidence', target: .75, basis: 'Paired survey responses reporting higher confidence', count: 21, base: 32 },
+  { metric: 'Project iteration', target: .7, basis: 'Validated projects revised after feedback', count: 13, base: 20 },
+  { metric: 'Mentor participation', target: .6, basis: 'Contributors who held a peer support session', count: 6, base: 12 },
+  { metric: 'Campus renewal', target: 1, basis: 'Synthetic campus teams that renewed', count: 1, base: 2 },
 ]
 
 export const theory = [
@@ -51,4 +59,13 @@ export function modelMultiplier({ mentors, hours, hoursPerBuilder, kits, hosts }
   const addedCampuses = Math.min(candidateCampuses, Math.floor(Math.max(0, capacity - 4) / 4))
   const builders = Math.min(capacity, (addedCampuses + 1) * 8)
   return { hoursAvailable, capacity, addedCampuses, builders, unusedCapacity: capacity - builders }
+}
+
+export function nextMultiplierBranch(inputs: MultiplierInputs, model = modelMultiplier(inputs)) {
+  const next = model.addedCampuses + 1
+  return {
+    hours: Math.max(0, (next + 1) * 4 * Math.max(1, inputs.hoursPerBuilder) - model.hoursAvailable),
+    kits: Math.max(0, next - inputs.kits),
+    hosts: Math.max(0, next - inputs.hosts),
+  }
 }

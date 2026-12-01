@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { planExpansion } from '../../engine/replication'
 import type { ExpansionBrief, ExpansionPlan } from '../../engine/replication'
 import { useOnRamp } from '../../state/store'
@@ -7,51 +8,82 @@ import { Button } from '../../ui/Button'
 import { diagramPath } from '../../ui/diagram'
 import { Prov } from '../../ui/Prov'
 import { Timetable } from '../../ui/Ticket'
+import { loadExpansionDraft, openCampusWorkshop } from './commands'
 
-function NetworkExtension({ plan, source }: { plan?: ExpansionPlan; source: string }) {
+function NetworkExtension({ plans, sources, joining, selected }: {
+  plans: ExpansionPlan[]; sources: { id: string; name: string }[]; joining?: string; selected?: string
+}) {
   const reduced = useReducedMotion()
-  const title = plan?.sourceName ?? source
+  const joined = plans.find(({ station }) => station.id === joining)
+  let height = 48
+  const groups = sources.map((source) => {
+    const origin = height
+    const branches = plans.filter(({ sourceId }) => sourceId === source.id)
+    height += Math.max(0, branches.length - 1) * 56 + 80
+    return { source, origin, branches }
+  })
   return <div className="replication-map">
-    <p className="mono">Track diagram / Not geographic <Prov kind="illustrative" /></p>
-    <svg viewBox="0 0 600 176" role="img" aria-label={plan ? title + ' connects to ' + plan.station.name : title + ' is ready to connect a new station'}>
-      <path d={diagramPath([[0, 112], [152, 112], [248, 16], [600, 16]])} className="expansion-route-base" />
-      {plan && <motion.path key={plan.station.id} d={diagramPath([[96, 112], [152, 112], [248, 16], [472, 16]])} className="expansion-route-extension"
-        initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: .75, ease: [.2, .8, .2, 1] }} />}
-      <circle cx="96" cy="112" r="12" className="expansion-origin" />
-      <text x="96" y="154">{title}</text>
-      {plan && <motion.g key={plan.station.id} initial={reduced ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: reduced ? 0 : .58, duration: .24 }}>
-        <circle cx="472" cy="16" r="12" className="expansion-target" />
-        <text x="576" y="60" textAnchor="end">{plan.station.name.length > 35 ? plan.station.name.slice(0, 32) + '…' : plan.station.name}</text>
-        <text x="576" y="85" textAnchor="end" className="svg-note">ILLUSTRATIVE STATION</text>
-      </motion.g>}
+    <p className="mono replication-diagram-label">Track diagram / Not geographic <Prov kind="illustrative" /></p>
+    <svg viewBox={`0 0 768 ${height - 45}`} role="img"
+      aria-label={plans.length ? plans.map(({ sourceName, station }) => sourceName + ' connects to ' + station.name).join('; ') : 'No expansion connections yet'}>
+      {groups.map(({ source, origin, branches }) => <g key={'source-' + source.id}>
+        {branches.length === 0 && <path d={`M32 ${origin} H144`} className="expansion-route-base" />}
+        {branches.length > 1 && <path d={`M32 ${origin} V${origin + (branches.length - 1) * 56 - 24}`} className="expansion-route-trunk" />}
+        {branches.map(({ station }, index) => {
+          const y = origin + index * 56
+          const d = diagramPath(index === 0 ? [[32, y], [272, y]] : [[32, y - 24], [56, y], [272, y]])
+          return <motion.path key={'edge-' + station.id} data-expansion-edge={station.id} d={d} className="expansion-route-extension"
+            initial={joining === station.id && !reduced ? { pathLength: 0 } : false}
+            animate={{ pathLength: 1 }} transition={{ duration: .72, ease: [.2, .8, .2, 1] }} />
+        })}
+        <circle cx="32" cy={origin} r="10" className="expansion-origin" />
+        <text x="32" y={origin - 19} className="svg-note">{source.name}</text>
+        {branches.map(({ station }, index) => {
+          const y = origin + index * 56
+          return <g key={'station-' + station.id} className={selected === station.id ? 'expansion-selected' : undefined}>
+            <title>{station.name} · Illustrative station</title>
+            <circle cx="272" cy={y} r="10" className={'expansion-target' + (joining === station.id ? ' expansion-joined' : '')} />
+            <text x="294" y={y + 6}>{station.name.length > 45 ? station.name.slice(0, 42) + '…' : station.name}</text>
+          </g>
+        })}
+      </g>)}
     </svg>
-    {plan ? <p role="status"><strong>{plan.station.name}</strong> is in the shared network. This is an illustrative plan, not a confirmed workshop.</p>
-      : <p>Pick an established campus and name the station it will help start.</p>}
+    <div className="replication-network-notice">
+      <p className="mono">Saved connections <Prov kind="illustrative" /></p>
+      <strong className="mono">{plans.length}</strong>
+      <p role="status">{joined ? <><strong>{joined.station.name}</strong> joined from {joined.sourceName}. Its workshop is not confirmed.</> :
+        plans.length ? 'The branches show saved plans, not confirmed workshops.' : 'Pick an established campus and name the station it will help start.'}</p>
+    </div>
   </div>
 }
 
 export function ReplicationStudio() {
   const campuses = useOnRamp((s) => s.campuses)
   const plans = useOnRamp((s) => s.campusExpansions)
+  const live = useOnRamp((s) => s.campusLive)
   const commit = useOnRamp((s) => s.commit)
-  const [planId, setPlan] = useState(plans.at(-1)?.station.id)
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const [joining, setJoining] = useState<string>()
   const [brief, setBrief] = useState<ExpansionBrief>({ sourceId: 'foothill', target: '', focus: 'Help first-time builders test a campus idea.', attendance: 24 })
   const [error, setError] = useState(false)
-  const plan = plans.find(({ station }) => station.id === planId)
-  const sourceName = campuses.find(({ id }) => id === brief.sourceId)?.name ?? 'Origin campus'
+  const plan = plans.find(({ station }) => station.id === params.get('plan')) ?? plans.at(-1)
+  const sources = campuses.filter(({ status }) => status === 'documented-active')
   function change<K extends keyof ExpansionBrief>(key: K, value: ExpansionBrief[K]) {
     setBrief({ ...brief, [key]: value })
     setError(false)
   }
-  return <section className="campus-content">
+  return <section className="campus-content replication-studio">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Expansion desk / Replication kit</p><h2>Add the next station.</h2><p>Start with a campus that has hosted. Leave the new team a plan they can run.</p></div>
-      {plans.length > 1 && <label className="campus-field">Saved plans<select value={planId} onChange={(e) => setPlan(e.target.value)}>
+      <div><h2>Campus replication</h2><p>Start from a campus that has hosted a workshop.</p></div>
+      {plans.length > 1 && <label className="campus-field">Saved plans<select value={plan?.station.id} onChange={(e) => setParams({ plan: e.target.value }, { replace: true })}>
         {plans.map(({ station }) => <option key={station.id} value={station.id}>{station.name}</option>)}
       </select></label>}
     </header>
-    <div className="campus-split">
+    <div className="campus-panel"><h3 className="campus-plate mono">Network extension</h3>
+      <NetworkExtension plans={plans} sources={sources} joining={joining} selected={plan?.station.id} />
+    </div>
+    <div className="campus-split replication-work">
       <form className="campus-panel campus-form" onSubmit={(e) => {
         e.preventDefault()
         const next = planExpansion(useOnRamp.getState().campuses, brief)
@@ -61,13 +93,14 @@ export function ReplicationStudio() {
             campuses: campuses.some(({ id }) => id === next.station.id) ? campuses.map((campus) => campus.id === next.station.id ? next.station : campus) : [...campuses, next.station],
             campusExpansions: [...campusExpansions, next],
           }))
-        setPlan(next.station.id)
+        setJoining(next.station.id)
+        setParams({ plan: next.station.id }, { replace: true })
         setBrief({ ...brief, target: '' })
       }}>
         <h3 className="campus-plate mono">Expansion brief <Prov kind="illustrative" /></h3>
         <div className="campus-fields">
           <label>Established campus<select value={brief.sourceId} onChange={(e) => change('sourceId', e.target.value)}>
-            {campuses.filter(({ status }) => status === 'documented-active').map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            {sources.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select></label>
           <label>New campus<input required maxLength={64} value={brief.target} onChange={(e) => change('target', e.target.value)} placeholder="Campus name" /></label>
           <label>Expected attendance<input type="number" required min="1" max="120" value={brief.attendance || ''} onChange={(e) => change('attendance', e.target.valueAsNumber)} /></label>
@@ -76,20 +109,33 @@ export function ReplicationStudio() {
           <Button type="submit">Generate plan and add station →</Button>
         </div>
       </form>
-      <div className="campus-panel"><h3 className="campus-plate mono">Network extension</h3><NetworkExtension plan={plan} source={sourceName} /></div>
+      {plan && <div className="campus-panel expansion-plan">
+        <h3 className="campus-plate mono">{plan.station.name} / Expansion plan <Prov kind="illustrative" /></h3>
+        <div className="expansion-plan-actions">
+          <div className="campus-inline">
+            <Button variant="quiet" onClick={() => {
+              if (loadExpansionDraft(plan.station.id)) navigate('/campus?expansion=' + encodeURIComponent(plan.station.id))
+            }}>Edit in Composer</Button>
+            <Button variant="quiet" to={'/campus/kit/expansion/' + plan.station.id}>Export kit</Button>
+            <Button onClick={() => {
+              if (!openCampusWorkshop(plan.station.id, plan.curriculum)) return
+              const session = useOnRamp.getState().campusLive
+              navigate('/campus/live?session=' + encodeURIComponent(session?.id ?? ''))
+            }}>{live && !live.closed ? 'Close saved workshop and run at' : 'Run at'} {plan.station.name}</Button>
+          </div>
+          {live && !live.closed && <p>Running this plan closes {live.program.title} at {campuses.find(({ id }) => id === live.campusId)?.name ?? 'the saved campus'}.</p>}
+        </div>
+        <div className="expansion-plan-body">
+          <Timetable caption={plan.curriculum.title} headings={['Curriculum stop', 'Minutes', 'Activity']}
+            rows={plan.curriculum.modules.map(({ title, minutes, exercise }) => [title, minutes, exercise])} />
+          <dl className="campus-register">
+            <div><dt>Outreach draft</dt><dd>{plan.outreach}</dd></div>
+            <div><dt>Resources to secure</dt><dd>{plan.resources.map(({ amount, label }) => amount + ' ' + label).join(' / ')}</dd></div>
+            <div><dt>Launch timeline</dt><dd><ul>{plan.timeline.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+            <div><dt>Measure after launch</dt><dd><ul>{plan.measurement.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+          </dl>
+        </div>
+      </div>}
     </div>
-    {plan && <div className="campus-panel expansion-plan">
-      <h3 className="campus-plate mono">{plan.station.name} / Expansion plan <Prov kind="illustrative" /></h3>
-      <div className="expansion-plan-body">
-        <Timetable caption={plan.curriculum.title} headings={['Curriculum stop', 'Minutes', 'Activity']}
-          rows={plan.curriculum.modules.map(({ title, minutes, exercise }) => [title, minutes, exercise])} />
-        <dl className="campus-register">
-          <div><dt>Outreach draft</dt><dd>{plan.outreach}</dd></div>
-          <div><dt>Resources to secure</dt><dd>{plan.resources.map(({ amount, label }) => amount + ' ' + label).join(' / ')}</dd></div>
-          <div><dt>Launch timeline</dt><dd><ul>{plan.timeline.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
-          <div><dt>Measure after launch</dt><dd><ul>{plan.measurement.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
-        </dl>
-      </div>
-    </div>}
   </section>
 }

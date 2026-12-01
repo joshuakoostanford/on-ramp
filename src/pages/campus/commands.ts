@@ -1,12 +1,13 @@
 import { assignSuccessor, effectiveCustody, transferNext } from '../../engine/succession'
 import type { Succession } from '../../engine/succession'
+import { withExpansionWorkshop } from '../../engine/replication'
 import type { WorkshopProgram } from '../../engine/workshopComposer'
-import { applyCohortEvent, cohortSnapshot, recordAttendance, syncCampusRecords } from '../../state/slices/campus'
+import { applyCohortEvent, cohortSnapshot, recordAttendance, remainingWorkshopSeconds, syncCampusRecords } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
 
 function syncCampus() {
-  const { campuses, campusHandoffs, clock } = useOnRamp.getState()
-  const next = syncCampusRecords(campuses, campusHandoffs, clock.simDay)
+  const { campuses, campusHandoffs, clock, campusExpansions } = useOnRamp.getState()
+  const next = syncCampusRecords(campuses, campusHandoffs, clock.simDay, campusExpansions)
   if (next !== campuses) useOnRamp.setState({ campuses: next })
 }
 
@@ -29,7 +30,7 @@ function syncCohort(eventStart: number) {
 // The Campus entry is imported by the app shell, so this also runs while another studio is open.
 useOnRamp.subscribe((state, previous) => {
   if (state.clock.simDay !== previous.clock.simDay || state.campusHandoffs !== previous.campusHandoffs ||
-    state.campuses !== previous.campuses) syncCampus()
+    state.campuses !== previous.campuses || state.campusExpansions !== previous.campusExpansions) syncCampus()
   if (state.student !== previous.student || state.events !== previous.events) {
     const appended = previous.events.length > 0 && state.events[previous.events.length - 1] === previous.events.at(-1)
     syncCohort(appended ? previous.events.length : 0)
@@ -73,12 +74,25 @@ export function advanceCampusCalendar(campusId: string, day: number) {
 }
 
 export function openCampusWorkshop(campusId: string, program: WorkshopProgram, id: string = crypto.randomUUID()) {
-  const { campuses, commit } = useOnRamp.getState()
+  const { campuses, campusLive, commit } = useOnRamp.getState()
   const campus = campuses.find((row) => row.id === campusId)
-  if (!campus || !program.modules.length) return false
+  if (!campus || !program.modules.length || campusLive?.id === id) return false
+  if (campusLive && !campusLive.closed) closeCampusWorkshop('replaced')
   const host = campus.custody?.lead ?? undefined
-  commit('campus.live.opened', 'campus', { campusId, title: program.title, sessionId: id, host: host ?? null }, () => ({
+  commit('campus.live.opened', 'campus', { campusId, title: program.title, sessionId: id, host: host ?? null }, (state) => ({
     campusLive: { id, campusId, host, program, index: 0, remaining: program.modules[0].minutes * 60, startedAt: null, closed: false, participants: [] },
+    campusLiveHistory: state.campusLive ? [...state.campusLiveHistory, state.campusLive] : state.campusLiveHistory,
+  }))
+  return true
+}
+
+export function closeCampusWorkshop(reason: 'finished' | 'early' | 'replaced') {
+  const { campusLive, commit } = useOnRamp.getState()
+  if (!campusLive || campusLive.closed) return false
+  const remaining = remainingWorkshopSeconds(campusLive, Date.now())
+  commit('campus.live.closed', 'campus', { campusId: campusLive.campusId, sessionId: campusLive.id ?? null,
+    stop: campusLive.program.modules[campusLive.index].id, reason }, () => ({
+    campusLive: { ...campusLive, closed: true, startedAt: null, remaining },
   }))
   return true
 }
@@ -95,4 +109,21 @@ export function checkInCampusParticipant(name: string, rosterId?: string) {
       () => ({ campusLive: { ...session, participants: result.participants }, cohort: result.cohort }))
   }
   return result.participant.id
+}
+
+export function loadExpansionDraft(campusId: string) {
+  const { campusExpansions, commit } = useOnRamp.getState()
+  const plan = campusExpansions.find(({ station }) => station.id === campusId)
+  if (!plan) return false
+  commit('campus.replication.curriculum.loaded', 'campus', { campusId }, () => ({ campusProgram: plan.curriculum }))
+  return true
+}
+
+export function saveCampusDraft(program: WorkshopProgram, type: string, field: string, campusId: string | null) {
+  useOnRamp.getState().commit(type, 'campus', { field, campusId }, ({ campusExpansions }) => ({
+    campusProgram: program,
+    campusExpansions: campusId ? campusExpansions.map((plan) => plan.station.id === campusId
+      ? { ...plan, curriculum: program, station: withExpansionWorkshop(plan.station, program.brief.objective, plan.sourceName) }
+      : plan) : campusExpansions,
+  }))
 }

@@ -5,7 +5,8 @@ import { composeWorkshop, defaultBrief } from '../../engine/workshopComposer'
 import type { WorkshopProgram } from '../../engine/workshopComposer'
 import { effectiveCustody } from '../../engine/succession'
 import type { Succession } from '../../engine/succession'
-import type { ExpansionPlan } from '../../engine/replication'
+import { withExpansionWorkshop } from '../../engine/replication'
+import type { ExpansionPlan, ExpansionStation } from '../../engine/replication'
 import type { AppEvent } from '../store'
 
 export type LiveParticipant = { id: string; name: string; completed: string[]; project: string; nextStep: string }
@@ -26,11 +27,12 @@ export type CampusSlice = {
   cohort: CohortMember[]
   campusProgram: WorkshopProgram
   campusLive: LiveSession | null
+  campusLiveHistory: LiveSession[]
   campusHandoffs: Record<string, Succession>
   campusExpansions: ExpansionPlan[]
 }
 
-type CampusRecord = typeof seed.campuses[number] & {
+type CampusRecord = ExpansionStation & {
   leaderProvenance?: 'synthetic' | null
   custody?: ReturnType<typeof effectiveCustody>
 }
@@ -42,11 +44,16 @@ export type CohortMember = typeof seed.cohort[number] & {
   checkIn?: { day: number; note: string }
 }
 
-export function syncCampusRecords(campuses: CampusRecord[], handoffs: CampusSlice['campusHandoffs'], day: number) {
+export function syncCampusRecords(campuses: CampusRecord[], handoffs: CampusSlice['campusHandoffs'], day: number, plans: ExpansionPlan[] = []) {
   let changed = false
   const next = campuses.map((campus) => {
     const handoff = handoffs[campus.id]
-    if (!handoff) return campus
+    if (!handoff) {
+      const plan = plans.find(({ station }) => station.id === campus.id)
+      const updated = plan ? withExpansionWorkshop(campus, plan.curriculum.brief.objective, plan.sourceName) : campus
+      changed ||= updated !== campus
+      return updated
+    }
     const custody = effectiveCustody(handoff, day)
     const current = {
       leader: custody.lead?.name ?? null,
@@ -86,6 +93,7 @@ export const createCampusSlice = (): CampusSlice => {
     cohort: structuredClone(seed.cohort),
     campusProgram: composeWorkshop(defaultBrief),
     campusLive: null,
+    campusLiveHistory: [],
     campusHandoffs,
     campusExpansions: [],
   }
@@ -194,4 +202,13 @@ export function recordAttendance(cohort: CohortMember[], session: LiveSession, n
     cohort: saveMember(cohort, { ...member, id, campusId: session.campusId, name: participant.name,
       stage: laterStage(member?.stage ?? 'registered', 'attended'), provenance: 'synthetic', attendance: updated }),
   }
+}
+
+export function remainingWorkshopSeconds(session: LiveSession, now: number) {
+  if (session.startedAt === null) return session.remaining
+  return Math.max(0, session.remaining - Math.floor(Math.max(0, now - session.startedAt) / 1000))
+}
+
+export function workshopForCampus(campusId: string, draft: WorkshopProgram, plans: ExpansionPlan[]) {
+  return plans.find(({ station }) => station.id === campusId)?.curriculum ?? draft
 }

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { clockDisplay } from '../../engine/workshopComposer'
 import type { LiveParticipant, LiveSession } from '../../state/slices/campus'
-import { rosterMatches } from '../../state/slices/campus'
+import { remainingWorkshopSeconds, rosterMatches, workshopForCampus } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { FlapBoard } from '../../ui/FlapBoard'
 import { Prov } from '../../ui/Prov'
 import { SignBand } from '../../ui/SignBand'
 import { Timetable } from '../../ui/Ticket'
-import { checkInCampusParticipant, openCampusWorkshop } from './commands'
+import { checkInCampusParticipant, closeCampusWorkshop, openCampusWorkshop } from './commands'
 
 function DemoQR() {
   const configured = import.meta.env.VITE_DEMO_URL as string | undefined
@@ -28,19 +28,29 @@ function DemoQR() {
   </div> : <p className="live-offline">Use local sign-in. No connection is needed.</p>
 }
 
+function Showcase({ participants, live = false }: { participants: LiveParticipant[]; live?: boolean }) {
+  const projects = participants.filter(({ project, nextStep }) => project || (live && nextStep))
+  return <section className="live-showcase" aria-label="Project showcase">
+    <h3 className="mono">Project showcase <Prov kind="synthetic" /></h3>
+    {projects.length ? <dl>{projects.map(({ id, name, project, nextStep }) =>
+      <div key={id}><dt>{name}</dt>{project && <dd>{project}</dd>}{live && nextStep && <dd>Next: {nextStep}</dd>}</div>)}</dl> :
+      <p>No participant projects have been shared.</p>}
+  </section>
+}
+
 function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [now, setNow] = useState(Date.now)
   const [name, setName] = useState('')
   const [choosing, setChoosing] = useState(false)
   const [person, setPerson] = useState(session.participants[0]?.id ?? '')
-  const campusName = useOnRamp((s) => s.campuses.find(({ id }) => id === session.campusId)?.name)
+  const campus = useOnRamp((s) => s.campuses.find(({ id }) => id === session.campusId))
   const cohort = useOnRamp((s) => s.cohort)
   const commit = useOnRamp((s) => s.commit)
   const module = session.program.modules[session.index]
   const active = session.participants.find(({ id }) => id === person)
   const matches = name.trim() ? rosterMatches(cohort, session.campusId, name) : []
-  const remaining = session.startedAt === null ? session.remaining : Math.max(0, session.remaining - Math.floor(Math.max(0, now - session.startedAt) / 1000))
+  const remaining = remainingWorkshopSeconds(session, now)
   useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close() }, [])
   useEffect(() => {
     if (session.startedAt === null || remaining === 0) return
@@ -49,7 +59,7 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
   }, [session.startedAt, remaining === 0])
 
   function change(type: string, update: Partial<LiveSession>, participantId?: string) {
-    commit(type, 'campus', { campusId: session.campusId, stop: module.id, participantId: participantId ?? null },
+    commit(type, 'campus', { campusId: session.campusId, sessionId: session.id ?? null, stop: module.id, participantId: participantId ?? null },
       () => ({ campusLive: { ...session, ...update } }))
   }
 
@@ -64,9 +74,9 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
   function updateLearner(field: 'project' | 'nextStep' | 'completed', value: string | string[]) {
     if (!active) return
     if (field === 'project' && typeof value === 'string' && value !== active.project) {
-      commit('campus.live.project.showcased', 'campus', { campusId: session.campusId, participantId: active.id, visible: Boolean(value) }, ({ cohort }) => ({
+      commit('campus.live.project.showcased', 'campus', { campusId: session.campusId, sessionId: session.id ?? null, participantId: active.id, visible: Boolean(value) }, ({ cohort }) => ({
         campusLive: { ...session, participants: session.participants.map((p) => p.id === active.id ? { ...p, project: value } : p) },
-        cohort: value ? cohort.map((p) => p.id === active.id && p.stage === 'attended' ? { ...p, stage: 'first-project' } : p) : cohort,
+        cohort: value ? cohort.map((p) => p.id === active.id && p.campusId === session.campusId && p.stage === 'attended' ? { ...p, stage: 'first-project' } : p) : cohort,
       }))
       return
     }
@@ -76,27 +86,43 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
     }
   }
 
-  return <dialog className="campus-live" aria-label="Live workshop" ref={dialog} onCancel={(e) => { e.preventDefault(); exit() }}>
-    <SignBand code="C" title="Live workshop" subtitle={campusName} actions={<Button variant="quiet" onClick={exit}>Leave screen / Esc</Button>} />
-    <div className="live-body">
+  const steps = session.participants.filter(({ nextStep }) => nextStep)
+  return <dialog className="campus-live" aria-label={session.closed ? 'Workshop recap' : 'Live workshop'} ref={dialog} onCancel={(e) => { e.preventDefault(); exit() }}>
+    <SignBand code="C" title={session.program.title} subtitle={(campus?.name ?? 'Host campus not set') + (session.closed ? ' / Workshop complete' : ' / Live workshop')}
+      actions={<Button variant="quiet" onClick={exit}>Leave screen / Esc</Button>} />
+    {session.closed ? <div className="live-body live-body--closed">
+      <p className="live-record">Session closed{session.host && <> · Facilitator: {session.host.name} <Prov kind={session.host.provenance} /></>}
+        {campus?.status === 'illustrative-new' && <> · Host plan <Prov kind="illustrative" /></>}</p>
+      <Showcase participants={session.participants} />
+      <section className="live-next" aria-label="Follow-up and next steps">
+        <h3 className="mono">Follow-up plan <Prov kind="illustrative" /></h3>
+        <p>{session.program.followUp}</p>
+        <h3 className="mono">Participant next steps <Prov kind="synthetic" /></h3>
+        {steps.length ? <dl>{steps.map(({ id, name, nextStep }) => <div key={id}><dt>{name}</dt><dd>{nextStep}</dd></div>)}</dl> :
+          <p>No next steps have been recorded.</p>}
+      </section>
+    </div> : <div className="live-body">
       <div className="live-board">
-        <p className="mono"><span className="live-dot" /> {session.closed ? 'Session closed' : 'On the floor'} <Prov kind="illustrative" /></p>
-        {session.host && <p>Facilitator: {session.host.name} <Prov kind={session.host.provenance} /></p>}
-        <h2><FlapBoard text={session.closed ? 'Workshop complete' : module.title} /></h2>
+        <p className="mono"><span className="live-dot" /> On the floor <Prov kind="illustrative" />
+          {session.host && <> · Facilitator: {session.host.name} <Prov kind={session.host.provenance} /></>}</p>
+        <h2><FlapBoard text={module.title} /></h2>
         <div className="live-timer"><strong className="mono" aria-label={remaining + ' seconds remaining'}>{clockDisplay(remaining)}</strong>
-          {!session.closed && <Button variant="quiet" disabled={!remaining} onClick={() => {
+          <Button variant="quiet" disabled={!remaining} onClick={() => {
             const instant = Date.now()
             setNow(instant)
             change(session.startedAt === null ? 'campus.live.timer.started' : 'campus.live.timer.paused',
               session.startedAt === null ? { startedAt: instant } : { startedAt: null, remaining })
-          }}>{session.startedAt === null || remaining === 0 ? 'Start timer' : 'Pause timer'}</Button>}
+          }}>{session.startedAt === null || remaining === 0 ? 'Start timer' : 'Pause timer'}</Button>
         </div>
-        <p>{session.closed ? session.program.followUp : module.exercise}</p>
-        {!session.closed && <Button onClick={() => {
-          const next = session.program.modules[session.index + 1]
-          if (next) change('campus.live.agenda.advanced', { index: session.index + 1, remaining: next.minutes * 60, startedAt: null })
-          else change('campus.live.closed', { closed: true, startedAt: null, remaining })
-        }}>{session.index + 1 === session.program.modules.length ? 'Close workshop' : 'Next exercise →'}</Button>}
+        <p className="live-exercise">{module.exercise}</p>
+        <div className="campus-inline">
+          <Button onClick={() => {
+            const next = session.program.modules[session.index + 1]
+            if (next) change('campus.live.agenda.advanced', { index: session.index + 1, remaining: next.minutes * 60, startedAt: null })
+            else closeCampusWorkshop('finished')
+          }}>{session.index + 1 === session.program.modules.length ? 'Close workshop' : 'Next exercise →'}</Button>
+          {session.index + 1 < session.program.modules.length && <Button variant="quiet" onClick={() => closeCampusWorkshop('early')}>End workshop early</Button>}
+        </div>
       </div>
       <aside className="live-agenda">
         <h3 className="mono">Agenda <Prov kind="illustrative" /></h3>
@@ -107,9 +133,9 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
         <DemoQR />
       </aside>
       <section className="live-participants">
-        <h3 className="mono">Local sign-in / {session.participants.length} participants <Prov kind="synthetic" /></h3>
+        <h3 className="mono">Local sign-in / {session.participants.length} {session.participants.length === 1 ? 'participant' : 'participants'} <Prov kind="synthetic" /></h3>
         <p>Entries stay in this browser. Other devices cannot join this room.</p>
-        {!session.closed && <form className="campus-fields" onSubmit={(e) => {
+        <form className="live-signin" onSubmit={(e) => {
           e.preventDefault()
           if (matches.length) setChoosing(true)
           else join()
@@ -126,12 +152,12 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
             </Button>)}
             <Button variant="quiet" onClick={() => join()}>A different person named {name.trim()}</Button>
           </div>}
-        </form>}
+        </form>
         {session.participants.length > 0 && <label className="live-picker">Participant progress
           <select value={person} onChange={(e) => setPerson(e.target.value)}>{session.participants.map((p) =>
             <option value={p.id} key={p.id}>{p.name} / {p.completed.length} completed</option>)}</select>
         </label>}
-        {active && !session.closed && <div className="campus-fields" key={active.id}>
+        {active && <div className="campus-fields" key={active.id}>
           <Button variant="quiet" disabled={active.completed.includes(module.id)}
             onClick={() => updateLearner('completed', [...active.completed, module.id])}>
             {active.completed.includes(module.id) ? 'Exercise complete' : 'Mark exercise complete'}
@@ -140,47 +166,63 @@ function LiveRoom({ session, exit }: { session: LiveSession; exit: () => void })
           <label>Next step<input defaultValue={active.nextStep} onBlur={(e) => updateLearner('nextStep', e.target.value.trim())} /></label>
         </div>}
       </section>
-      <section className="live-showcase">
-        <h3 className="mono">Project showcase <Prov kind="synthetic" /></h3>
-        {session.participants.some((p) => p.project || p.nextStep) ? <dl>{session.participants.filter((p) => p.project || p.nextStep).map((p) =>
-          <div key={p.id}><dt>{p.name}{p.project && ' / ' + p.project}</dt><dd>{p.nextStep && 'Next: ' + p.nextStep}</dd></div>)}</dl>
-          : <p>Projects and next steps appear here when participants share them.</p>}
-      </section>
-    </div>
+      <Showcase participants={session.participants} live />
+    </div>}
   </dialog>
+}
+
+function WorkshopSchedule({ program }: { program: LiveSession['program'] }) {
+  return <Timetable caption="Agenda in order" headings={['Stop', 'Minutes']}
+    rows={program.modules.map(({ title, minutes }) => [title, minutes])} />
 }
 
 export function Live() {
   const session = useOnRamp((s) => s.campusLive)
-  const program = useOnRamp((s) => s.campusProgram)
+  const draft = useOnRamp((s) => s.campusProgram)
+  const plans = useOnRamp((s) => s.campusExpansions)
   const campuses = useOnRamp((s) => s.campuses)
-  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [campusId, setCampus] = useState(session?.campusId ?? 'foothill')
   const [open, setOpen] = useState(false)
-  return <section className="campus-content">
+  const program = workshopForCampus(campusId, draft, plans)
+  const savedCampus = campuses.find(({ id }) => id === session?.campusId)?.name ?? 'Unknown campus'
+  const newCampus = campuses.find(({ id }) => id === campusId)?.name ?? 'Unknown campus'
+  function exit() {
+    setOpen(false)
+    if (params.has('session')) setParams({}, { replace: true })
+  }
+  return <section className="campus-content live-setup">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Event desk / Live workshop</p><h2>Put the agenda on screen.</h2><p>Run exercises, keep time and give each participant a next step.</p></div>
+      <div><h2>Workshop setup</h2><p>Sign-in stays in this browser. It does not sync between devices.</p></div>
     </header>
-    <div className="campus-split">
-      <form className="campus-panel campus-form" onSubmit={(e) => {
+    <div className="campus-split live-setup-panels">
+      <section className="campus-panel live-preview" aria-labelledby="saved-workshop">
+        <h3 id="saved-workshop" className="campus-plate mono">Saved workshop <Prov kind="illustrative" /></h3>
+        <div className="campus-fields">{session ? <>
+          <p className="mono">{savedCampus} / {session.closed ? 'Closed' : 'Open'}</p>
+          <strong className="campus-subtitle">{session.program.title}</strong>
+          {session.program.brief.objective.replace(/[.!?]+$/, '') !== session.program.title && <p>{session.program.brief.objective}</p>}
+          <Button onClick={() => setOpen(true)}>{session.closed ? 'Review' : 'Resume'} {session.program.title} at {savedCampus}</Button>
+          <WorkshopSchedule program={session.program} />
+        </> : <p>No saved workshop in this browser.</p>}</div>
+      </section>
+      <form className="campus-panel campus-form live-preview" aria-labelledby="new-workshop" onSubmit={(e) => {
         e.preventDefault()
         if (openCampusWorkshop(campusId, program)) setOpen(true)
       }}>
-        <h3 className="campus-plate mono">Host station</h3>
-        <div className="campus-fields"><label>Campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
+        <h3 id="new-workshop" className="campus-plate mono">New workshop <Prov kind="illustrative" /></h3>
+        <div className="campus-fields"><label>Host campus<select value={campusId} onChange={(e) => setCampus(e.target.value)}>
           {campuses.map((campus) => <option value={campus.id} key={campus.id}>{campus.name}</option>)}
         </select></label>
-          {session ? <Button onClick={() => setOpen(true)}>{session.closed ? 'Review last workshop' : 'Reopen workshop'} →</Button> : <Button type="submit">Open live workshop →</Button>}
-          {session?.closed && <Button variant="quiet" type="submit">Start a new workshop</Button>}
+          <strong className="campus-subtitle">{program.title}</strong>
+          {program.brief.objective.replace(/[.!?]+$/, '') !== program.title && <p>{program.brief.objective}</p>}
+          <p className="mono">{plans.some(({ station }) => station.id === campusId) ? 'Curriculum from the saved expansion plan' : 'Curriculum from Workshop Composer'}</p>
+          {session && !session.closed && <p>Starting here closes {session.program.title} at {savedCampus}. Its participant work stays in this browser’s state export.</p>}
+          <Button type="submit">{session && !session.closed ? 'Close saved workshop and start' : 'Start workshop'} at {newCampus}</Button>
+          <WorkshopSchedule program={program} />
         </div>
       </form>
-      <aside className="campus-panel live-preview"><h3 className="campus-plate mono">Board preview <Prov kind="illustrative" /></h3><div className="campus-fields">
-        <strong className="campus-subtitle">{program.title}</strong><p>{program.brief.objective}</p>
-        <Timetable caption="Agenda in order" headings={['Stop', 'Minutes']}
-          rows={program.modules.map(({ title, minutes }) => [title, minutes])} />
-        <p>Use the same browser for local sign-in. The board does not sync between devices.</p>
-      </div></aside>
     </div>
-    {open && session && <LiveRoom session={session} exit={() => { setOpen(false); if (session.closed) navigate('/campus/cohort') }} />}
+    {session && (open || Boolean(session.id && session.id === params.get('session'))) && <LiveRoom key={session.id} session={session} exit={exit} />}
   </section>
 }

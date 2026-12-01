@@ -1,0 +1,27 @@
+.build-split{grid-template-columns:minmax(290px, .8fr) minmax(0, 1.62fr);gap:clamp(.85rem,1.8vw,1.7rem)}
+.build-workspace .studio-heading{margin-bottom:.9rem}
+.build-tabs{margin-bottom:.8rem}
+.build-design-fields{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.build-design-fields select{padding-inline:.48rem}
+.build-preview{background:var(--forest);border:1px solid #334e3a;color:var(--cream);min-width:0}
+.build-preview-head{background:var(--ink);border-top:4px solid var(--sage);min-height:3.65rem;padding:.45rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.build-preview-head h3{font-size:1.18rem;line-height:1.1;overflow-wrap:anywhere}
+.build-preview-head .mono{color:#aac6a7}
+.build-preview-head .ui-button{--surface:var(--ink);--content:var(--cream);min-height:2.15rem;white-space:nowrap}
+.build-viewport{min-height:570px}
+.build-viewport iframe{height:clamp(560px,65vh,780px);width:100%;display:block;border:0;background:var(--cream)}
+.draft-signal{display:grid;gap:1.05rem;padding:1.7rem clamp(1rem,3vw,2.8rem) .95rem;background:#122c1d}
+.draft-signal-caption{display:flex;align-items:center;gap:.55rem;color:#c6d7bd}
+.draft-signal blockquote{font-weight:755;font-size:clamp(1.7rem,3.1vw,4rem);letter-spacing:-.055em;line-height:1.03;max-width:24ch;margin:0}
+.draft-signal svg{width:100%;max-height:244px}
+.draft-signal-rule{stroke:#35503e;fill:none}
+.draft-signal-track{stroke:var(--sage);stroke-width:10;fill:none;stroke-linecap:round}
+.draft-signal circle{fill:#132b1e;stroke:var(--sage);stroke-width:3}
+.draft-signal .draft-signal-live{fill:var(--signal);stroke:var(--ink)}
+.draft-signal text{fill:var(--cream);font:750 17px var(--display)}
+.build-form .build-listings{font-family:var(--mono);font-size:.81rem;line-height:1.55}
+.build-carry{padding:.6rem .75rem .52rem;border-left:3px solid var(--sage);background:var(--desk-paper);line-height:1.32}
+.build-carry .mono{color:var(--green);font-weight:750}
+.build-carry p{margin-top:.22rem}
+.build-checklist{border:0;border-block:1px solid var(--desk-rule);padding:.68rem 0;display:grid;gap:.42rem;min-width:0}
+.build-checklist legend{font-weight:750}

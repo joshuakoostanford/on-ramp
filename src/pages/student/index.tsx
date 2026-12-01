@@ -8,17 +8,22 @@ import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
 import { Radar } from './Radar'
 import { Momentum } from './Momentum'
+import { Build } from './build'
+import { Tools } from './tools'
+import { Validate } from './validate'
+import { Portfolio } from './portfolio'
+import { Forward } from './forward'
 import './student.css'
 
 const stations = [
   { path: '', label: 'Route' },
   { path: 'radar', label: 'Radar' },
-  { path: 'build', label: 'Build', description: 'Develop your idea and make a first version.' },
-  { path: 'tools', label: 'Tools', description: 'Find a tool that works for your next stop.' },
+  { path: 'build', label: 'Build' },
+  { path: 'tools', label: 'Tools' },
   { path: 'momentum', label: 'Momentum' },
-  { path: 'validate', label: 'Validate', description: 'Ask someone to try what you made.' },
-  { path: 'portfolio', label: 'Portfolio', description: 'Show what you made and what you learned.' },
-  { path: 'give', label: 'Give Forward', description: 'Leave something useful for the next student.' },
+  { path: 'validate', label: 'Validate' },
+  { path: 'portfolio', label: 'Portfolio' },
+  { path: 'give', label: 'Give Forward' },
 ]
 
 export default function StudentStudio() {
@@ -40,9 +45,11 @@ export default function StudentStudio() {
       <Route path="start" element={<Onboarding />} />
       <Route path="radar" element={<Radar />} />
       <Route path="momentum" element={<Momentum />} />
-      {stations.filter(({ description }) => description).map(({ path, label, description }) => (
-        <Route path={path} key={path} element={<RouteShell nested title={label} label="Student Studio" description={description!} />} />
-      ))}
+      <Route path="build" element={<Build />} />
+      <Route path="tools" element={<Tools />} />
+      <Route path="validate" element={<Validate />} />
+      <Route path="portfolio" element={<Portfolio />} />
+      <Route path="give" element={<Forward />} />
       <Route path="*" element={<RouteShell nested title="Stop not found" label="Student Studio" description="Choose a stop on the Student line." />} />
     </Routes>
   </main>

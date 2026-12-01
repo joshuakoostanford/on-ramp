@@ -19,8 +19,8 @@ export const shockOptions = [
   { id: 'leader', label: 'Campus lead graduates', recovery: 'Use a shared handover', loss: 'Until a new lead is prepared, the campus line loses booking capacity.', tradeoff: 'Restore most bookings through a shared lead. Pay for a staff handover.' },
   { id: 'credits', label: 'AI credits disappear', recovery: 'Use paper and free tools', loss: 'Credit-backed builds lose their tool allocation. Cash does not change.', tradeoff: 'Keep a no-credit build route, with fewer students expected to continue than with full credits.' },
   { id: 'volunteers', label: 'Volunteer hours drop', recovery: 'Pay for facilitation', loss: 'Fewer facilitators are available to run booked sessions.', tradeoff: 'Buy back some delivery hours. These come out of the cash budget.' },
-  { id: 'demand', label: 'Student demand spikes', recovery: 'Open more seats', loss: 'More students ask for a place. The schedule does not change on its own.', tradeoff: 'Batch larger workshops. Extra supplies cost cash, and mentoring stays capped.' },
-  { id: 'expansion', label: 'Network expands', recovery: 'Phase the rollout', loss: 'New campuses add bookings, staffing and infrastructure needs.', tradeoff: 'Open one new campus first. Delay the other campuses to stay below the network cost tier where possible.' },
+  { id: 'demand', label: 'Student demand spikes', recovery: 'Open more seats', loss: 'More students ask for a place. The schedule does not change on its own.', tradeoff: 'Batch larger workshops. More seats need more supplies and credits, and mentoring stays capped.' },
+  { id: 'expansion', label: 'Network expands', recovery: 'Phase the rollout', loss: 'New campuses add bookings, staffing and infrastructure needs.', tradeoff: 'Open one new campus first. The deferred campuses stay on the waitlist.' },
 ] as const
 export type ShockId = typeof shockOptions[number]['id']
 export type ShockState = Partial<Record<ShockId, number>>
@@ -30,6 +30,7 @@ export function modelFinance(inputs: FinanceInputs, shocks: ShockState = {}) {
   const recovered = (id: ShockId) => (shocks[id] ?? 0) === 2
   const newCampuses = active('expansion') ? (recovered('expansion') ? 1 : 3) : 0
   const campuses = 2 + newCampuses
+  const requestedWorkshops = inputs.workshops + (active('expansion') ? 24 : 0)
   const planned = Math.floor((inputs.workshops + newCampuses * 8) * (recovered('sponsor') ? .75 : 1))
   const tier = planned > 48 || campuses >= 5 ? 2 : planned > 24 || campuses > 2 ? 1 : 0
   const infrastructure = [0, 900, 2400][tier]
@@ -40,14 +41,14 @@ export function modelFinance(inputs: FinanceInputs, shocks: ShockState = {}) {
   const hostLimit = active('leader') ? Math.floor(planned * (recovered('leader') ? .9 : .5)) : planned
   const workshopCapacity = Math.floor((volunteerHours + paidHours) / 6)
   const workshops = Math.min(planned, hostLimit, workshopCapacity)
-  const demand = Math.ceil(planned * inputs.attendance * (active('demand') ? 1.5 : 1))
+  const demand = Math.ceil(requestedWorkshops * inputs.attendance * (active('demand') ? 1.5 : 1))
   const seats = inputs.attendance + (recovered('demand') ? Math.ceil(inputs.attendance * .25) : 0)
   const attendees = Math.min(demand, workshops * seats)
 
   const cashLines = [inputs.grants, active('sponsor') ? 0 : inputs.corporate, inputs.individual]
   const cashSupport = cashLines.reduce((sum, line) => sum + line, 0)
   const inKindSupport = active('credits') ? 0 : inputs.credits
-  const suppliesPerWorkshop = baseline.suppliesPerWorkshop + (seats - inputs.attendance) * 4
+  const suppliesPerWorkshop = baseline.suppliesPerWorkshop + Math.max(0, seats - baseline.slotsPerWorkshop) * 4
   const travelPerWorkshop = baseline.travelPerWorkshop
   const perWorkshop = suppliesPerWorkshop + travelPerWorkshop
   const deliveryCost = workshops * perWorkshop
@@ -67,6 +68,7 @@ export function modelFinance(inputs: FinanceInputs, shocks: ShockState = {}) {
     attendees, waitlisted: demand - attendees, mentorCapacity, potentialBuilders, builders,
     cashLines, cashSupport, inKindSupport, creditsUsed, creditNeed, creditGap: creditNeed - creditsUsed,
     cashExpenses, fixedCost, deliveryCost, suppliesPerWorkshop, travelPerWorkshop, perWorkshop, totalExpenses: cashExpenses + creditsUsed,
+    cashCovered: surplus >= 0,
     totalSupport: cashSupport + inKindSupport, surplus, fundingGap: Math.max(0, -surplus),
     hhi: cashSupport ? cashLines.reduce((sum, line) => sum + (line / cashSupport) ** 2, 0) * 10000 : null,
     costPerAttendee: attendees ? cashExpenses / attendees : null,
@@ -80,5 +82,7 @@ export function financeEffects(model: ReturnType<typeof modelFinance>) {
   return {
     campuses: model.campuses, workshops: model.workshops, unserved: model.waitlisted, continuationCapacity: model.builders,
     cashBalance: model.surplus, creditGap: model.creditGap, mentorHours: model.mentorCapacity,
+    requested: model.demand, seatsFilled: model.attendees, creditSupport: model.inKindSupport,
+    volunteerHours: model.volunteerHours, workshopCapacity: model.workshopCapacity, fundingGap: model.fundingGap,
   }
 }

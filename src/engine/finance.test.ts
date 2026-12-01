@@ -42,6 +42,7 @@ describe('annual financial model', () => {
   it('reduces corporate cash and supplies fewer sessions as a mitigation', () => {
     expect(modelFinance(defaults, { sponsor: 1 })).toMatchObject({ cashSupport: 10000, surplus: 1560 })
     expect(modelFinance(defaults, { sponsor: 2 })).toMatchObject({ planned: 18, attendees: 450, surplus: 2820 })
+    expect(modelFinance(defaults, { sponsor: 2, demand: 1 })).toMatchObject({ demand: 900, attendees: 450, waitlisted: 450 })
   })
 
   it('caps leader-dependent delivery and charges for a handover', () => {
@@ -62,11 +63,20 @@ describe('annual financial model', () => {
   it('turns excess demand into a waitlist and charges for larger sessions', () => {
     expect(modelFinance(defaults, { demand: 1 })).toMatchObject({ demand: 900, waitlisted: 300 })
     expect(modelFinance(defaults, { demand: 2 })).toMatchObject({ attendees: 768, waitlisted: 132, perWorkshop: 238 })
+    expect(modelFinance(defaults, { demand: 2 })).toMatchObject({ cashExpenses: 9112, creditGap: 3360, builders: 180 })
+    expect(modelFinance({ ...defaults, attendance: 32 }).cashExpenses).toBe(modelFinance(defaults, { demand: 2 }).cashExpenses)
   })
 
   it('adds capacity costs during expansion, including when shocks are stacked', () => {
     expect(modelFinance(defaults, { expansion: 1, volunteers: 1 })).toMatchObject({ campuses: 5, planned: 48, workshops: 32, infrastructure: 2400 })
     expect(modelFinance(defaults, { expansion: 2 })).toMatchObject({ campuses: 3, planned: 32, infrastructure: 900 })
+    expect(modelFinance(defaults, { expansion: 2 })).toMatchObject({ demand: 1200, waitlisted: 400 })
+  })
+
+  it('flags operating capacity as unfunded when there is no cash support', () => {
+    expect(modelFinance({ ...defaults, grants: 0, corporate: 0, individual: 0 })).toMatchObject({
+      workshops: 24, attendees: 600, cashCovered: false, fundingGap: 8440,
+    })
   })
 })
 
@@ -85,6 +95,30 @@ describe('shared finance events', () => {
       setFinanceInput(useOnRamp.getState(), 'grants', 0)
       expect(latestFinanceShock(useOnRamp.getState().events)?.type).toBe('finance.shock.cleared')
       expect(latestFinanceEffects(useOnRamp.getState().events)).toMatchObject({ workshops: 24, cashBalance: -1440 })
+    } finally {
+      useOnRamp.getState().resetDemo()
+    }
+  })
+
+  it('publishes incremental effects and keeps synthetic and historical records unchanged', () => {
+    useOnRamp.getState().resetDemo()
+    const { student, campuses, cohort } = useOnRamp.getState()
+    try {
+      setFinanceShock(useOnRamp.getState(), 'expansion', 1)
+      expect(latestFinanceShock(useOnRamp.getState().events)?.payload).toMatchObject({
+        network: { campusCount: 5, campusDelta: 3 }, effects: { cashBalance: -3640 },
+      })
+      setFinanceShock(useOnRamp.getState(), 'expansion', 0)
+      setFinanceShock(useOnRamp.getState(), 'demand', 1)
+      expect(latestFinanceShock(useOnRamp.getState().events)?.payload).toMatchObject({
+        pathways: { waitlisted: 300, waitlistDelta: 300, continuingBuilderDelta: 0 },
+      })
+      setFinanceShock(useOnRamp.getState(), 'credits', 1)
+      expect(latestFinanceShock(useOnRamp.getState().events)?.payload).toMatchObject({
+        resources: { creditSupportDelta: -12000, unavailableToolIds: ['lovable'] },
+        pathways: { creditAffectedStudentIds: ['maya'], continuingBuilderDelta: -90 },
+      })
+      expect(useOnRamp.getState()).toMatchObject({ student, campuses, cohort })
     } finally {
       useOnRamp.getState().resetDemo()
     }

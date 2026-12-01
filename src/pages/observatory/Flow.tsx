@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
-import { flowReport, stages } from '../../engine/impact'
-import { latestFinanceEffects } from '../../state/slices/finance'
-import { selectCampus } from '../../state/slices/observatory'
+import { financeEffects, modelFinance } from '../../engine/finance'
+import { flowReport, hasFollowUpBuild, stages } from '../../engine/impact'
+import { inputsFor } from '../../state/slices/finance'
+import { inspectFlowStage, selectCampus } from '../../state/slices/observatory'
 import { useOnRamp } from '../../state/store'
 import { diagramPath } from '../../ui/diagram'
 import { Prov } from '../../ui/Prov'
@@ -16,13 +16,15 @@ const STEM = 40
 const branch = (x: number) => diagramPath([[x - 128, STEM], [x - 104, STEM], [x - 56, 88], [x - 12, 88]], 10)
 
 export function Flow() {
-  const [selected, setSelected] = useState(2)
+  const selected = useOnRamp((state) => state.observatory.flowStage ?? 2)
   const campus = useOnRamp((state) => state.observatory.selectedCampus)
   const campuses = useOnRamp((state) => state.campuses)
   const cohort = useOnRamp((state) => state.cohort)
   const learner = useOnRamp((state) => state.student)
-  const effects = useOnRamp((state) => latestFinanceEffects(state.events))
-  const emit = useOnRamp((state) => state.emit)
+  const finance = useOnRamp((state) => state.finance)
+  const events = useOnRamp((state) => state.events)
+  const effects = Object.values(finance.shocks).some((status) => status > 0)
+    ? financeEffects(modelFinance(inputsFor(finance), finance.shocks)) : null
   const reduced = useReducedMotion()
   const liveStages = cohort.filter((row) => campus === null || campus === row.campusId).map((row) => {
     const original = stageOrder.indexOf(row.stage) - 1
@@ -30,7 +32,7 @@ export function Flow() {
     const completed = learner.routeProgress.completed
     let latest = original
     if (completed.Prototype) latest = Math.max(1, latest)
-    if (completed.Prototype && learner.checkIns.some(({ checkpoint }) => checkpoint >= 7)) latest = Math.max(2, latest)
+    if (completed.Prototype && hasFollowUpBuild(events, row.id, learner.project.id, completed.Prototype.day)) latest = Math.max(2, latest)
     if (completed.Validate && latest >= 2) latest = Math.max(3, latest)
     if (completed.Give && latest >= 3) latest = Math.max(4, latest)
     if (learner.mentorStatus === 'mentoring' && latest >= 4) latest = 5
@@ -39,11 +41,6 @@ export function Flow() {
   const flow = flowReport(campus, liveStages)
   const here = flow[selected]
   const base = flow[0].count || 1
-  const pick = (i: number) => {
-    if (i === selected) return
-    setSelected(i)
-    emit('observatory.stage.inspected', 'observatory', { stage: stages[i].label, campusId: campus })
-  }
   return <section className="obs-content">
     <Intro index="Impact flow / workshop to mentorship" title="After the workshop">
       <p>Attendance is the first stop. Follow a synthetic cohort to see who builds again and where support could help.</p>
@@ -54,6 +51,11 @@ export function Flow() {
       </select></label>
       <span className="obs-strip-key mono">Line weight = participation <Prov kind="synthetic" /></span>
     </div>
+    {effects && <aside className="obs-forecast">
+      <p className="mono">Financial Lab / network-wide scenario</p>
+      <p><FigureValue value={effects.unserved} kind="illustrative" /> waitlisted · <FigureValue value={effects.continuationCapacity} kind="illustrative" /> continuing builders</p>
+      <p>The operating scenario does not change the cohort below.</p>
+    </aside>}
     <figure className="obs-flow" aria-label="Synthetic cohort participation at successive stages">
       <div className="obs-flow-chart">
         <svg viewBox="0 0 1176 112" preserveAspectRatio="none" aria-hidden="true">
@@ -71,7 +73,10 @@ export function Flow() {
           {stations.map((x, i) => <motion.circle key={x} cx={x} cy={STEM} r="9" stroke="var(--ink)" strokeWidth="2.5" initial={false}
             animate={{ fill: i === selected ? 'var(--signal)' : 'var(--cream)' }} transition={{ duration: reduced ? 0 : .22 }} />)}
         </svg>
-        <div className="obs-flow-select">{stages.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === selected} onClick={() => pick(i)}>
+        {selected > 0 && here.denominator > 0 && <span className="obs-branch-loss" style={{ left: `${(stations[selected] - 10) / 1176 * 100}%` }}>
+          <FigureValue key={here.denominator} value={here.drop} format={(value) => `${Math.round(value)} / ${here.denominator}`} kind="synthetic" />
+        </span>}
+        <div className="obs-flow-select">{stages.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === selected} onClick={() => inspectFlowStage(useOnRamp.getState(), i, label)}>
           <span className="obs-flow-name">{label}</span>
           <FigureValue value={flow[i].count} kind="synthetic" />
         </button>)}</div>
@@ -87,11 +92,7 @@ export function Flow() {
       </dl>
       <div className="obs-detail-action"><p className="mono">Intervention</p><p>{stages[selected].intervention}</p></div>
     </div>
-    {effects && <aside className="obs-source obs-forecast">
-      <p className="mono">From the Financial Lab / current scenario</p>
-      <p>Modeled continuation capacity: <FigureValue value={effects.continuationCapacity} kind="illustrative" /> builders. The synthetic cohort above does not change when assumptions change.</p>
-    </aside>}
     <div className="obs-source"><Ripple match={(event) => event.source === 'student' && event.type === 'student.milestone.completed'} />
-      Workshop attendance and progression here are synthetic examples plus demo cohort records. They are not NGF outcome counts.</div>
+      Flow includes <FigureValue value={flow[0].count - liveStages.filter((stage) => stage >= 0).length} kind="synthetic" /> fixed example attendees and <FigureValue value={liveStages.filter((stage) => stage >= 0).length} kind="synthetic" /> live demo attendees in this scope. The longitudinal ledger uses the fixed example cohort only.</div>
   </section>
 }

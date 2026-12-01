@@ -107,7 +107,7 @@ export function Onboarding() {
         event.preventDefault()
         const option = current.options[index]
         pick(option.value, option.label)
-      } else if (event.key === 'Enter' && step === 5 && !(event.target instanceof HTMLButtonElement)) {
+      } else if (event.key === 'Enter' && step === 5 && event.target === document.body) {
         event.preventDefault()
         advance()
       }

@@ -105,7 +105,7 @@ export function Director({children}:{children:ReactNode}){
     if(!run||run.done)return
     function key(e:KeyboardEvent){
       if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||(e.target instanceof HTMLElement && (e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))))return
-      if(e.target instanceof Element && e.target.closest('button,a,summary,[role=slider]'))return
+      if(e.target instanceof Element && !e.target.closest('.director') && e.target.closest('button,a,summary,[role=slider]'))return
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();go(run!.index+(e.key==='ArrowRight'?1:-1))}
       if(e.key.toLowerCase()==='f'){e.preventDefault();void fullscreen()}
       if(e.key==='Escape')setCollapsed(false)

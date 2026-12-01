@@ -61,6 +61,11 @@ try {
     assert.equal(await original(),saved,'Demo changed the ordinary workspace')
   }
   await next(1)
+  // Focus stays on Next after a click; the step shortcuts must keep working from there.
+  for(const [key,index] of [['ArrowLeft',0],['ArrowRight',1]]){
+    await page.keyboard.press(key)
+    await page.waitForFunction(expected=>JSON.parse(sessionStorage.getItem('onramp:rehearsal'))?.index===expected,index)
+  }
   assert.equal((await sample()).student.studio.iterations.length,1)
   const wait=page.waitForEvent('download')
   await page.locator('.build-preview').getByRole('button',{name:/Download V1/i}).click()

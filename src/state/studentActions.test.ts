@@ -3,6 +3,7 @@ import { mayaProfile } from '../data/student'
 import { planRoute } from '../engine/routeEngine'
 import { beginStudent, chooseProblem, logCheckIn, logRouteAction, reopenRoute, requestMentor, toggleBlocker } from './studentActions'
 import { useOnRamp } from './store'
+import { recordExternalWork } from './slices/student'
 
 const state = useOnRamp.getState
 beforeEach(() => state().resetDemo())
@@ -19,8 +20,10 @@ describe('student studio events', () => {
     logRouteAction(stale)
     expect(state().student.routeProgress.completed.Prototype).toBeUndefined()
     logRouteAction(getAction())
+    expect(state().student.routeProgress.completed.Prototype).toBeUndefined()
+    expect(recordExternalWork('Prototype', 'Built a Google Form with three questions.')).toBe(true)
     expect(state().student.routeProgress.completed.Prototype?.variantId).toBe('prototype-forms')
-    expect(state().events.map(({ type }) => type)).toEqual(['student.route.rerouted', 'student.milestone.completed'])
+    expect(state().events.map(({ type }) => type)).toEqual(['student.route.rerouted', 'student.route.external.recorded', 'student.milestone.completed'])
   })
 
   it('hands off an empty idea to Radar; selecting a problem starts a fresh route', () => {

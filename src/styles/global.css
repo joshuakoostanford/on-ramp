@@ -24,14 +24,12 @@ img, svg { display: block; max-width: 100%; }
 .shell-content p:not(.mono) { max-width: 42ch; line-height: 1.5; font-size: var(--text-lead); }
 .shell-content .ui-button { margin-top: var(--space-8); }
 .route-stage { position: relative; }
-.line-wipe { position: absolute; z-index: 4; inset: 0 0 auto; height: calc(100svh - var(--nav-height)); overflow: hidden; pointer-events: none; }
-.line-wipe > span { position: absolute; inset: 0; background: var(--surface); animation: line-uncover 620ms var(--ease-out) both; }
-.line-wipe > i { position: absolute; top: 0; bottom: 0; left: 0; width: clamp(3rem, 10vw, 11rem); background: var(--route-color); animation: line-sweep 620ms var(--ease-out) both; }
+.line-wipe { position: absolute; z-index: 4; inset: 0 0 auto; height: 2px; overflow: hidden; pointer-events: none; }
+.line-wipe > i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: stop-arrival .38s var(--ease-out) both; }
+@keyframes stop-arrival { 0% { transform: scaleX(0); } 70% { transform: scaleX(1); opacity: 1; } 100% { opacity: 0; } }
 .reveal-line { display: block; overflow: clip; padding-bottom: .15em; margin-bottom: -.15em; }
 .reveal-line > span { display: block; animation: text-rise 570ms var(--ease-out) both; }
 .reveal-line:nth-child(2) > span { animation-delay: 55ms; }
-@keyframes line-uncover { 0% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
-@keyframes line-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100vw); } }
 @keyframes text-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
 .local-foot{margin-top:auto;padding:14px var(--gutter);border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px}.local-foot b{margin:0 5px;color:var(--accent)}.local-foot nav{display:flex;gap:20px;align-items:center}.local-foot button,.book-header button{border:0;padding:5px 0;background:none;cursor:pointer;font:inherit}.local-foot :is(a,button):hover,.book-header button:hover{text-decoration:underline}
 .local-book{width:min(620px,92vw);max-height:80svh;overflow:auto;border:0;padding:2rem;color:var(--ink);background:#eeeee3}.local-book::backdrop{background:#101e18b8}.local-book[open]{animation:palette-open .2s ease-out}.book-header{display:flex;align-items:center;justify-content:space-between;border-block:1px solid #17251c;gap:10px}.local-book h2{font:640 3rem/.95 var(--poster);letter-spacing:-.06em;margin:24px 0 14px}.local-book p,.book-key dd{line-height:1.45;font-size:15px}.book-actions,.book-warning{display:flex;gap:7px;margin:16px 0;flex-wrap:wrap}.book-actions button,.book-warning button{border:1px solid #5b6b59;padding:8px 12px;background:transparent;cursor:pointer}.book-actions button:first-child,.book-warning button:first-of-type{background:#1c3524;color:#f3f5e8}.book-warning{padding:14px;border-left:3px solid #bf432a}.local-book details{border-top:1px solid #7f8a7b;padding:.75rem 0}.local-book summary{cursor:pointer;font-weight:680}.book-key div,.book-log li{display:flex;align-items:baseline;gap:12px;margin:.8rem 0}.book-key dd{margin:0}.book-log{padding:0;list-style:none}.book-log strong{font-size:13px}.local-book a{text-decoration:underline}

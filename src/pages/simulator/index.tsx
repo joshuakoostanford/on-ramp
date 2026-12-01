@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { academicDate, blockLabels, campusInputs, continuityVerdict, leverDefinitions, MAX_MONTH, RECENT_SERVICE_MONTHS, resolveAssumptions, simulateWorld, teamDepartures, worldIds, worldNames } from '../../engine/simulator'
 import type { Snapshot, World } from '../../engine/simulator'
-import { pendingSimulatorVerdict, simulatorActions, simulatorCampusSignals, simulatorTimeline } from '../../state/slices/simulator'
+import { pendingSimulatorVerdict, simulatorActions, simulatorBudget, simulatorCampusSignals, simulatorTimeline } from '../../state/slices/simulator'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
 import { FlapBoard } from '../../ui/FlapBoard'
@@ -22,13 +22,14 @@ function showVerdict() {
   verdict?.focus({ preventScroll: true })
 }
 
-function VerdictPanel({ month, histories }: { month: number; histories: Record<World, Snapshot[]> }) {
+function VerdictPanel({ month, histories, sponsor }: { month: number; histories: Record<World, Snapshot[]>; sponsor?: number }) {
   const graduates = teamDepartures.filter((event) => event.month <= month)
   const finalMonth = teamDepartures[teamDepartures.length - 1].month
   return <section id="sim-verdict" className="sim-verdict" aria-labelledby="sim-verdict-title" tabIndex={-1}>
     <header>
       <p className="mono">Continuity report <Prov kind="illustrative" /></p>
       <h2 id="sim-verdict-title">{month >= finalMonth ? 'After the team graduates' : 'Before the team leaves'}</h2>
+      {sponsor !== undefined && <p>Sponsor cash · ${sponsor.toLocaleString('en-US')}/year in both futures{sponsor ? ' (override)' : ''}.</p>}
       <p>{month >= finalMonth
         ? <>Recent local service means a workshop run without the founders in the last {RECENT_SERVICE_MONTHS} months, with no current workshop stoppage. <Prov kind="illustrative" /></>
         : 'A handover and a locally delivered workshop are separate results.'}</p>
@@ -56,6 +57,7 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
             <div><dt>Still needs resources</dt><dd><ul>{verdict.dependencies.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
             <div><dt>What to try next</dt><dd><ul>{verdict.interventions.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
           </dl>
+          <details className="sim-world-ledger"><summary>Campus workshop history</summary>
           <ul className="sim-handover-register" aria-label="Campus handovers and workshop history">
             {verdict.campusService.map(({ id, name, host, staffing, lastHandover, lastLocalWorkshop, recent, limit, workshops }) => (
               <li key={id}>
@@ -66,9 +68,9 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
                 <span>{workshops} workshops to date <Prov kind="illustrative" /></span>
               </li>
             ))}
-          </ul>
+          </ul></details>
           <details className="sim-world-ledger">
-            <summary>Resource ledger and handovers</summary>
+            <summary>Resource ledger</summary>
             <ResourceLedger history={histories[world]} month={month} label={worldNames[world]} />
             <ul className="sim-world-changes">
               {histories[world][month].changes.length
@@ -85,7 +87,8 @@ function VerdictPanel({ month, histories }: { month: number; histories: Record<W
 export default function SimulatorPage() {
   const sim = useOnRamp((state) => state.sim)
   const campuses = useOnRamp((state) => state.campuses)
-  const finance = useOnRamp((state) => state.finance.inputs)
+  const budget = useOnRamp((state) => state.finance)
+  const finance = useMemo(() => simulatorBudget(budget), [budget])
   const events = useOnRamp(useShallow(({ events }) => events.filter(({ source }) => source === 'campus' || source === 'student')))
   const studentId = useOnRamp((state) => state.student.profile.id)
   const verdictRequest = useOnRamp(({ events }) => pendingSimulatorVerdict(events))
@@ -192,7 +195,7 @@ export default function SimulatorPage() {
           cashPulse={current[world].sponsorEffects.filter(({ effective }) => effective > 0).map(({ id }) => id).join('.') || undefined} />)}
       </div>
       <Button variant="quiet" className="sim-verdict-jump" onClick={() => { stop(); requestSimulatorVerdict(); showVerdict() }}>View continuity report</Button>
-      <VerdictPanel month={month} histories={histories} />
+      <VerdictPanel month={month} histories={histories} sponsor={budget.shocks.sponsor ? assumptions.sponsorship : undefined}/>
     </div>
     {drawer === 'assumptions' && <AssumptionsDrawer config={sim.config} finance={finance} campuses={inputs} close={close} />}
     {drawer === 'levers' && <LeverDrawer month={month} histories={histories} interventions={interventions} close={close} seek={seek} />}

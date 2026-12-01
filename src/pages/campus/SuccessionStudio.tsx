@@ -13,7 +13,7 @@ import { advanceCampusCalendar, appointCampusSuccessor, transferCampusItem } fro
 import { HandoffLeadership } from './HandoffLeadership'
 import { TransferPunch } from './TransferPunch'
 
-const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Service continues' }
+const signal = { 'in-office': 'Lead in office', vacant: 'Lead graduated', transfer: 'Transfer in progress', continued: 'Handover complete' }
 
 function ReadinessDisplay({ value }: { value: number }) {
   const reduced = useReducedMotion()
@@ -60,9 +60,9 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
       </div>
       <div className="handoff-desk">
         <div className="handoff-controls">
-          {phase === 'in-office' && <><p>Graduation is at the start of Summer. Advance the academic calendar to vacate the post.</p>
+          {phase === 'in-office' && <><p>{handoff.lead} graduates in summer.</p>
             <Button onClick={() => advanceCampusCalendar(campusId, nextTerm)}>Advance to {calendar.find(({ startDay }) => startDay === nextTerm % year)?.label ?? 'next term'} →</Button></>}
-          {phase === 'vacant' && <><ServiceNotice kind="change">{handoff.lead} graduated in the simulation. Appoint an incoming lead before transferring the run sheet.</ServiceNotice>
+          {phase === 'vacant' && <><ServiceNotice kind="change">{handoff.lead} graduated. The kit needs a new owner.</ServiceNotice>
             <form className="campus-inline" onSubmit={(e) => { e.preventDefault(); appointCampusSuccessor(campusId, candidate) }}>
               <label>Incoming lead<select value={candidate} onChange={(e) => setCandidate(e.target.value)}>
                 {handoff.candidates.map((name) => <option key={name}>{name}</option>)}
@@ -80,18 +80,18 @@ function Handoff({ campusId, handoff }: { campusId: string; handoff: Succession 
       </div>
     </div>
     <div className="campus-split handoff-register">
-      <div className="campus-panel">
-        <h3 className="campus-plate mono">How readiness changes <Prov kind="illustrative" /></h3>
+      <details className="campus-panel">
+        <summary className="campus-plate mono">Readiness formula <Prov kind="illustrative" /></summary>
         <dl className="campus-register">{readiness.components.map((part) => <div key={part.title}>
           <dt>{part.title} <span className="mono">{part.value}/{part.weight}</span></dt><dd>{part.detail}</dd>
         </div>)}</dl>
-      </div>
-      <div className="campus-panel">
-        <h3 className="campus-plate mono">Transfer register <Prov kind="synthetic" /></h3>
+      </details>
+      <details className="campus-panel">
+        <summary className="campus-plate mono">Transfer register <Prov kind="synthetic" /></summary>
         <dl className="campus-register">{handoff.items.map((item) => <div key={item.id}>
           <dt>{item.title}</dt><dd>{item.text}</dd>
         </div>)}</dl>
-      </div>
+      </details>
     </div>
   </>
 }
@@ -117,19 +117,19 @@ export function SuccessionStudio() {
     </header>
     <Handoff campusId={campusId} handoff={handoffs[campusId]} key={campusId} />
     <div className="campus-split handoff-register">
-      <div className="campus-panel">
-        <h3 className="campus-plate mono">Workshop and relationship history <Prov kind="documented" /></h3>
+      <details className="campus-panel">
+        <summary className="campus-plate mono">Workshop history <Prov kind="documented" /></summary>
         <dl className="campus-register">{campus.workshops.filter(({ status }) => status === 'documented').map((workshop) => <div key={workshop.id}>
           <dt>{workshop.title}</dt><dd>Hosted by {workshop.host}. {workshop.detail}</dd>
         </div>)}<div><dt>Workshop template</dt><dd><Button to="/campus/kit" variant="quiet">Open the editable program kit →</Button></dd></div></dl>
-      </div>
-      <div className="campus-panel">
-        <h3 className="campus-plate mono">Partner information / NGF</h3>
+      </details>
+      <details className="campus-panel">
+        <summary className="campus-plate mono">NGF partners</summary>
         <dl className="campus-register">{partners.map((partner) => <div key={partner.name}>
           <dt>{partner.name} <Prov kind={partner.status === 'documented' ? 'documented' : 'illustrative'} /></dt>
           <dd>{partner.status === 'documented' ? 'Documented NGF technology partner. No campus allocation implied.' : 'Prospect only. No partnership or resources committed.'}</dd>
         </div>)}</dl>
-      </div>
+      </details>
     </div>
   </section>
 }

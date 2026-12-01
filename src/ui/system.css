@@ -3,13 +3,26 @@
 .route-code-M { --route-color: #9cc59b; }
 .route-code-O { --route-color: var(--cream); }
 .route-bullet { display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; border: 1px solid var(--ink); border-radius: 50%; background: var(--route-color); color: var(--ink); font: 780 1rem var(--display); line-height: 1; flex: none; padding-top: .12em; }
-.sign-band { display: flex; align-items: center; gap: 1.15rem; padding: 1.25rem var(--gutter) 1.1rem; color: var(--cream); background: var(--ink); border-top: 1px solid #35433a; }
-.sign-band .route-bullet { font-size: clamp(1.6rem, 3vw, 2.3rem); }
-.sign-band h1, .sign-band h2 { font-size: clamp(2rem, 4vw, 3.65rem); line-height: .95; letter-spacing: -.06em; font-weight: 760; }
-.sign-band p { margin-top: .35rem; color: #b3c3ae; }
-.sign-actions { margin-left: auto; display: flex; gap: .7rem; align-items: center; }
-.sign-actions .ui-button { --content: var(--cream); --rule: #627764; }
-
+.page-shell .sign-band {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem;
+  padding: clamp(.9rem,2.1vh,1.6rem) var(--gutter); color: var(--shell-ink);
+  background: var(--shell-stock); border: 0;
+}
+.dark .sign-band { color: var(--shell-stock); background: var(--shell-ink); }
+.sign-band > .route-bullet {
+  width: 1.85rem; height: 2.4rem; border: 1px solid currentColor; border-radius: 1px;
+  color: inherit; background: none; font: 570 1.1rem/1 var(--poster);
+  clip-path: polygon(0 0,100% 0,100% 68%,92% 73%,100% 78%,100% 100%,0 100%,0 78%,8% 73%,0 68%);
+}
+.sign-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1.05rem; }
+.sign-band .sign-heading :is(h1,h2) { font: 590 clamp(2.1rem,3vw,3.6rem)/1 var(--poster); letter-spacing: -.06em; }
+.sign-heading p { font: 450 clamp(.9rem,1.04vw,1.2rem)/1.25 var(--poster); color: inherit; opacity: .8; }
+.sign-actions { margin-left: auto; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.sign-actions .ui-button { --content: currentColor; --rule: currentColor; min-height: 2.45rem; padding: .6rem .85rem; font-size: .95rem; }
+@media (max-width: 750px) {
+  .sign-heading { flex: 1; display: grid; }
+  .sign-actions { margin-left: 0; }
+}
 .flap-board { display: block; }
 .flap-words { display: flex; flex-wrap: wrap; gap: .18em .38em; font-family: var(--mono); font-weight: 400; letter-spacing: -.045em; }
 .flap-word { display: inline-flex; gap: .055em; white-space: nowrap; }

@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button'
 import { Prov } from '../../ui/Prov'
 import { Ripple } from '../../ui/Ripple'
 import { ServiceNotice } from '../../ui/ServiceNotice'
+import { MentorLog } from './MentorLog'
 
 const interventions = {
   'credits-expired': 'Re-run the build prompt with paper or a free tool. Confirm access before the next session.',
@@ -39,7 +40,7 @@ export function Cohort() {
 
   return <section className="campus-content">
     <header className="campus-heading">
-      <div><p className="mono campus-eyebrow">Student flow / Cohort intelligence</p><h2>See where builders stop.</h2><p>Select a station to see who is there and what would move them forward.</p></div>
+      <div><h2>Student roster</h2></div>
       <label className="campus-field">Campus<select value={campusId} onChange={(e) => select(e.target.value, cohortStages[selected].id)}>
         <option value="all">All campuses</option>{campuses.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
@@ -91,5 +92,6 @@ export function Cohort() {
         </div>
       </aside>
     </div>
+    <MentorLog campusId={campusId} />
   </section>
 }

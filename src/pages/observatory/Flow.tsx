@@ -27,15 +27,15 @@ export function Flow() {
     ? financeEffects(modelFinance(inputsFor(finance), finance.shocks)) : null
   const reduced = useReducedMotion()
   const liveStages = cohort.filter((row) => campus === null || campus === row.campusId).map((row) => {
-    const original = stageOrder.indexOf(row.stage) - 1
-    if (row.id !== learner.profile.id || original < 0 || learner.profile.provenance !== 'synthetic') return original
+    const original = stageOrder.indexOf(row.stage === 'mentoring' && !row.mentorDelivered ? 'validated' : row.stage) - 1
+    if (row.id !== learner.profile.id || row.campusId !== learner.profile.campusId || original < 0 || learner.profile.provenance !== 'synthetic') return original
     const completed = learner.routeProgress.completed
     let latest = original
     if (completed.Prototype) latest = Math.max(1, latest)
     if (completed.Prototype && hasFollowUpBuild(events, row.id, learner.project.id, completed.Prototype.day)) latest = Math.max(2, latest)
     if (completed.Validate && latest >= 2) latest = Math.max(3, latest)
     if (completed.Give && latest >= 3) latest = Math.max(4, latest)
-    if (learner.mentorStatus === 'mentoring' && latest >= 4) latest = 5
+    if (row.mentorDelivered) latest = 5
     return latest
   })
   const flow = flowReport(campus, liveStages)

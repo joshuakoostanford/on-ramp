@@ -263,8 +263,8 @@ export function Network() {
             <div><dt>Leadership readiness</dt><dd>{leader.active ? <>{leader.active} <Prov kind="synthetic" /></> : 'Active lead not recorded'}
               {leader.successor && leader.successor !== leader.active && <small>Successor: {leader.successor} <Prov kind="synthetic" /></small>}
               {readiness.length > 0 && <ul>{readiness.map(([key, value]) => <li key={key}><Reading>{key}: {value}</Reading></li>)}</ul>}</dd></div>
-            <div><dt>Student progress</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {signals.some((item) => item?.campusId === selected.id && item.studentId === id && item.nextStudentId) || id === student.profile.id && student.mentorStatus === 'mentoring' ?
-              'mentoring' : id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
+            <div><dt>Student progress</dt><dd>{roster.length ? <ul>{roster.map(({ id, name, stage, mentorOffered, mentorDelivered }) => <li key={id}>{id === student.profile.id ? <Link to="/student">{name}</Link> : name} · {mentorDelivered ? 'mentoring session logged' : mentorOffered || signals.some((item) => item?.campusId === selected.id && item.studentId === id && item.nextStudentId) ?
+              'offered to mentor' : id === student.profile.id && student.routeProgress.completed.Prototype && (stage === 'registered' || stage === 'attended') ? 'first project' : stage.replaceAll('-', ' ')} <Prov kind="synthetic" /></li>)}</ul> : 'No demo students on this route'}</dd></div>
             <div><dt>Mentor resources</dt><dd><Reading>{mentorHours} hours reserved</Reading></dd></div>
             <div><dt>Resource distribution</dt><dd>{selectedAllocation.length ? <Link to="/mission/allocation">View active allocation →</Link> : 'No demo allocation yet'}</dd></div>
           </dl>

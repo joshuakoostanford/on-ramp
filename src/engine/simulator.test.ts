@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { financialBaseline } from '../data/financials'
 import { campusSeed } from '../data/seed'
 import { demoFuture } from '../pages/simulator/demo'
-import { simulatorActions, simulatorCampusSignals } from '../state/slices/simulator'
+import { simulatorActions, simulatorBudget, simulatorCampusSignals } from '../state/slices/simulator'
 import { useOnRamp } from '../state/store'
 import {
   academicDate, campusInputs, continuityVerdict, horizons, MAX_MONTH, resolveAssumptions,
@@ -18,6 +18,18 @@ const common = {
 } satisfies AssumptionOverrides
 const run = (changes: AssumptionOverrides = {}, levers: Intervention[] = [], inputs = [main, candidate], world: World = 'onRamp') =>
   simulateWorld(inputs, resolveAssumptions({ ...common, ...changes }), world, levers)
+
+it('carries an active sponsor withdrawal into both cash ledgers without spending software credits', () => {
+  const finance = useOnRamp.getState().finance
+  const base = resolveAssumptions({}, simulatorBudget({ ...finance, shocks: {} }))
+  const lost = resolveAssumptions({}, simulatorBudget({ ...finance, shocks: { sponsor: 1 } }))
+  expect(lost.sponsorship).toBe(0)
+  expect(lost.credits).toBe(base.credits)
+  for (const world of ['baseline', 'onRamp'] as const) {
+    const receipts = (budget: typeof base) => simulateWorld([main], budget, world, [])[12].cashReceipts
+    expect(receipts(base) - receipts(lost)).toBeCloseTo(base.sponsorship)
+  }
+})
 
 describe('continuity calendar', () => {
   it('anchors the five horizons and the two graduating classes', () => {

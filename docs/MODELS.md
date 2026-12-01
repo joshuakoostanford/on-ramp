@@ -35,7 +35,7 @@ Fiscal year ending October 31, 2027. The baseline has 24 workshops with 25 place
 
 Cash costs are $8,440; costs including distributed credits are $20,440. The projected cash margin is $6,560. At full attendance, costs per slot are $14.07 in cash or $34.07 including credits. Removing the corporate line alone leaves a $1,560 cash margin if the original workshop plan holds. Nothing here is committed funding.
 
-The stress model also limits delivery by host and facilitator capacity. Paying staff, opening sites or changing the timetable can add costs. Mentor time caps the continuation estimate. A cash shortfall is shown as a gap in the Finance plan; the simulator separately models whether a monthly workshop can actually run.
+The stress model also limits delivery by host and facilitator capacity. Paying staff, opening sites or changing the timetable can add costs. Mentor time caps the continuation estimate. The simulator takes its starting cash, credits, overhead and delivery costs from the active Financial Lab scenario. It computes its own monthly workshop schedule. An explicit Simulator assumption overrides that input for both futures.
 
 ## Evidence boundaries
 

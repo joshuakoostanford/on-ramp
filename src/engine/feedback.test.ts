@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { synthesize, validationMaterials } from './feedback'
+import { simulatedExample, synthesize, validationMaterials } from './feedback'
 import type { Observation } from './feedback'
 
 const note = (id: string, data: Partial<Observation> = {}): Observation => ({ id, text: id, impact: 2, theme: 'Timing', origin: 'recorded', day: 0, version: 1, ...data })
@@ -23,7 +23,16 @@ describe('validation rules', () => {
       { theme: 'Discovery', impact: 3, confidence: 1, score: 3, simulatedOnly: true },
     ])
     expect(results[0].entries).toHaveLength(5)
-    expect(results[0].experiment).toContain('midnight')
+  })
+
+  it('scopes priority to one tested version and fits the experiment to the template', () => {
+    const notes = [note('v1 timing', { version: 1 }), note('v1 again', { version: 1 }), note('v2 clarity', { version: 2, theme: 'Clarity' })]
+    expect(synthesize(notes, { version: 2 }).map(({ theme }) => theme)).toEqual(['Clarity'])
+    expect(synthesize(notes, { version: 1 })[0]).toMatchObject({ theme: 'Timing', confidence: 2 })
+    expect(synthesize([note('same', { version: 1 }), note('same', { version: 2 })])[0].entries).toHaveLength(2)
+    expect(synthesize(notes, { version: 1, template: 'matching' })[0].experiment).toContain('midnight')
+    expect(synthesize(notes, { version: 1, template: 'storefront' })[0].experiment).not.toContain('midnight')
+    expect(simulatedExample('storefront')).toMatchObject({ origin: 'simulated', theme: 'Trust' })
   })
 
   it('skips blank notes and consistently breaks ties by the theme order', () => {

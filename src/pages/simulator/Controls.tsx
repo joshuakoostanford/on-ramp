@@ -81,7 +81,7 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
   }
   return <Drawer title="Assumptions" name="assumptions" close={close}>
     <form className="sim-drawer-form" onSubmit={submit}>
-      <p>Starting cash and credits use uncommitted Financial Lab projections. <Prov kind="projected" /></p>
+      <p>Cash and credits start from the current Financial Lab scenario. Changes here override both futures. <Prov kind="illustrative" /></p>
       <fieldset><legend>Shared inputs</legend>
         {sharedFields.map((field) => <Knob key={field.key} field={field}
           value={draft[field.key] ?? values[field.key]} change={(value) => setDraft((prior) => ({ ...prior, [field.key]: value }))} />)}

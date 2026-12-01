@@ -9,6 +9,15 @@ import { withExpansionWorkshop } from '../../engine/replication'
 import type { ExpansionPlan, ExpansionStation } from '../../engine/replication'
 import type { AppEvent } from '../store'
 
+export function firstMeeting(events: AppEvent[], assignmentId: string) {
+  for (const e of events) {
+    const p = recordPayload(e.payload)
+    if (e.source === 'campus' && e.type === 'campus.mentor.meeting.recorded' && p?.assignmentId === assignmentId &&
+      typeof p.note === 'string') return { day: e.t, note: p.note }
+  }
+  return null
+}
+
 export type LiveParticipant = { id: string; name: string; completed: string[]; project: string; nextStep: string }
 export type LiveSession = {
   id?: string

@@ -11,6 +11,8 @@ import { Prov } from '../../ui/Prov'
 import { Ripple } from '../../ui/Ripple'
 import { ServiceNotice } from '../../ui/ServiceNotice'
 import { RouteMap } from './RouteMap'
+import { EvidenceGate } from './build/evidence'
+import { phaseEvidence } from '../../state/slices/student'
 
 const workbench = {
   Problem: ['/student/build', 'Write brief'], Audience: ['/student/build', 'Edit audience'],
@@ -67,8 +69,10 @@ export function RouteHome() {
       <div className="dispatch-board">
         <div className="dispatch-meta mono"><span><i /> {action ? 'Next step' : 'All steps finished'}</span>{action && <span>{action.minutes} min</span>}</div>
         <h3><FlapBoard text={action?.title ?? 'Your route is complete.'} /></h3>
-        {action && <div className="dispatch-actions"><Button to={workbench[action.stop.phase][0]}>{workbench[action.stop.phase][1]} <span aria-hidden="true">→</span></Button>
-          <Button variant="quiet" onClick={() => logRouteAction(action)}>{action.finishes ? 'Mark finished' : 'Log step'}</Button></div>}
+        {action && (action.finishes && action.stop.phase !== 'Recovery' && !phaseEvidence(student, action.stop.phase).met
+          ? <EvidenceGate key={action.stop.phase} phase={action.stop.phase} />
+          : <div className="dispatch-actions"><Button to={workbench[action.stop.phase][0]}>{workbench[action.stop.phase][1]} <span aria-hidden="true">→</span></Button>
+            <Button variant="quiet" onClick={() => logRouteAction(action)}>{action.finishes ? 'Mark finished' : 'Log step'}</Button></div>)}
         {!action && <Button to="/student/give">Give it forward <span aria-hidden="true">→</span></Button>}
       </div>
       <aside className="dispatch-context">

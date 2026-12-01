@@ -3,8 +3,22 @@ import type { Succession } from '../../engine/succession'
 import { withExpansionWorkshop } from '../../engine/replication'
 import { composeWorkshop } from '../../engine/workshopComposer'
 import type { WorkshopBrief, WorkshopProgram } from '../../engine/workshopComposer'
-import { applyCohortEvent, cohortSnapshot, recordAttendance, remainingWorkshopSeconds, syncCampusRecords, withoutUnverifiedMentoring, workshopForCampus } from '../../state/slices/campus'
+import { applyCohortEvent, cohortSnapshot, firstMeeting, recordAttendance, remainingWorkshopSeconds, syncCampusRecords, withoutUnverifiedMentoring, workshopForCampus } from '../../state/slices/campus'
 import { useOnRamp } from '../../state/store'
+
+export function logFirstMeeting(assignmentId: string, text: string) {
+  const { studentMentors, cohort, commit, events } = useOnRamp.getState()
+  const pair = studentMentors.find(a => a.id === assignmentId)
+  const note = text.trim()
+  if (!pair || !cohort.some(row => row.id === pair.mentorId && row.campusId === pair.campusId) ||
+    note.length < 8 || note.length > 280 || firstMeeting(events, assignmentId)) return false
+  commit('campus.mentor.meeting.recorded', 'campus', { assignmentId, studentId: pair.mentorId, nextStudentId: pair.nextStudentId,
+    campusId: pair.campusId, projectId: pair.projectId, note, provenance: 'synthetic' }, s => ({
+    cohort: s.cohort.map(row => row.id === pair.mentorId && row.campusId === pair.campusId
+      ? { ...row, stage: 'mentoring' as const, mentorDelivered: true } : row),
+  }))
+  return true
+}
 
 function syncCampus() {
   const { campuses, campusHandoffs, clock, campusExpansions } = useOnRamp.getState()

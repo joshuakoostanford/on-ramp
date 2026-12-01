@@ -3,6 +3,7 @@ import { RouteShell } from '../RouteShell'
 import { SignBand } from '../../ui/SignBand'
 import { Button } from '../../ui/Button'
 import { Stop } from '../../ui/Stop'
+import { RouteBullet } from '../../ui/RouteBullet'
 import { useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
 import { Onboarding } from './Onboarding'
@@ -14,6 +15,7 @@ import { Validate } from './validate'
 import { Portfolio } from './portfolio'
 import { Forward } from './forward'
 import './student.css'
+import './build/station.css'
 
 const stations = [
   { path: '', label: 'Route' },
@@ -30,11 +32,12 @@ export default function StudentStudio() {
   const { pathname } = useLocation()
   const id = useOnRamp((state) => state.student.profile.id)
   const setup = pathname.endsWith('/start')
+  const home = /^\/student\/?$/.test(pathname)
   return <main id="main-content" className="student-studio">
     {!setup && <>
-      <SignBand code="S" title="Student Studio" subtitle="Access line" actions={id === 'maya' ? <Button to="/student/start" variant="quiet">Start my own route ↗</Button> : undefined} />
-      <nav className="student-branch" aria-label="Student line stations">
-        <span className="mono branch-label">S / Student line</span>
+      {home && <SignBand code="S" title="Student Studio" subtitle="Access line" actions={id === 'maya' ? <Button to="/student/start" variant="quiet">Start my own route ↗</Button> : undefined} />}
+      <nav className={`student-branch${home ? '' : ' student-branch-compact'}`} aria-label="Student line stations">
+        {home ? <span className="mono branch-label">S / Student line</span> : <h1 className="branch-label branch-title"><RouteBullet code="S" />Student Studio</h1>}
         <div>{stations.map(({ path, label }) => <NavLink to={path ? `/student/${path}` : '/student'} end key={label} className="mono">
           {({ isActive }) => <><Stop state={isActive ? 'current' : 'upcoming'} />{label}</>}
         </NavLink>)}</div>

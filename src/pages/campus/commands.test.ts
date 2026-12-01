@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { defaultBrief, composeWorkshop } from '../../engine/workshopComposer'
 import { planExpansion } from '../../engine/replication'
-import { outstandingMentorRequests, workshopForCampus } from '../../state/slices/campus'
+import { firstMeeting, outstandingMentorRequests, workshopForCampus } from '../../state/slices/campus'
 import { beginStudent, logCheckIn, requestMentor, startMayaRoute } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { appointCampusSuccessor, checkInCampusParticipant, closeCampusWorkshop, loadExpansionDraft, openCampusWorkshop, regenerateCampusDraft, saveCampusDraft, transferCampusItem, undoCampusDraftGeneration } from './commands'
 import { demoHandoff } from './demo'
+import { demoGiveForward } from '../student/build/demo'
+import { logFirstMeeting } from './commands'
 import { handoverKit, ticketNumber, workshopKit } from './Exports'
 
 const state = useOnRamp.getState
@@ -14,6 +16,21 @@ const maya = () => state().cohort.find(({ id }) => id === 'maya')
 const mentorQueue = () => outstandingMentorRequests(state().events, state().student.mentorRequests)
 
 beforeEach(() => state().resetDemo())
+
+it('does not turn a mentor offer into a delivered meeting until the first note is saved', () => {
+  demoGiveForward()
+  const pair = state().studentMentors[0]
+  expect(maya()?.mentorOffered).toBe(true)
+  expect(maya()?.mentorDelivered).not.toBe(true)
+  expect(firstMeeting(state().events, pair.id)).toBeNull()
+  expect(logFirstMeeting('other-campus', 'Tested the first screen.')).toBe(false)
+  expect(logFirstMeeting(pair.id, ' ')).toBe(false)
+  state().advance(1)
+  expect(logFirstMeeting(pair.id, 'Tested the first screen.')).toBe(true)
+  expect(maya()).toMatchObject({ mentorDelivered: true, stage: 'mentoring' })
+  expect(logFirstMeeting(pair.id, 'Duplicate record.')).toBe(false)
+  expect(firstMeeting(state().events, pair.id)).toEqual({ day: 1, note: 'Tested the first screen.' })
+})
 
 describe('shared campus custody', () => {
   it('sets day-zero leadership and responds to the clock in Student Studio', () => {

@@ -1,6 +1,8 @@
 import { academicDate, leverDefinitions, MAX_MONTH } from '../../engine/simulator'
 import type { AssumptionOverrides, CampusSignals, Intervention } from '../../engine/simulator'
 import type { AppEvent, AppState } from '../store'
+import { inputsFor } from './finance'
+import { modelFinance } from '../../engine/finance'
 
 type SimulatorState = { month: number; config: AssumptionOverrides; interventions: Intervention[] }
 export type SimulatorSlice = { sim: SimulatorState }
@@ -11,6 +13,20 @@ export const createSimulatorSlice = (): SimulatorSlice => ({
 
 export function simulatorTimeline(interventions: readonly Intervention[]) {
   return interventions.filter((lever) => Object.hasOwn(leverDefinitions, lever.kind))
+}
+
+export function simulatorBudget(finance: AppState['finance']) {
+  const projection = modelFinance(inputsFor(finance), finance.shocks)
+  const [grants, corporate, individual] = projection.cashLines
+  return {
+    ...finance.inputs,
+    slotsPerWorkshop: projection.seats,
+    revenue: { grants, corporate, individual, inKindCredits: projection.inKindSupport },
+    suppliesPerWorkshop: projection.suppliesPerWorkshop,
+    travelPerWorkshop: projection.travelPerWorkshop,
+    expenses: { ...finance.inputs.expenses, managementAndGeneral: finance.inputs.expenses.managementAndGeneral +
+      projection.staffingCost + projection.infrastructure },
+  }
 }
 
 export function pendingSimulatorVerdict(events: readonly AppEvent[]) {

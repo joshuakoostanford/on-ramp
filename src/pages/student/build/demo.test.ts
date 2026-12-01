@@ -25,7 +25,7 @@ describe('Studio Demo Mode commands', () => {
     expect(studio.observations[0].origin).toBe('simulated')
     expect(studio.iterations).toHaveLength(2)
     expect(student.routeProgress.completed.Give).toBeDefined()
-    expect(student.mentorStatus).toBe('mentoring')
+    expect(student.mentorStatus).toBe('ready')
     expect(events.filter(({ type }) => type === 'student.mentor.joined')).toMatchObject([{
       source: 'student', payload: { studentId: 'maya', campusId: 'foothill', nextStudentId: 'sam', role: 'peer-mentor', provenance: 'synthetic' },
     }])

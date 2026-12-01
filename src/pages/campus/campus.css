@@ -1,6 +1,10 @@
 .campus-receipt {display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap}
 .campus-receipt .transfer-punch {flex:none; transform-origin:20% 50%; animation:receipt-punch .52s cubic-bezier(.16,.8,.25,1) both}
 .campus-receipt p {margin:0 0 .4em}
+.mentor-pair + .mentor-pair {border-top:1px solid var(--rule)}
+.mentor-pair summary {cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mentor-pair form {margin-top:.8rem}
+.meeting-record {border-left:3px solid var(--green);padding-left:.7rem}
 @keyframes receipt-punch {0%{opacity:0;transform:translateY(-6px) rotate(-4deg) scale(1.04)}52%{opacity:1;transform:translateY(1px) rotate(.8deg) scale(.98)}100%{transform:none}}
 .campus-studio { min-height: calc(100svh - var(--nav-height)); }
 .campus-nav { display: flex; gap: clamp(1rem, 3vw, 3.5rem); padding: 0 var(--gutter); border-bottom: 1px solid var(--rule); color: var(--forest); }
@@ -150,6 +154,13 @@
 .handoff-calendar .station-clock strong { font-size: 1.6rem; }
 .handoff-calendar .station-clock figcaption > span { max-width: 13ch; }
 .handoff-register, .expansion-plan { margin-top: 1.25rem; }
+.handoff-register { align-items: start; }
+.handoff-register summary { cursor: pointer; justify-content: flex-start; }
+.handoff-register summary::after { content: '+'; margin-left: auto; font-size: 1.2em; transition: transform .3s var(--ease-out); }
+.handoff-register details[open] summary::after { transform: rotate(45deg); }
+.handoff-register details[open] dl { animation: register-in .3s var(--ease-out); }
+@keyframes register-in { from { opacity: 0; transform: translateY(-.35rem); } }
+@media (prefers-reduced-motion: reduce) { .handoff-register summary::after { transition: none; } .handoff-register details[open] dl { animation: none; } }
 .campus-register { margin: 0; }
 .campus-register > div { border-bottom: 1px solid var(--rule); padding: .65rem 1rem; }
 .campus-register > div:last-child { border-bottom: 0; }

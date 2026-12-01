@@ -8,7 +8,7 @@ Start in **Demo Mode → Play 90 seconds**. The controls stay live. The timing b
 | 0:09 | First build | “This is NightShift. Find a group after midnight, join it, or take the working site home as one file.” |
 | 0:22 | The next week | “Maya can spare fifteen minutes, but can’t meet a tester in person. Her next step is a question someone can answer after work.” |
 | 0:33 | Give forward | “She revises the draft after a practice test, then offers to help Sam. That records an offer, not a mentoring session delivered.” |
-| 0:43 | Campus succession | “Now the lead leaves. The next host gets the plan, the responsibilities and the club introduction. Watch who runs the next workshop.” |
+| 0:43 | Campus succession | “Jordan accepted the kit and opened the next room. Nobody has checked in yet.” |
 | 0:56 | Mission Control | “That handoff happened at one campus. The network has a record of it. This isn’t a second set of slides.” |
 | 1:06 | Sponsor withdrawal | “Remove the projected sponsorship. The cash margin shrinks. The remaining software credits can’t pay for travel.” |
 | 1:17 | After graduation | “Compare the same starting campuses after our team leaves. Does a local lead have the time, money and notes to keep going?” |
@@ -39,4 +39,4 @@ Choose **Explore at my pace**. Use **Next** to bring the next scene into view; f
 | Escape | Pause the run and show its controls; close a native dialog first. |
 | Tab / Shift+Tab | Move between controls. Use Enter or Space to activate a focused button. |
 
-If the film does not play, enter the live demo from the screening room. If the projector cannot render the 3D object, the landing retains a still. The actual workshops, reports and exports do not depend on WebGL.
+If the film is absent or does not play, enter the live demo from the screening room. The ticket fan, workshops and exports do not need WebGL.

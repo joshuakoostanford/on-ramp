@@ -52,15 +52,20 @@ for i in range(int(6.25/.125)):
     t=1.25+i*.125
     if t>=7.4: break
     n=int(.05*SR); h=bp(rng.standard_normal(n),7000,14000)*env(n,.001,.012 if i%4!=2 else .035)
-    put(h,t,.10*(1 if i%2==0 else .55),pan=.25*(-1)**i)
+    put(lp(h,9000),t,.04*(1 if i%2==0 else .55),pan=.25*(-1)**i)
 for t in np.arange(2.5,7.5,.5):
     if abs(t-4.5)<.01: continue
     put(kick(120,45,.3),t,.5)
 arp=['D4','F4','A4','D4','C4','E4','A4','F4']
 for i in range(int((T['fold']-T['out'])/.125)):
     t=T['out']+i*.125
-    put(tone(notes[arp[i%8]],.3,.07,(1,.3,.1)),t,.085,pan=.5*np.sin(i*1.3))
+    put(tone(notes[arp[i%8]]/2,.45,.16,(1,.35,.08)),t,.07,pan=.5*np.sin(i*1.3))
 
+# Warm sustained chord under the interface section so the pulse, foley and accents share one body.
+for n_,g,p in (('D2',.16,0),('A2',.13,-.3),('D3',.11,.3),('F3',.09,-.5),('A3',.07,.5)):
+    m=int((T['press']-T['land'])*SR); t=np.arange(m)/SR; f=notes[n_]
+    x=(np.sin(2*np.pi*f*t)+.3*np.sin(2*np.pi*f*2.002*t)+.12*np.sin(2*np.pi*f*3.003*t))*np.minimum(t/.5,1)*np.minimum((t[-1]-t)/.08,1)*(1+.25*np.sin(2*np.pi*2*t))
+    put(x,T['land'],g,p)
 # Opening: the die is already falling, so the whoosh is mid-flight on frame one.
 put(whoosh(.62,300,2600,.8),-0.1+.1,.55,-.3); put(kick(170,38,.6),T['slam'],1.0); put(sub(.9),T['slam'],.55)
 put(punch,T['slam']-.01,.95); put(fade(page,.5),T['lift'],.5,.2); put(whoosh(.55,500,5000,.75),T['dive']-.2,.5,.2)
@@ -79,7 +84,7 @@ put(whoosh(.5,5000,500,.2),T['back']-.03,.4)
 # Ticket flips accelerate; each edge-on gets a flap, pitch climbs with the riser.
 put(fade(page,.4),T['fold'],.5)
 for i,t in enumerate(T['edges']):
-    put(flap,t-.015,.55+.05*i,pan=.5*(-1)**i); put(tone(notes['D4']*2**(i/6),.2,.05,(1,.4)),t,.16)
+    put(flap,t-.015,.55+.05*i,pan=.5*(-1)**i); put(tone(notes['D3']*2**(i/6),.35,.12,(1,.3)),t,.12)
 put(whoosh(1.9,300,7000,.96),T['edges'][0],.5); put(fade(feed,1.6),T['edges'][1],.35)
 put(whoosh(.36,900,5000,.85),T['press']-.3,.6,.3)
 put(punch,T['press']-.01,1.0); put(kick(200,34,.9),T['press'],1.15); put(sub(1.6,80,28),T['press'],.7)
@@ -87,18 +92,18 @@ n=int(.5*SR); put(bp(rng.standard_normal(n),200,3000)*env(n,.001,.09),T['press']
 # Wordmark: open D major-add9 pad with a slow tail.
 for n_,g,p in (('D2',.34,0),('A2',.26,-.2),('D3',.24,.2),('F3',0,0),('A3',.2,-.5),('D4',.16,.5),('E4',.12,-.3),('A4',.1,.3)):
     if not g: continue
-    m=int(2.8*SR); t=np.arange(m)/SR; f=notes[n_]; x=(np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.003*t)+.2*np.sin(2*np.pi*f*3.001*t))*np.minimum(t/.12,1)*np.exp(-t/1.1)
-    put(x,T['mark'],g,p)
+    m=int(2.8*SR); t=np.arange(m)/SR; f=notes[n_]; x=(np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2.003*t)+.2*np.sin(2*np.pi*f*3.001*t))*np.minimum(t/.12,1)*np.exp(-t/1.9)
+    put(x,T['mark'],g*1.7,p)
 m=int(2.8*SR); t=np.arange(m)/SR; put(np.sin(2*np.pi*notes['F3']*2**(1/12)*t)*np.minimum(t/.2,1)*np.exp(-t/1.1),T['mark'],.2)
-put(whoosh(.7,6000,1500,.3),T['mark'],.22); put(det,T['mark']+.42,.5); put(tone(notes['D4']*2,.8,.3,(1,.2)),T['mark']+.42,.1)
+put(whoosh(.7,6000,1500,.3),T['mark'],.22); put(det,T['mark']+.42,.5); put(tone(notes['D4'],.9,.35,(1,.2)),T['mark']+.42,.08)
 
 x=np.stack([mixL[:N],mixR[:N]],1)
 # Short room: a few decorrelated early reflections glue the dry layers.
 wet=np.zeros_like(x)
-for d,g in ((.023,.22),(.037,.17),(.061,.12),(.089,.08)):
+for d,g in ((.023,.26),(.037,.22),(.061,.18),(.089,.14),(.127,.11),(.173,.08),(.241,.05)):
     k=int(d*SR); wet[k:,0]+=x[:-k,1]*g; wet[k:,1]+=x[:-k,0]*g
 x=x+wet; x=np.tanh(x*.9/np.percentile(np.abs(x),99.9))*.8
-x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))[:,None]
+x[-int(.7*SR):]*=(np.linspace(1,0,int(.7*SR))**1.5)[:,None]
 with wave.open(str(OUT),'wb') as w:
     w.setnchannels(2); w.setsampwidth(3); w.setframerate(SR)
     b=(np.clip(x,-1,1)*8388607).astype('<i4'); w.writeframes(b.view(np.uint8).reshape(-1,4)[:,:3].tobytes())

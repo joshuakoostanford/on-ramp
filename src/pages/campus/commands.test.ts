@@ -33,6 +33,21 @@ it('does not turn a mentor offer into a delivered meeting until the first note i
 })
 
 describe('shared campus custody', () => {
+  it('keeps a new mentor offer separate from the same pair’s previous meeting', () => {
+    expect(demoGiveForward()).toBe(true)
+    const first = state().studentMentors[0]
+    expect(logFirstMeeting(first.id, 'Tested the first screen.')).toBe(true)
+    startMayaRoute()
+    expect(demoGiveForward()).toBe(true)
+    const [prior, next] = state().studentMentors
+    expect(prior).toEqual(first)
+    expect(next.id).not.toBe(prior.id)
+    expect(state().student.studio?.handoff?.assignmentId).toBe(next.id)
+    expect(firstMeeting(state().events, next.id)).toBeNull()
+    expect(logFirstMeeting(next.id, 'Reviewed the second project.')).toBe(true)
+    expect(firstMeeting(state().events, first.id)?.note).toBe('Tested the first screen.')
+  })
+
   it('sets day-zero leadership and responds to the clock in Student Studio', () => {
     expect(foothill()).toMatchObject({ leader: 'Avery Chen', leaderProvenance: 'synthetic', custody: { readiness: { score: 100 } } })
     state().advance(273, 'student')

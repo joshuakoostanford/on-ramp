@@ -53,7 +53,8 @@ export function Forward() {
   const next = cohort.find((person) => handoff ? person.id === handoff.nextStudentId : person.id !== student.profile.id && person.campusId === student.profile.campusId && person.stage === 'registered')
   const nextName = next?.name ?? 'Rowan'
   const launched = Boolean(student.routeProgress.completed.Launch) && phaseEvidence(student, 'Launch').met
-  const assignment = assignments.find((item) => item.mentorId === student.profile.id && item.nextStudentId === handoff?.nextStudentId && item.projectId === student.project.id)
+  const assignmentId = handoff && (handoff.assignmentId ?? JSON.stringify([handoff.campusId, handoff.studentId, student.project.id, handoff.nextStudentId]))
+  const assignment = assignments.find((item) => item.id === assignmentId)
   const meeting = assignment && firstMeeting(events, assignment.id)
   useEffect(() => {
     if (!play) return

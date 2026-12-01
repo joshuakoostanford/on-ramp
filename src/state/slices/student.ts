@@ -44,7 +44,7 @@ export const mentorRoles = {
   ambassador: { name: 'Campus ambassador', detail: 'Introduce a new student to a place they can start.' },
 } as const
 export type MentorRole = keyof typeof mentorRoles
-type MentorHandoff = { role: MentorRole; studentId: string; nextStudentId: string; campusId: string; day: number }
+type MentorHandoff = { assignmentId?: string; role: MentorRole; studentId: string; nextStudentId: string; campusId: string; day: number }
 export type ExternalWork = { note: string; day: number }
 export type StudioProject = {
   key: string
@@ -247,13 +247,13 @@ export function joinMentor(role: MentorRole, nextStudentId: string) {
   const payload = { studentId: profile.id, projectId: project.id, campusId: profile.campusId, role, nextStudentId, nextStudentName,
     provenance: profile.provenance ?? null, nextStudentProvenance: 'synthetic', task: firstTask, workPath, status: 'offered' }
   commit('student.mentor.joined', 'student', payload, ({ student: current, clock, studentMentors }) => {
-    const assignment: MentorAssignment = { id: JSON.stringify([profile.campusId, profile.id, project.id, nextStudentId]), campusId: profile.campusId, mentorId: profile.id, mentorName: profile.name,
+    const assignment: MentorAssignment = { id: `offer-${studentMentors.length + 1}`, campusId: profile.campusId, mentorId: profile.id, mentorName: profile.name,
       role, roleName: mentorRoles[role].name, nextStudentId, nextStudentName, projectId: project.id, projectName: project.name, task: firstTask, workPath,
       day: clock.simDay, provenance: profile.provenance ?? null, status: 'offered' }
-    const withHandoff = { ...current, mentorStatus: 'ready' as const, studio: { ...projectStudio(current), handoff: { role, studentId: profile.id, nextStudentId, campusId: profile.campusId, day: clock.simDay } } }
+    const withHandoff = { ...current, mentorStatus: 'ready' as const, studio: { ...projectStudio(current), handoff: { assignmentId: assignment.id, role, studentId: profile.id, nextStudentId, campusId: profile.campusId, day: clock.simDay } } }
     return {
       student: markPhase(withHandoff, 'Give', clock.simDay),
-      studentMentors: [...(studentMentors ?? []).filter(({ id }) => id !== assignment.id), assignment],
+      studentMentors: [...studentMentors, assignment],
     }
   })
   return true

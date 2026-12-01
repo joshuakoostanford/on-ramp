@@ -1,13 +1,15 @@
-"""Decode the release, check its 24 fps edit units, and compare its AAC to the PCM master."""
+"""Decode the release, check every presentation timestamp and compare AAC to the PCM master."""
 import argparse
 import json
 import subprocess
 from pathlib import Path
+from fractions import Fraction
 import numpy as np
 from scipy.signal import correlate, correlation_lags
 
 root = Path(__file__).resolve().parents[2]
 p = argparse.ArgumentParser()
+p.add_argument('--fps',type=int,choices=[24,30],default=24)
 p.add_argument('--film',type=Path,default=root/'public/film/on-ramp-launch.mp4')
 p.add_argument('--mix',type=Path,default=root/'.shots/reel/sound-edit/After Eleven.wav')
 args = p.parse_args()
@@ -20,7 +22,12 @@ def pcm(file):
 meta = json.loads(run(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(args.film)]))
 v,a = meta['streams']
 assert (v['codec_name'],v['width'],v['height'],v['pix_fmt'])==('h264',1920,1080,'yuv420p')
-assert (v['r_frame_rate'],v['nb_frames'],v['start_time'])==('24/1','1392','0.000000')
+rate = f'{args.fps}/1'
+assert (v['r_frame_rate'],v['avg_frame_rate'],int(v['nb_frames']),v['start_time'])==(rate,rate,58*args.fps,'0.000000')
+pts = run(['ffprobe','-v','error','-select_streams','v:0','-show_packets',
+    '-show_entries','packet=pts','-of','csv=p=0',str(args.film)]).splitlines()
+timestamps = [tick*Fraction(v['time_base']) for tick in sorted(map(int,pts))]
+assert timestamps == [Fraction(i,args.fps) for i in range(58*args.fps)]
 assert (a['codec_name'],a['channels'],a['sample_rate'],a['start_time'])==('aac',2,'48000','0.000000')
 assert float(meta['format']['duration'])==58
 subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(args.film),'-f','null','-'],check=True)

@@ -1,6 +1,6 @@
 # After Eleven
 
-On-Ramp classroom review film, 58 seconds at 24 frames per second. The product negative comes from On-Ramp revision `26ac96a71cca14e4e2badc10d4ab10eb7e294f24`. Picture and sound are submitted together for Joshua’s classroom review.
+On-Ramp classroom review film, 58 seconds at 30 frames per second. The product negative comes from On-Ramp revision `26ac96a71cca14e4e2badc10d4ab10eb7e294f24`. Picture and sound are submitted together for Joshua’s classroom review.
 
 ## Picture
 

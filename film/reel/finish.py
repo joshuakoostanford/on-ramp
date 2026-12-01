@@ -1,5 +1,6 @@
-"""Finish the 10-second optics reel and 48-second HyperFrames reel at 24 fps."""
+"""Join native-rate optical and product renders and conform the stereo master."""
 import argparse
+import json
 from pathlib import Path
 import subprocess
 
@@ -10,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / '.shots/reel'
 parser = argparse.ArgumentParser()
+parser.add_argument('--fps', type=int, choices=[24,30], default=24)
 parser.add_argument('--optics', type=Path, default=WORK/'clock-die.mp4')
 parser.add_argument('--product', type=Path, default=WORK/'product-review.mp4')
 parser.add_argument('--mix', type=Path, default=WORK/'sound-edit/After Eleven.wav')
@@ -34,15 +36,18 @@ for i, line in enumerate([
     draw.text((91,131),line,font=face,fill=(247,246,233))
     im.save(render/f'line-{i}.png')
 
-def frames(p):
-    return int(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0',
-        '-show_entries','stream=nb_frames','-of','csv=p=0',str(p)]).decode())
+def check_reel(path, seconds):
+    meta = json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0',
+        '-show_entries','stream=nb_frames,r_frame_rate,avg_frame_rate','-of','json',str(path)]))['streams'][0]
+    rate = f'{args.fps}/1'
+    if (meta['r_frame_rate'],meta['avg_frame_rate'],int(meta['nb_frames'])) != (rate,rate,seconds*args.fps):
+        raise ValueError(f'{path} must contain {seconds*args.fps} native {args.fps} fps frames')
 
-if frames(args.optics)!=240 or frames(args.product)!=1152:
-    raise ValueError('Reels must contain exactly 240 and 1152 frames')
+check_reel(args.optics,10)
+check_reel(args.product,48)
 base = ['ffmpeg','-v','error','-nostdin','-y','-i',str(args.optics),'-i',str(args.product),'-i',str(args.mix)]
 for i in range(2):
-    base += ['-loop','1','-framerate','24','-t','10','-i',str(render/f'line-{i}.png')]
+    base += ['-loop','1','-framerate',str(args.fps),'-t','10','-i',str(render/f'line-{i}.png')]
 filters = (
     '[3:v]format=rgba,fade=in:st=0.7:d=0.36:alpha=1,fade=out:st=4.9:d=0.38:alpha=1[a];'
     '[4:v]format=rgba,fade=in:st=5.52:d=0.36:alpha=1,fade=out:st=9.25:d=0.44:alpha=1[b];'
@@ -59,7 +64,7 @@ credit = ('Classroom review only. Next Generation Founders documentary photograp
     'https://freesound.org/people/mab/sounds/23017/ CC BY 3.0 https://creativecommons.org/licenses/by/3.0/.')
 subprocess.run(base+['-filter_complex_threads','1','-filter_complex',filters,'-map','[v]','-map','2:a:0',
     '-c:v','libx264','-profile:v','high','-level:v','4.1','-crf','16','-preset','veryfast',
-    '-r','24','-g','48','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
+    '-r',str(args.fps),'-g',str(2*args.fps),'-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
     '-c:a','aac','-b:a','256k','-ar','48000','-ac','2','-t','58','-movflags','+faststart',
     '-metadata','title=After Eleven | On-Ramp classroom review','-metadata','comment='+credit,
     str(args.out)],check=True)

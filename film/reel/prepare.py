@@ -1,5 +1,6 @@
 """Stage just the assets used by the standalone HyperFrames composition."""
 from pathlib import Path
+import argparse
 import os
 import json
 import shutil
@@ -14,9 +15,13 @@ MEDIA = EDIT / 'media'
 CAPTURES = ROOT / '.shots' / 'classroom'
 APP = Path(os.environ.get('FILM_APP',str(ROOT.parent/'on-ramp-capture')))
 TOOLS = ROOT / '.shots/tools/node_modules'
+parser = argparse.ArgumentParser()
+parser.add_argument('--fps', type=int, choices=[24,30], default=24)
+args = parser.parse_args()
 MEDIA.mkdir(exist_ok=True, parents=True)
 shutil.copy(HERE/'index.html', EDIT/'optics.html')
-shutil.copy(HERE/'product.html',EDIT/'index.html')
+template = (HERE/'product.html').read_text()
+(EDIT/'index.html').write_text(template.replace('data-fps="24"',f'data-fps="{args.fps}"'))
 shutil.copy(TOOLS/'gsap/dist/gsap.min.js', EDIT/'gsap.min.js')
 subprocess.run([str(TOOLS/'esbuild/bin/esbuild'),str(HERE/'edit.js'),'--bundle','--minify',
                 '--outfile='+str(EDIT/'edit.js')], check=True)

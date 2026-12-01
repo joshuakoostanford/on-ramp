@@ -6,7 +6,10 @@ import { once } from 'node:events'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')
-const width=Number(process.env.OPTICS_WIDTH||1920), fps=24
+const width=Number(process.env.OPTICS_WIDTH||1920)
+const fps=Number(process.env.FILM_FPS||24)
+if(![24,30].includes(fps))throw Error('FILM_FPS must be 24 or 30')
+const frameCount=10*fps
 const out=process.env.OPTICS_OUT||path.join(root,'.shots/reel/edit/media/optics.mp4')
 const browser=process.env.FILM_CDP?await chromium.connectOverCDP(process.env.FILM_CDP):
  await chromium.launch({executablePath:process.env.CHROME_BIN||'google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
@@ -20,10 +23,10 @@ try{
  const error=await page.evaluate(()=>window.filmError);if(error)throw Error(error)
  encode=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',String(fps),'-i','pipe:0','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','13','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-g','12',out],{stdio:['pipe','inherit','inherit']})
  const finish=once(encode,'close')
- for(let frame=0;frame<240;frame++){
+ for(let frame=0;frame<frameCount;frame++){
    const data=await page.evaluate(t=>{window.drawReel(t);return document.querySelector('canvas').toDataURL('image/jpeg',.97).split(',')[1]},frame/fps)
    if(!encode.stdin.write(Buffer.from(data,'base64')))await once(encode.stdin,'drain')
-   if(frame%48===0)console.log(frame+'/240')
+   if(frame%(2*fps)===0)console.log(frame+'/'+frameCount)
  }
  encode.stdin.end();if((await finish)[0])throw Error('Optics encode failed')
 }finally{await context.close();await browser.close()}

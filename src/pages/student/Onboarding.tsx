@@ -41,6 +41,9 @@ function RoutePreview({ count, log }: { count: number; log: string[] }) {
   const reduced = useReducedMotion()
   return <figure className="onboard-preview">
     <figcaption className="mono"><RouteBullet code="S" /> Route in progress</figcaption>
+    <dl className="sr-only">{log.slice(0, count).map((answer, index) =>
+      <div key={questions[index].name}><dt>{questions[index].name}</dt><dd>{answer}</dd></div>
+    )}</dl>
     <svg viewBox="0 0 350 516" aria-hidden="true">
       <path d={diagramPath(previewPoints, 15)} className="preview-guide" />
       {previewPoints.slice(1, count + 1).map((point, i) => <motion.path key={i}
@@ -48,7 +51,7 @@ function RoutePreview({ count, log }: { count: number; log: string[] }) {
         initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : .48 }} />)}
       {previewPoints.map(([x, y], index) => <g transform={`translate(${x} ${y})`} key={index} className={index < count ? 'preview-filled' : index === count ? 'preview-current' : ''}>
         <circle r="10" /><text x="22" y="-4">{questions[index].name}</text>
-        {log[index] && <motion.text x="22" y="15" className="preview-answer" initial={reduced ? false : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 22 }}>{log[index].length > 24 ? `${log[index].slice(0, 23)}…` : log[index]}</motion.text>}
+        {index < count && log[index] && <motion.text x="22" y="15" className="preview-answer" initial={reduced ? false : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 22 }}>{log[index].length > 24 ? `${log[index].slice(0, 23)}…` : log[index]}</motion.text>}
       </g>)}
     </svg>
   </figure>

@@ -35,6 +35,8 @@ try {
   await receipt.locator('summary').press('Enter')
   assert.ok(await receipt.evaluate(el => el.open))
   await page.getByRole('heading', {name:'Which tools can you use today?'}).waitFor()
+  assert.match(await receipt.ariaSnapshot(), /Repair or reuse supplies on campus\./)
+  assert.equal(await receipt.getByRole('definition').count(), 5)
   await button(/Continue/).click()
   await button(/Not yet/).click()
   await button('Reuse').click()

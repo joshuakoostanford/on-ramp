@@ -18,7 +18,7 @@ npm run check
 npm run preview
 ```
 
-Open the local URL printed by Vite. **Enter Student Studio** opens your workspace. **Guided demo** uses a separate copy of the same studios with Maya’s sample project. NightShift is the prototype she builds, not a second NGF service.
+Open the local URL printed by Vite. **Start my project** opens project setup. **Workspaces → Try a sample project** opens a separate copy with Maya’s NightShift prototype. Its steps are entirely self-paced.
 
 Vercel uses `npm run build:public`. This edition keeps the workshop records but omits the classroom photographs and their prints.
 
@@ -43,7 +43,7 @@ See [the presentation cues](docs/PRESENTING.md), [the model notes](docs/MODELS.m
 
 - Work is stored by this browser, not sent to a campus or to NGF. Use one tab per workspace. A local file, a hosted site and different browser profiles need not share data.
 - **Local notebook** in a studio footer can export JSON or reset this copy to the sample. A reset requires confirmation. Avoid private browsing for work you intend to keep.
-- Press **Exit demo** to return to Student Studio. Reloading a rehearsal tab pauses it. Closing the tab ends that session; demo edits do not replace the ordinary workspace.
+- Press **Exit sample** to return to Student Studio. Reloading a sample tab restores the same step. Closing the tab ends that session; sample edits do not replace the ordinary workspace.
 - The generator produces standalone HTML with its own styles, type and interactions. Prototype form and join actions work inside the exported page; they do not create accounts or sync between visitors.
 - Starting another project keeps your previous brief, versions and feedback under **Student Studio → Route → Saved routes**. Switching back does not rewind the campus or its calendar.
 - Workshop kits, handover records and project briefs are portable documents, not links to a backend. Print or save a PDF from the browser.

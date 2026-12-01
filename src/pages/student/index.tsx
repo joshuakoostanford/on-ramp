@@ -3,7 +3,7 @@ import { RouteShell } from '../RouteShell'
 import { StudioBar } from '../StudioBar'
 import { Button } from '../../ui/Button'
 import { toolById } from '../../data/tools'
-import { OpticalPass } from '../../ui/OpticalPass'
+import { TransferObject } from '../transfer/TransferObject'
 import { useDirector } from '../../present/Director'
 import { isFreshStudent, useOnRamp } from '../../state/store'
 import { RouteHome } from './RouteHome'
@@ -46,10 +46,9 @@ export default function StudentStudio() {
     <Routes>
       <Route index element={entry ? <section className="student-entry">
         <div className="entry-copy"><h2>Build your<br/>first project.</h2>
-          <div className="entry-actions"><Button to="/student/start">Start my project <span aria-hidden="true">→</span></Button>
-            <button type="button" onClick={()=>demo.start(false)}>Try the guided demo</button></div>
+          <div className="entry-actions"><Button to="/student/start">Start my project <span aria-hidden="true">→</span></Button></div>
         </div>
-        <OpticalPass/>
+        <div className="studio-transfer"><TransferObject/></div>
       </section> : <RouteHome />} />
       <Route path="start" element={<Onboarding />} />
       <Route path="radar" element={<Radar />} />

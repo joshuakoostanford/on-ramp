@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import { HashRouter, matchPath, Route, Routes, useLocation } from 'react-router-dom'
+import { createHashRouter, matchPath, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 import { environments } from './data/environments'
 import Campus from './pages/campus'
 import Finance from './pages/finance'
@@ -40,20 +40,19 @@ function EnvironmentRoutes() {
       {pathname !== '/' && (!environment || environment.path === '/present') && <LineNav />}
       <div className="route-stage">
         <LineWipe code={routeCode(pathname)} key={pathname} />
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          {environments.map(({ path, nested, title, label, description }) => {
-            const Studio = studios.get(path)
-            return <Route path={nested ? `${path}/*` : path} key={path} element={Studio ? <Studio /> : <RouteShell title={title} label={label} description={description} />} />
-          })}
-          <Route path="*" element={<RouteShell title="Stop not found" label="Not found" description="Choose another stop from the line above." />} />
-        </Routes>
+        <Outlet/>
       </div>
       {!['/','/launch','/film'].includes(pathname)&&<Notebook/>}
     </div>
   )
 }
 
-export function App() {
-  return <HashRouter><Director><EnvironmentRoutes /></Director></HashRouter>
-}
+const router=createHashRouter([{element:<Director><EnvironmentRoutes/></Director>,children:[
+  {index:true,element:<Landing/>},
+  ...environments.map(({path,nested,title,label,description})=>{
+    const Studio=studios.get(path)
+    return {path:nested?`${path}/*`:path,element:Studio?<Studio/>:<RouteShell title={title} label={label} description={description}/>}
+  }),
+  {path:'*',element:<RouteShell title="Stop not found" label="Not found" description="Choose another stop on the Workspaces menu."/>},
+]}])
+export function App() { return <RouterProvider router={router}/> }

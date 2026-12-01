@@ -21,7 +21,8 @@ const browser=await chromium.launch({channel:process.env.CHROME_BIN?undefined:'c
   args:['--disable-webgl']}).catch(error=>{server.close();throw error})
 try{
   for(const mode of ['direct-file','service-worker']){
-    const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:720}})
+    const touch=mode==='service-worker'
+    const context=await browser.newContext({reducedMotion:'reduce',hasTouch:touch,viewport:{width:1280,height:720}})
     const page=await context.newPage(), errors=[], external=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))external.push(r.url())})
@@ -38,9 +39,29 @@ try{
     await page.locator('main h1').first().waitFor()
     const fonts=await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(font=>font.status==='loaded')})
     assert.ok(fonts,'Bundled stylesheet and fonts must load offline')
+    for(const path of ['/','/student']){
+      await page.goto(base+'#'+path)
+      const grip=page.getByRole('button',{name:/Inspect the engraved transfer/}),lens=page.locator('.die-loupe')
+      await grip.waitFor()
+      if(touch){
+        await grip.tap()
+        assert.equal(await grip.getAttribute('aria-pressed'),'true')
+      }else{
+        await grip.hover()
+      }
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('.die-loupe')).opacity==='1')
+      assert.ok(await lens.locator('img').evaluate(el=>el.complete&&el.naturalWidth>1000&&el.offsetWidth>el.closest('.die-orbit').offsetWidth))
+      if(touch)await grip.tap()
+      else{
+        await grip.press('ArrowRight')
+        assert.ok(await page.locator('.press-camera').evaluate(el=>parseFloat(el.style.getPropertyValue('--u'))>.5))
+      }
+    }
+    await page.goto(base+'#/')
     await page.setViewportSize({width:390,height:844})
-    await page.getByRole('button',{name:'Index',exact:true}).click()
+    await page.getByRole('button',{name:'Workspaces',exact:true}).click()
     const menu=page.getByRole('dialog',{name:'Workspaces'})
+    await menu.getByText('NGF program tools',{exact:true}).click()
     await menu.getByRole('link',{name:/Impact Observatory/}).click()
     await page.locator('.obs-flow-name').first().waitFor()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Participation chart overflows on mobile')

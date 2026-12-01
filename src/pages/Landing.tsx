@@ -98,6 +98,7 @@ function FieldNotes() {
 
 export function Landing() {
   const reel = useRef<HTMLElement>(null)
+  const fresh = useOnRamp(isFreshStudent)
 
   useEffect(() => {
     const section = reel.current
@@ -137,14 +138,13 @@ export function Landing() {
         </header>
         <div className="cover-stage">
           <svg className="entry-line" viewBox="0 0 1440 800" aria-hidden="true"><circle cx="480" cy="465" r="2" fill="#ebeae4"/><path pathLength="1" d="M480 465H634L754 345H920"/></svg>
-          <TransferObject/>
+          <TransferObject exposeWorkshop/>
           <h1 id="edition-title" className="impression-line">Every idea deserves a way in.</h1>
           <div className="die-annotation" aria-hidden="true"><i/>Paper impression</div>
           {foothill && <p className="press-credit" aria-hidden="true">Foothill College</p>}
         </div>
         <div className="press-foot">
-          <Link to="/present" className="press-demo">Guided demo ↗</Link>
-          <Link to="/student" className="press-enter">Enter Student Studio</Link>
+          <Link to={fresh?'/student/start':'/student'} viewTransition className="press-enter">{fresh?'Start my project':'Open my project'} →</Link>
           <button onClick={() => scrollToPanel('field-notes')} aria-label="Scroll to field notes">Field notes <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true"><path d="M5 1v10M1 7l4 4 4-4" stroke="currentColor" fill="none"/></svg></button>
         </div>
       </div>

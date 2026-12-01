@@ -26,12 +26,18 @@ export function OpticalPass({ slot = 0 }: { slot?: number }) {
             <feImage href={field} x="0" y="0" width="440" height="240" result="normal"/>
             <feDisplacementMap in="SourceGraphic" in2="normal" scale="32" xChannelSelector="R" yChannelSelector="G"/>
           </filter>
-          <linearGradient id={id+'-lake'} x2=".9" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#f1f7fa"/><stop offset=".44" stopColor="#becfdc"/><stop offset=".74" stopColor="#eef4f8"/><stop offset="1" stopColor="#9bb2c5"/>
+          <linearGradient id={id+'-steel'} x1="0" y1=".48" x2="1" y2=".53">
+            <stop stopColor="#758189"/><stop offset=".16" stopColor="#cad1d4"/><stop offset=".36" stopColor="#80888e"/>
+            <stop offset=".49" stopColor="#606a71"/><stop offset=".73" stopColor="#dce1e4"/><stop offset=".9" stopColor="#939ca2"/><stop offset="1" stopColor="#b9c1c6"/>
           </linearGradient>
+          <pattern id={id+'-grain'} patternUnits="userSpaceOnUse" width="93" height="5.2" patternTransform="rotate(-2)">
+            <path d="M2 .6h58M65 3.1h28M0 3.1h29" stroke="#f5f8f9" strokeOpacity=".30" strokeWidth=".36"/>
+            <path d="M14 2h70M9 4.7h34" stroke="#263038" strokeOpacity=".22" strokeWidth=".45"/>
+          </pattern>
         </defs>
         <g clipPath={`url(#${id}-cut)`}>
-          <rect width="440" height="240" fill={`url(#${id}-lake)`}/>
+          <rect width="440" height="240" fill={`url(#${id}-steel)`}/>
+          <rect width="440" height="240" fill={`url(#${id}-grain)`}/>
           <g filter={`url(#${id}-bend)`}>
             <g key={slot} className="pass-tracks" fill="none" transform={`translate(0 ${lanes[slot]})`}>
               {Array.from({length: 18}, (_, i) =>
@@ -40,7 +46,7 @@ export function OpticalPass({ slot = 0 }: { slot?: number }) {
             </g>
             <path d="M349 0v240" stroke="#57768f" strokeWidth="1.2" strokeDasharray="2 4"/>
           </g>
-          <image href={optic} width="440" height="240"/>
+          <image href={optic} width="440" height="240" opacity=".6"/>
           <g fill="#213448" fontFamily="Departure Mono, monospace" fontSize="8" letterSpacing="1">
             <text x="35" y="40">ON-RAMP</text><text x="35" y="207">NEXT GENERATION FOUNDERS</text>
             <text transform="translate(385 203) rotate(-90)">TRANSFER / {serial}</text>

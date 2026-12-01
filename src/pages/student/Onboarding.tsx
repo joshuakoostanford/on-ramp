@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { interests } from '../../data/student'
 import type { StudentProfile } from '../../data/student'
 import { tools } from '../../data/tools'
-import { phases, planRoute, projectTemplates } from '../../engine/routeEngine'
+import { planRoute, projectTemplates } from '../../engine/routeEngine'
 import { beginStudent } from '../../state/studentActions'
 import { useOnRamp } from '../../state/store'
 import { Button } from '../../ui/Button'
@@ -132,11 +132,12 @@ export function Onboarding() {
 
   return <section className="onboarding">
     <div className="onboard-content">
-      <div className="onboard-meta mono"><span>Project setup</span><span>{String(step + 1).padStart(2, '0')} / {String(phases.length).padStart(2, '0')}</span></div>
+      <div className="onboard-meta mono"><div className="setup-stub"><img alt="" src={`${import.meta.env.BASE_URL}press/matrix.webp`}/><span>Project setup</span></div><span>{String(step + 1).padStart(2, '0')} / {String(questions.length).padStart(2, '0')}</span>
+        <div className="setup-register" aria-hidden="true">{questions.map((q,i)=><i key={q.name} data-filled={i<=step}/>)}</div></div>
       <AnimatePresence mode="wait">
         <motion.div key={step} className="onboard-question"
-          initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, y: -8 }}
-          transition={{ duration: reduced ? 0 : .24, ease: [.2, .8, .2, 1] }}>
+          initial={reduced ? false : { opacity: .1, rotateX: -12, y: 22 }} animate={{ opacity: 1, rotateX:0, y: 0 }} exit={reduced ? undefined : {opacity:0, rotateX:8, y:-10, transition:{duration:.12}}}
+          transition={{ duration: reduced ? 0 : .32, ease: [.17,.87,.22,1] }}>
           <h2>{current.prompt}</h2>{current.detail && <p>{current.detail}</p>}
           {current.options ? <div className="onboard-choices">{current.options.map(({ value, label }, index) => (
             <button key={label} type="button" onClick={() => pick(value, label)}

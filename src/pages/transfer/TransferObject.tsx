@@ -4,10 +4,10 @@ import foothill from '../../assets/photos/foothill-group-print.webp'
 
 const press = `${import.meta.env.BASE_URL}press/`
 
-export function TransferObject() {
+export function TransferObject({exposeWorkshop = false}: {exposeWorkshop?: boolean}) {
   const stage = useRef<HTMLDivElement>(null)
   const [lifted, setLifted] = useState(false)
-  const drag = useRef<number | null>(null)
+  const drag = useRef<{x: number; y: number} | null>(null)
   const suppress = useRef(false)
   function inspect(x: number, y: number) {
     const style = stage.current?.style
@@ -15,8 +15,10 @@ export function TransferObject() {
     style?.setProperty('--v', Math.max(.28, Math.min(.72, y)).toFixed(4))
   }
   function orbit(e: PointerEvent<HTMLButtonElement>) {
-    const x = e.nativeEvent.offsetX / e.currentTarget.clientWidth
-    const y = e.nativeEvent.offsetY / e.currentTarget.clientHeight
+    const clamp = (n: number) => Math.max(0, Math.min(1, n))
+    const x = clamp(e.nativeEvent.offsetX / e.currentTarget.clientWidth)
+    const y = clamp(e.nativeEvent.offsetY / e.currentTarget.clientHeight)
+    if (drag.current && Math.hypot(e.clientX - drag.current.x, e.clientY - drag.current.y) > 8) suppress.current = true
     inspect(x, y)
     stage.current?.style.setProperty('--px',(2*x-1).toFixed(3))
     stage.current?.style.setProperty('--py',(2*y-1).toFixed(3))
@@ -29,7 +31,7 @@ export function TransferObject() {
         <img className="die-face" src={`${press}matrix.webp`} alt="" draggable={false}/>
         <div className="die-glint" aria-hidden="true"/>
         <span className="die-loupe" aria-hidden="true"><span className="loupe-optic"><img src={`${press}matrix.webp`} alt="" draggable={false}/></span></span>
-        <button className="die-grip" type="button" title="Lift the die" aria-label="Lift the die to inspect its paper impression" aria-pressed={lifted}
+        <button className="die-grip" type="button" title="Move to magnify · Click to lift" aria-label="Inspect the engraved transfer. Use arrow keys to magnify, or press to lift the die." aria-pressed={lifted}
           aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" onPointerMove={orbit}
           onPointerLeave={()=>{stage.current?.style.setProperty('--px','0');stage.current?.style.setProperty('--py','0')}}
           onKeyDown={e=>{
@@ -39,12 +41,12 @@ export function TransferObject() {
             const style=stage.current?.style
             inspect(Number(style?.getPropertyValue('--u')||.5)+step[0],Number(style?.getPropertyValue('--v')||.5)+step[1])
           }}
-          onPointerDown={e=>{drag.current=e.clientX;suppress.current=false;e.currentTarget.setPointerCapture(e.pointerId)}}
-          onPointerUp={e=>{if(drag.current!==null && Math.abs(e.clientX-drag.current)>24){setLifted(value=>!value);suppress.current=true}drag.current=null}}
+          onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY};suppress.current=false;orbit(e);e.currentTarget.setPointerCapture(e.pointerId)}}
+          onPointerUp={()=>{drag.current=null}}
           onPointerCancel={()=>{drag.current=null}}
-          onClick={()=>{if(!suppress.current)setLifted(value=>!value);suppress.current=false}}/>
+          onClick={e=>{if(!suppress.current || e.detail===0)setLifted(value=>!value);suppress.current=false}}/>
       </div>
     </div>
-    {foothill && <div className="press-exposure" aria-hidden="true"><img src={foothill} alt=""/></div>}
+    {exposeWorkshop && foothill && <div className="press-exposure" aria-hidden="true"><img src={foothill} alt=""/></div>}
   </div>
 }

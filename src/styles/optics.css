@@ -55,6 +55,8 @@
 .index-page nav a {min-height:2.95rem;padding:.55rem 0;font:570 clamp(1.05rem,1.5vw,1.35rem)/1.15 var(--poster);border-color:#8ba0ae6b}
 .index-page nav a small {text-align:end;font:470 .84rem/1.2 var(--display);color:#4a5d6a}
 .index-page nav a:is(:hover,:focus-visible,[aria-current]) > span {text-decoration:underline;text-underline-offset:.22em}
+.program-tools>summary {padding:.9rem 0;cursor:pointer;border-top:1px solid #8ba0ae6b;font:570 1rem/1.2 var(--poster)}
+.program-tools[open]>a {padding-left:.85rem}
 .index-page footer {border-top:1px solid #8ba0ae6b;margin:0;padding:.45rem 0 0}
 .index-preview {height:clamp(6rem,19svh,12rem);display:grid;place-items:center}
 .index-preview .optical-pass {width:clamp(10rem,27svh,18rem)}
@@ -64,19 +66,21 @@
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;
   gap:2vw;max-width:105rem;margin:auto;min-height:calc(100svh - 8rem);padding:5rem max(var(--gutter),6vw);
 }
+.page-shell:has(.student-entry) {background:#10181c;color:#edf0ee}
+.page-shell:has(.student-entry) .local-foot {border-color:#ffffff24;color:#bac5cb}
+.student-studio:has(.student-entry) .studio-bar {--glass-body:linear-gradient(155deg,#343f45e8,#1e282de6 65%,#344046e6);--glass-text:#edf1f3;--glass-edge:#56616a;--glass-rim:inset 0 1px #d9e2e645,inset 0 -1px #131a1f}
+.studio-transfer {position:relative;width:100%;aspect-ratio:1.68;--travel:0;--lift:0;--photo:0;--print:0}
+.studio-transfer .die-orbit {width:100%}
+.page-shell .route-stage main .student-entry .ui-button--primary {color:#172025;background:linear-gradient(162deg,#fcfdfc,#d9dedd 50%,#a7afb2);border-color:#bfc6c7;box-shadow:inset 0 1px 1px white,inset 0 -2px 2px #8b969a,0 3px 6px #0004}
 .entry-copy h2 {font:560 clamp(3.8rem,7.15vw,8.2rem)/.93 var(--poster);letter-spacing:-.061em}
 .entry-actions {display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.35rem;margin-top:2rem}
-.entry-actions > button {background:none;border:0;padding:.65rem 0;color:#354d60;font:550 .99rem var(--display);cursor:pointer}
-.entry-actions > button:hover {text-decoration:underline;text-underline-offset:.2em}
 .optical-pass {position:relative;width:100%;aspect-ratio:1.58;display:grid;align-items:center;perspective:800px;isolation:isolate}
 .optical-pass::before {content:"";position:absolute;inset:63% 12% 14%;background:#30485b;filter:blur(16px);opacity:.25;border-radius:50%;transform:skew(-20deg) rotate(-8deg);z-index:-1}
 .pass-cast {position:relative;width:100%;transform-style:preserve-3d;transform:rotateX(calc(16deg + var(--pitch,0deg))) rotateY(calc(-18deg + var(--yaw,0deg))) rotateZ(-9deg);transition:transform .42s cubic-bezier(.21,.83,.18,1)}
 .pass-cast svg {width:100%;overflow:visible;filter:drop-shadow(.4px 1px .1px #9cabb8) drop-shadow(.6px 1.6px .25px #5b7288) drop-shadow(1px 2px .2px #8c9ead) drop-shadow(0 2px .55px #aec1ce)}
 .pass-glint {position:absolute;inset:4.8% 3.5% 5%;pointer-events:none;border-radius:1.4rem;background:linear-gradient(107deg,transparent 25%,#fff7 42%,transparent 53%);mask-image:linear-gradient(150deg,#0009,transparent 72%);background-size:220% 100%;background-position:40% 0;transition:background-position .66s var(--ease-out)}
 .optical-pass:hover .pass-glint {background-position:70% 0}
-.student-entry .optical-pass {animation:pass-issue .85s var(--ease-out) both}
 .pass-name,.pass-tracks {animation:pass-register .31s var(--ease-out) both}
-@keyframes pass-issue {from{opacity:.45;transform:perspective(900px) rotateX(18deg) rotateY(22deg) translate3d(2%,-2%,40px)}}
 @keyframes pass-register {from{opacity:.35;translate:0 3px}}
 
 .page-shell main :is(.ui-button--primary,.ui-button--quiet),.edition-home .press-foot .press-enter {border-radius:2rem}
@@ -99,6 +103,28 @@
 
 .student-studio .onboarding {display:block;min-height:0;width:min(100%,48rem);margin:clamp(1rem,5vw,5rem) auto}
 .student-studio .onboard-content {padding:1.25rem var(--gutter);gap:1.5rem}
+.onboard-meta {align-items:center;position:relative;margin-bottom:.45rem;padding-bottom:1.15rem;border-bottom:0}
+.setup-stub {display:flex;align-items:center;gap:.8rem}
+.setup-stub img {width:4.85rem;transform:rotate(-8deg);filter:drop-shadow(0 2px 1px #1c2b3844)}
+.setup-register {display:flex;gap:3px;position:absolute;inset:auto 0 0;height:3px}
+.setup-register i {position:relative;flex:1;background:#c2cbd0;overflow:hidden}
+.setup-register i::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2a4559,#789bad);transform:scaleX(0);transform-origin:left;transition:transform .46s var(--ease-out)}
+.setup-register i[data-filled=true]::after {transform:scaleX(1)}
+.onboard-content {perspective:900px}
+.onboard-question {transform-origin:50% 0}
+@media(prefers-reduced-motion:no-preference){
+  .die-matrix,.setup-stub img {view-transition-name:transfer-die}
+  .imprint>svg {view-transition-name:onramp-mark}
+  ::view-transition {pointer-events:none}
+  ::view-transition-group(transfer-die),::view-transition-group(onramp-mark) {animation-duration:.68s;animation-timing-function:cubic-bezier(.23,.8,.18,1)}
+  ::view-transition-old(root) {animation:sheet-away .46s cubic-bezier(.42,0,.55,1) both}
+  ::view-transition-new(root) {animation:sheet-pull .48s cubic-bezier(.23,.8,.18,1) both}
+  :root:has(.setup-stub)::view-transition-new(root) {animation:issue-stock .65s cubic-bezier(.23,.8,.18,1) both}
+  @keyframes sheet-away {to{transform:translateX(-5%) scale(.97);opacity:.1}}
+  @keyframes sheet-pull {from{transform:perspective(100vw) translateX(9%) rotateY(-6deg);clip-path:polygon(103% 0,110% 0,110% 100%,79% 100%)}to{transform:none;clip-path:polygon(-24% 0,110% 0,110% 100%,-24% 100%)}}
+  @keyframes issue-stock {from{clip-path:polygon(0 112%,100% 87%,100% 125%,0 125%)}to{clip-path:polygon(0 -10%,100% -35%,100% 125%,0 125%)}}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}
 .answers-receipt {margin:0 var(--gutter);padding:.6rem 0;border-top:1px solid var(--rule)}
 .answers-receipt summary {cursor:pointer}
 .answers-receipt .onboard-preview {display:grid;margin-top:1rem;border-radius:1.3rem}
@@ -135,7 +161,7 @@
   .studio-bar .index-trigger,.studio-stops summary {padding:.45rem .6rem}
   .studio-stops nav {position:fixed;top:auto;right:.45rem;margin-top:.45rem}
   .student-entry {grid-template-columns:1fr;gap:1.5rem;padding:1.7rem var(--gutter) 3rem;align-content:center;text-align:center}
-  .student-entry .optical-pass {grid-row:1;justify-self:center;width:min(76%,24rem)}
+  .student-entry .studio-transfer {grid-row:1;justify-self:center;width:min(89%,24rem);aspect-ratio:1.55}
   .entry-copy h2 {font-size:clamp(3.25rem,9vw,5rem)}
   .entry-actions {justify-content:center;gap:.4rem 1rem;margin-top:1.35rem}
   .dispatch-duration {max-width:100%}

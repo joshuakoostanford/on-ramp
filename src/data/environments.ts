@@ -5,7 +5,7 @@ export const environments = [
   { path: '/observatory', title: 'Impact Observatory', label: 'Learn', description: 'Follow what students do after a workshop.', paper: true, nested: true },
   { path: '/finance', title: 'Financial Sustainability Lab', label: 'Model', description: 'Estimate what it costs to run the next workshop.', paper: true, nested: true },
   { path: '/simulator', title: 'Continuity Simulator', label: 'Test', description: 'See what happens when a lead leaves or funding drops.', paper: false },
-  { path: '/present', title: 'Guided demo', label: 'Walkthrough', description: 'Try On-Ramp with Maya’s sample project.', paper: false },
+  { path: '/present', title: 'Try a sample project', label: 'Demo', description: 'Try On-Ramp with Maya’s sample project.', paper: false },
   { path: '/launch', title: 'On-Ramp Launch', label: 'Premiere', description: 'Meet On-Ramp and the team behind it.', paper: false },
   { path: '/film', title: 'Every idea deserves a way in.', label: 'Film', description: 'The On-Ramp launch film.', paper: false },
 ]

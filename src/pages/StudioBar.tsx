@@ -28,7 +28,7 @@ export function StudioBar({ code, title, links, children }: {
   }, [pathname])
 
   return <header className="studio-bar" data-code={code}>
-    <div className="studio-identity"><BrandLink/><div className="studio-address"><small data-demo={demo}>{demo ? 'Guided demo' : 'My workspace'}</small><h1>{title}</h1></div></div>
+    <div className="studio-identity"><BrandLink/><div className="studio-address"><small data-demo={demo}>{demo ? 'Sample workspace' : 'My workspace'}</small><h1>{title}</h1></div></div>
     <div className="studio-bar-tools">
       {children}
       {links && <details ref={menu} className="studio-stops" onKeyDown={event => {
@@ -41,7 +41,7 @@ export function StudioBar({ code, title, links, children }: {
       }}>
         <summary aria-label={`Change view: ${current ?? title}`}>{current ?? 'Views'}</summary>
         <nav aria-label={title + ' stations'}>
-          {links.map(([path, label]) => <NavLink key={path} to={path} end onClick={() => { if (menu.current) menu.current.open = false }}>{label}</NavLink>)}
+          {links.map(([path, label]) => <NavLink key={path} to={path} end viewTransition onClick={() => { if (menu.current) menu.current.open = false }}>{label}</NavLink>)}
         </nav>
       </details>}
       <IndexMenu label="Workspaces"/>

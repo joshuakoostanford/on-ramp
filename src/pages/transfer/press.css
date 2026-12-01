@@ -15,8 +15,7 @@
 .cover-stage {position:relative;isolation:isolate;min-height:0}
 .press-foot {position:relative;min-height:5.7rem;font-size:clamp(.82rem,1vw,1.05rem)}
 .press-foot>span {color:#bec6c8}
-.press-demo {color:#d1dae0;font-size:.92rem;padding:.65rem 0}
-@media(max-width:700px){.press-foot .press-demo{order:1}.press-foot .press-demo~button{display:none}}
+.press-foot {justify-content:flex-end}
 .press-foot button,.field-footer button,.edition-link {border:0;background:none;color:inherit;font:inherit}
 .press-foot button {display:flex;align-items:center;gap:.6em;padding:.8em 0}
 .press-foot .press-enter {position:absolute;left:50%;transform:translateX(-50%);padding:.85em 1.85em;background:var(--sheet);color:var(--edition-ink);font-weight:550;transition:background .2s}
@@ -34,8 +33,8 @@
 .die-matrix {transform:translate3d(calc(var(--spread)*-.6vw),calc(var(--spread)*-6.5svh),calc(var(--spread)*70px));transition:transform .55s var(--ease-out);opacity:calc(1 - var(--print))}
 .die-face,.die-edge,.die-glint {position:absolute;inset:0}
 .die-edge {transform:translate3d(1px,4px,-4px);filter:brightness(.39)}
-.die-glint {background:linear-gradient(105deg,transparent 35%,#fff9 48%,transparent 63%) calc(80% - var(--px)*24% - var(--travel)*126%) center/260% 100%;mix-blend-mode:soft-light;mask:url('/press/matrix.webp') center/contain no-repeat;pointer-events:none;transition:background-position .35s}
-.die-grip {position:absolute;inset:0;width:100%;height:100%;padding:0;transform:translateZ(17px);background:none;border:0;cursor:grab!important;touch-action:pan-y}
+.die-glint {background:linear-gradient(105deg,transparent 35%,#fff9 48%,transparent 63%) calc(80% - var(--px)*24% - var(--travel)*126%) center/260% 100%;mix-blend-mode:soft-light;mask:url('../../assets/die-stencil.png?inline') center/contain no-repeat;pointer-events:none;transition:background-position .35s}
+.die-grip {position:absolute;inset:0;width:100%;height:100%;padding:0;transform:translateZ(17px);background:none;border:0;cursor:zoom-in!important;touch-action:pan-y}
 .die-loupe {
   --diameter:.255;--power:1.82;
   position:absolute;left:calc(var(--u,.5)*100%);top:calc(var(--v,.5)*100%);
@@ -45,7 +44,8 @@
   box-shadow:0 1px 1px #f1faff,0 3px 1px #16232a,2px 9px 9px #0a14294f;
   opacity:0;transition:opacity .18s;
 }
-.die-matrix:has(.die-grip:focus-visible) .die-loupe {opacity:1}
+.die-matrix:has(.die-grip:is(:focus-visible,:active)),.press-camera[data-lifted=true] .die-matrix {--inspect:1}
+.die-matrix .die-loupe {opacity:var(--inspect,0)}
 @media(hover:hover){.die-matrix:has(.die-grip:hover) .die-loupe {opacity:1}}
 .loupe-optic {position:absolute;inset:2.3%;border-radius:inherit;overflow:hidden;background:#8897a3}
 .die-orbit .loupe-optic img {

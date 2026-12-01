@@ -47,10 +47,10 @@ export function BranchNav({ label, links }: { label: string; links: readonly (re
   </nav>
 }
 
-export function Intro({ index, title, children, action }: { index: string; title: string; children: ReactNode; action?: ReactNode }) {
+export function Intro({ title, children }: { title: string; children?: ReactNode }) {
   return <header className="obs-intro">
-    <div><p className="mono obs-kicker">{index}</p><h2>{title}</h2></div>
-    <div className="obs-intro-aside">{children}{action}</div>
+    <h2>{title}</h2>
+    {children && <div className="obs-intro-aside">{children}</div>}
   </header>
 }
 

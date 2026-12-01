@@ -14,7 +14,7 @@ import { Prov } from '../../ui/Prov'
 import { annualDollars, shortDate } from './Network'
 
 const dateOf = (month: number) => shortDate.format(academicDate(month).date)
-const targetName = (target: Intervention['target']) => target === 'both' ? 'Both worlds' : worldNames[target]
+const targetName = (target: Intervention['target']) => target === 'both' ? 'Both scenarios' : worldNames[target]
 const { addSimulatorIntervention, removeSimulatorIntervention, saveSimulatorAssumptions } = simulatorActions(useOnRamp.getState)
 
 export function Timeline({ month, playing, seek, toggle }: {
@@ -51,7 +51,7 @@ function Drawer({ title, name, close, children }: { title: string; name: string;
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
   return <dialog ref={dialog} className="sim-drawer" aria-labelledby={`sim-drawer-${name}`} onClose={close}>
-    <header><div><p className="mono">Continuity Simulator / Signal box</p><h2 id={`sim-drawer-${name}`}>{title}</h2></div>
+    <header><div><p className="mono">Continuity Simulator</p><h2 id={`sim-drawer-${name}`}>{title}</h2></div>
       <Button variant="quiet" onClick={() => dialog.current?.close()}>Close</Button></header>
     {children}
   </dialog>
@@ -81,13 +81,12 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
   }
   return <Drawer title="Assumptions" name="assumptions" close={close}>
     <form className="sim-drawer-form" onSubmit={submit}>
-      <p>Both worlds start from the same campuses, resources and student draws. Only the infrastructure settings differ until you add a lever.</p>
-      <p>Cash and credit defaults come from the Financial Sustainability Lab baseline. <Prov kind="projected" /> These are not committed funds.</p>
+      <p>Starting cash and credits use uncommitted Financial Lab projections. <Prov kind="projected" /></p>
       <fieldset><legend>Shared inputs</legend>
         {sharedFields.map((field) => <Knob key={field.key} field={field}
           value={draft[field.key] ?? values[field.key]} change={(value) => setDraft((prior) => ({ ...prior, [field.key]: value }))} />)}
       </fieldset>
-      <fieldset><legend>Infrastructure by world</legend>
+      <fieldset><legend>Support by scenario</legend>
         <div className="sim-knob-worlds"><span />{worldIds.map((world) => <span key={world}>{worldNames[world]}</span>)}</div>
         {infrastructureFields.map((field) => <div key={field.key} className="sim-knob-worlds">
           <span>{field.label}</span>
@@ -104,6 +103,7 @@ export function AssumptionsDrawer({ config, finance, campuses, close }: {
       </details>
       <details><summary>How months are calculated</summary>
         <ul className="sim-model-notes">
+          <li>Both scenarios start with the same campuses, resources and random draws. Only support settings differ until you apply a change.</li>
           <li>Projected cash and credits arrive monthly. Annual renewal applies to the previous year’s projected amount. Unspent balances roll forward. Sponsor losses reduce future receipts, not cash already held.</li>
           <li>Cash pays overhead first, then workshops. Unpaid overhead carries forward without borrowing.</li>
           <li>Builders get follow-up the next month. Without a mentor slot or local lead, follow-up is less effective.</li>
@@ -149,12 +149,12 @@ export function LeverDrawer({ month, histories, interventions, close, seek }: {
   }
   return <Drawer title="Change the scenario" name="levers" close={close}>
     <form className="sim-drawer-form sim-lever-form" onSubmit={submit}>
-      <p>Apply at <strong>{dateOf(month)}</strong> <Prov kind="illustrative" />. Later months replay from this point.</p>
+      <p>Apply at <strong>{dateOf(month)}</strong> <Prov kind="illustrative" />. Later months recalculate.</p>
       <label>Change<select aria-label="Change" value={kind} onChange={(event) => { setKind(event.currentTarget.value as LeverKind); setValue(undefined) }}>
         {Object.entries(leverDefinitions).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       <label>Apply to<select aria-label="Apply to" value={target} onChange={(event) => setTarget(event.currentTarget.value as Intervention['target'])}>
-        <option value="both">Both worlds</option>
+        <option value="both">Both scenarios</option>
         {worldIds.map((world) => <option key={world} value={world}>{worldNames[world]}</option>)}
       </select></label>
       {'campus' in definition ? <label>Campus<select aria-label="Campus" value={campus?.id ?? ''} onChange={(event) => setCampusId(event.currentTarget.value)} required>

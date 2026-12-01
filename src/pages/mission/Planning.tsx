@@ -44,10 +44,10 @@ export function Expansion() {
   }
 
   return <section>
-    <ConsoleHeading label="Planning desk" title="Expansion intelligence">Set the priorities. See which campuses move, and what to verify before calling.</ConsoleHeading>
+    <ConsoleHeading title="Expansion intelligence" />
     <div className="mc-workbench mc-expansion">
       <section className="mc-bank" aria-labelledby="weight-title">
-        <header className="mc-bank-title"><h3 id="weight-title">Priority levers</h3><Prov kind="illustrative" /></header>
+        <header className="mc-bank-title"><h3 id="weight-title">Priority weights</h3><Prov kind="illustrative" /></header>
         {factors.map((factor) => <label className="mc-lever" key={factor}>
           <span>{factorNames[factor]}</span><Reading>{weights[factor]}</Reading>
           <input type="range" aria-label={factorNames[factor]} min={0} max={5} value={weights[factor]}
@@ -83,12 +83,12 @@ export function Expansion() {
         <div className="mc-audit">
           <div><p className="mono mc-kicker">Verify before outreach</p><h3>{selectedRow.name}</h3><p>{selectedRow.unknown.join(' · ')}</p>
             <Link to={`/mission?campus=${selectedRow.id}`} className="mc-text-link">Locate campus →</Link></div>
-          <div><p className="mono mc-kicker">Weighted point contributions</p>
+          <div><p className="mono mc-kicker">Points by factor</p>
             <ul>{selectedRow.contributions.filter(({ points }) => points > 0).map(({ factor, points }) => <li key={factor}>{factorNames[factor]} <Reading>{points.toFixed(1)}</Reading></li>)}</ul>
             {!selectedRow.scored && <p>Raise a weight to score candidates.</p>}
           </div>
         </div>
-        <p className="mc-muted">Scores use illustrative ratings, not observed campus data. Each rating contributes in proportion to its share of the total weight.</p>
+        <p className="mc-muted">Ratings are illustrative. Each factor contributes its share of the total weight.</p>
       </div>
     </div>
   </section>
@@ -141,7 +141,7 @@ export function Allocation() {
   const paper = toolById('paper')
 
   return <section>
-    <ConsoleHeading label="Dispatch desk" title="Resource allocation">Assign workshop packages within a fixed pool. Compare what each objective leaves out.</ConsoleHeading>
+    <ConsoleHeading title="Resource allocation" />
     {disrupted && <ServiceNotice kind="change">
       <p>AI credits: <Reading>{mission.preCutCredits} → {pool.credits}</Reading>{before && after &&
         <> · Estimated workshop slots: <Reading>{before.reach} → {after.reach}</Reading></>}</p>
@@ -155,9 +155,9 @@ export function Allocation() {
     <div className="mc-register" aria-label="Resource pools">{resources.map((key) => <ResourceGauge key={key} label={resourceNames[key]} value={plan.used[key]} total={pool[key]} />)}</div>
     <div className="mc-workbench mc-allocation">
       <div className="mc-bank">
-        <header className="mc-bank-title"><h3>Workshop switches</h3><span className="mono mc-muted">{mission.mode === 'manual' ? 'Manual' : 'Optimized'} plan</span></header>
+        <header className="mc-bank-title"><h3>Workshop allocations</h3><span className="mono mc-muted">{mission.mode === 'manual' ? 'Manual' : 'Optimized'} plan</span></header>
         <table className="mc-table mc-manual">
-          <thead><tr><th scope="col">Campus / slot estimate</th>{resources.map((key) => <th key={key} scope="col" title={resourceNames[key]}>{key === 'volunteerHours' ? 'Volunteer' : key === 'mentorHours' ? 'Mentor' : resourceNames[key]}</th>)}<th scope="col">Dispatch</th></tr></thead>
+          <thead><tr><th scope="col">Campus / slot estimate</th>{resources.map((key) => <th key={key} scope="col" title={resourceNames[key]}>{key === 'volunteerHours' ? 'Volunteer' : key === 'mentorHours' ? 'Mentor' : resourceNames[key]}</th>)}<th scope="col">Allocation</th></tr></thead>
           <tbody>{workshopOffers.map(({ id, name, cost, reach }) => {
             const selected = mission.selected.includes(id)
             const canFit = fits(Object.fromEntries(resources.map((key) => [key, plan.used[key] + cost[key]])) as Pool, pool)
@@ -165,15 +165,15 @@ export function Allocation() {
               <th scope="row">{name}<small><Reading>{reach} slots</Reading></small></th>
               {resources.map((key) => <td key={key}><Reading>{cost[key]}</Reading></td>)}
               <td><button type="button" className="mc-toggle" data-limited={!selected && !canFit} aria-pressed={selected}
-                aria-label={`${selected ? 'Release' : 'Allocate'} ${name}`} onClick={() => apply({ type: 'toggle', id })}>{selected ? 'Set' : 'Open'}</button></td>
+                aria-label={`${selected ? 'Release' : 'Allocate'} ${name}`} onClick={() => apply({ type: 'toggle', id })}>{selected ? 'Release' : 'Allocate'}</button></td>
             </tr>
           })}</tbody>
         </table>
-        <div className="mc-bank-note" role="status">{feedback ?? 'Each switch reserves one complete workshop package.'}</div>
+        <div className="mc-bank-note" role="status">{feedback ?? 'Allocate one workshop at a time.'}</div>
       </div>
       <div className="mc-stack">
         <section className="mc-bank mc-objectives" aria-labelledby="aim-title">
-          <header className="mc-bank-title"><h3 id="aim-title">Dispatch objective</h3></header>
+          <header className="mc-bank-title"><h3 id="aim-title">Allocation goal</h3></header>
           <div className="mc-objective-options">{objectiveKeys.map((objective) => <label className="mc-objective" key={objective}>
             <input type="radio" name="mc-objective" checked={mission.objective === objective} onChange={() => apply({ type: 'objective', objective })} />{objectives[objective].label}
           </label>)}</div>
@@ -188,7 +188,7 @@ export function Allocation() {
               <th scope="row">{objectives[objective].metric}</th><td><Reading>{plan[objective]}</Reading></td><td><Reading>{ideal[objective]}</Reading></td>
             </tr>)}</tbody>
           </table>
-          <p className="mc-bank-note">Best values come from separate feasible plans. They need not be attainable together.</p>
+          <p className="mc-bank-note">Each maximum comes from a separate plan. One plan may not reach them all.</p>
         </section>
       </div>
     </div>

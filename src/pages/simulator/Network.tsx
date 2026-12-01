@@ -110,7 +110,7 @@ function RouteDiagram({ snapshot, world }: { snapshot: Snapshot; world: World })
         animate={{ pathOffset: .99, opacity: [0, .92, .92, 0] }}
         transition={{ duration: .63, delay: [0, .14, .28, .42, .32][index], ease }} />}
     </g>)}
-    <text className="sim-return-label" x="294" y="22">Mentors return to the next cohort</text>
+    <text className="sim-return-label" x="294" y="22">Mentors help the next cohort</text>
     {stations.map(({ x, y, label, lit }, index) => (label && <g key={index} className={`sim-station${lit ? ' sim-station--lit' : ''}${index === 4 ? ' sim-station--blocked' : ''}`}>
       {index === 2 && <rect x={x - 9} y={y - 10} rx="10" width="34" height="20" />}
       <circle cx={x} cy={y} r={index === 2 ? 6 : 9} />
@@ -131,17 +131,17 @@ export function Network({ world, history, month, maxima, cashPulse }: {
     && !(workshopStops.some((stop) => stop === snapshot.firstBlock) && workshopStops.some((stop) => stop === block)))
   return <section className={`sim-world sim-world--${world}`} aria-labelledby={`sim-${world}`}>
     <div className="sim-world-name">
-      <div><span className="mono sim-world-plate">{world === 'baseline' ? 'A / Workshop line' : 'B / Continuity line'}</span>
+      <div><span className="mono sim-world-plate">{world === 'baseline' ? 'A' : 'B'}</span>
         <h2 id={`sim-${world}`}>{worldNames[world]}</h2></div>
       <p className="sim-campus-count"><strong>{snapshot.flow.workshops}</strong><span>Workshops this month <Prov kind="illustrative" /></span></p>
     </div>
     <div className="sim-current-service">
-      <p><strong>{active}</strong> staffed <Prov kind="illustrative" /></p>
+      <p><strong>{active}</strong> campuses staffed <Prov kind="illustrative" /></p>
       <p>{snapshot.firstBlock ? <>First block: <strong>{blockLabels[snapshot.firstBlock]}</strong></> : 'No transition blocked'}</p>
       {cashPulse && <p className="sim-cash-signal" key={cashPulse} role="status">Sponsor cash reduced {snapshot.constraints.cash ? '· workshop hit a cash limit' : '· no workshop hit a cash limit'}</p>}
     </div>
     <div className="sim-campus-board">
-      <p className="mono">Campus signals <Prov kind="illustrative" /></p>
+      <p className="mono">Campus status <Prov kind="illustrative" /></p>
       {visible.length === 0 ? <p>No campuses staffed.</p> : <ul aria-label="Campuses in service or queued">
         {[...visible].sort((a, b) => Number(snapshot.trackChanges.some(({ campusId }) => campusId === b.id)) - Number(snapshot.trackChanges.some(({ campusId }) => campusId === a.id))).map(({ id, name, leadership, queued, lastWorkshop, limit }) => {
           const change = snapshot.trackChanges.find(({ campusId }) => campusId === id)

@@ -15,12 +15,10 @@ import { FigureValue, Intro, NumericField, Readout, ScaleBar, dollarRate } from 
 
 export function Longitudinal() {
   return <section className="obs-content obs-longitudinal-screen">
-    <Intro index="Longitudinal impact / measurement ledger" title="Look past the room">
-      <p>Track what students do after a workshop. Keep documented history, example records and proposed targets in separate columns.</p>
-    </Intro>
+    <Intro title="Longitudinal impact" />
     <aside className="obs-evidence">
       <p className="mono">Documented history <Prov kind="documented" /></p>
-      <p>Menlo and Foothill hosted workshops. Foothill invited NGF back. No longitudinal cohort results are documented in the project sources.</p>
+      <p>Menlo and Foothill hosted workshops. Foothill invited NGF back. The project records contain no long-term cohort results.</p>
     </aside>
     <table className="obs-ledger obs-longitudinal">
       <caption className="sr-only">Synthetic outcome examples and projected targets</caption>
@@ -34,7 +32,7 @@ export function Longitudinal() {
       <tr><th scope="row">Cost per continuing builder<small>Cash expenses divided by continuing builders</small></th>
         <td><span>Not observed</span></td><td><FigureValue value={financialBaseline.cashExpenses / (financialBaseline.annualSlots * .5)} format={dollarRate} kind="projected" /></td></tr></tbody>
     </table>
-    <p className="obs-source">Bars show the example share; ticks mark targets. The continuation windows are separate and a builder can appear in both. The cost target uses the later window’s target, before resource constraints.</p>
+    <p className="obs-source">Bars show cohort shares. Ticks mark targets. Builders can appear in both time windows. The cost target uses the later window’s target before resource limits.</p>
   </section>
 }
 
@@ -48,10 +46,10 @@ export function Theory() {
   const muted = !counts[focus]
   const interrupted = Boolean(failed?.includes(focus))
   return <section className="obs-content">
-    <Intro index="Theory of change / dependency diagram" title="Test the weakest link">
-      <p>Break a connection to see what stops downstream. The numbers illustrate dependencies; they are not estimates of impact.</p>
+    <Intro title="Theory of change">
+      <p>Counts illustrate dependencies. Impact has not been measured here.</p>
     </Intro>
-    <div className="obs-strip"><span className="mono">Select a link to inspect it</span><span className="obs-strip-key mono">Modeled units <Prov kind="illustrative" /></span></div>
+    <div className="obs-strip"><span className="mono">Select a link</span><span className="obs-strip-key mono">Modeled units <Prov kind="illustrative" /></span></div>
     <div className="obs-theory" aria-label="Theory of change dependencies">
       {counts.map((count, i) => {
         const broken = failed?.includes(i)
@@ -73,7 +71,7 @@ export function Theory() {
       {failed?.length ? `${theory[Math.min(...failed)].to} and all stops after it lose their inputs in this model.` : 'All modeled connections are open again.'}
     </ServiceNotice>}
     <div className="obs-model-detail">
-      <div><p className="mono">Link under inspection</p><h3>{active.from} → {active.to}</h3>
+      <div><p className="mono">Selected link</p><h3>{active.from} → {active.to}</h3>
         <p>{muted ? 'An earlier interruption has already stopped this link.' : active.assumption}</p>
         <Button className="obs-theory-change" onClick={() => { setRestored(interrupted); changeTheoryLink(useOnRamp.getState(), focus) }}>{interrupted ? 'Restore link' : 'Interrupt link'}</Button></div>
       <div><p className="mono">What is known</p><p>{active.evidence}</p></div>
@@ -99,15 +97,13 @@ export function Multiplier() {
   const next = nextMultiplierBranch(inputs, model)
   const reduced = useReducedMotion()
   return <section className="obs-content obs-multiplier">
-    <Intro index="Impact multiplier / peer capacity" title="A mentor has limits">
-      <p>One builder can help the next. Time, kits and people to host workshops determine how far that support reaches in a single cycle.</p>
-    </Intro>
+    <Intro title="Mentoring capacity" />
     <div className="obs-model-split">
       <section className="obs-controls" aria-label="Multiplier assumptions">
         <div className="obs-strip"><span className="mono">Set the assumptions</span><Prov kind="illustrative" /></div>
         {multiplierFields.map(({ key, title, range }) => <NumericField key={key} label={title} value={inputs[key]} limits={range}
           kind="illustrative" onChange={(value) => setMultiplier(useOnRamp.getState(), key, value)} />)}
-        <p className="obs-source">The origin keeps capacity for four builders before the relay opens. Each new campus needs the same minimum, a host and a kit <Prov kind="illustrative" />. Demand is capped at eight builders per campus <Prov kind="illustrative" />.</p>
+        <p className="obs-source">The first campus reserves space for four builders. Each new campus needs four spaces, a host and a kit <Prov kind="illustrative" />. Demand is capped at eight builders per campus <Prov kind="illustrative" />.</p>
       </section>
       <div>
         <dl className="obs-readouts">

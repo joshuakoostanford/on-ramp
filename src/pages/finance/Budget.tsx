@@ -22,8 +22,8 @@ export function Budget() {
   const kind = scenario || altered ? 'illustrative' : 'projected'
   const limit = Math.max(1, model.cashSupport, model.cashExpenses, model.inKindSupport, model.creditNeed)
   return <section className="obs-content finance-annual">
-    <Intro index="Annual model / funding and delivery" title="Keep the line running">
-      <p>Change a line to see what can run. The baseline is a projection, not committed funding.</p>
+    <Intro title="Annual workshop budget">
+      <p>Baseline funding is projected. None is committed.</p>
     </Intro>
     <div className="obs-model-split finance-budget">
       <section className="obs-controls" aria-label="Annual assumptions">
@@ -33,7 +33,7 @@ export function Budget() {
             kind={key === 'staffing' || key === 'mentorHours' || key === 'continuation' || inputs[key] !== financeDefaults[key] ? 'illustrative' : 'projected'}
             onChange={(value) => setFinanceInput(useOnRamp.getState(), key, value)} />)}
         </fieldset>)}
-        <p className="obs-source">Press Return or leave a field to recalculate. Stress scenarios apply after these assumptions.</p>
+        <p className="obs-source">Press Return or leave the field to recalculate.</p>
       </section>
       <div>
         <figure className="finance-ledger" aria-label="Cash and in-kind ledger">
@@ -66,7 +66,7 @@ export function Budget() {
           <Readout label="Break-even cash support" value={model.cashExpenses} format={dollars} kind={kind} note="Cash required for the modeled schedule" />
           <Readout label="Additional cash needed" value={model.fundingGap} format={dollars} kind={kind} />
           <Readout label="Unfunded credit demand" value={model.creditGap} format={dollars} kind="illustrative" />
-          <Readout label="Cash funding HHI" value={model.hhi} kind={kind} note="Higher means more dependence on fewer sources" />
+          <Readout label="Cash funding HHI" value={model.hhi} kind={kind} note="Higher means funding relies on fewer categories" />
           <Readout label="Staffing cost" value={model.staffingCost} format={dollars} kind="illustrative" />
           <Readout label="Infrastructure cost" value={model.infrastructure} format={dollars} kind="illustrative" />
         </dl>
@@ -74,6 +74,7 @@ export function Budget() {
     </div>
     <details className="finance-method">
       <summary>Model notes</summary>
+      <p>Active shocks apply after the budget inputs.</p>
       <p>Each baseline workshop uses <FigureValue value={financialBaseline.suppliesPerWorkshop} format={dollars} kind="projected" /> in supplies and <FigureValue value={financialBaseline.travelPerWorkshop} format={dollars} kind="projected" /> in travel. Fixed cash costs cover follow-up tools, management and fundraising. In-kind credits cannot pay cash expenses.</p>
       <p>Supplies include a base allocation for <FigureValue value={financialBaseline.slotsPerWorkshop} kind="projected" /> seats. Each seat above that adds <FigureValue value={4} format={dollars} kind="illustrative" /> per workshop in both the annual model and stress scenarios.</p>
       <p>The model assumes six staff or volunteer hours per workshop and one mentor hour per continuing builder <Prov kind="illustrative" />. Paid staff cost <FigureValue value={30} format={dollars} kind="illustrative" /> per hour. Added campuses or more than twenty-four annual bookings add paid capacity and infrastructure before delivery <Prov kind="illustrative" />.</p>

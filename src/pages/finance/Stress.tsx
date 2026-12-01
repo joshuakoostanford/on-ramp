@@ -70,9 +70,7 @@ export function Stress() {
     { label: 'workshops', delta: preview.workshops - now.workshops, format: signedWhole },
   ].filter(({ delta }) => delta !== 0)
   return <section className="obs-content finance-stress">
-    <Intro index="Sustainability stress test / interruption panel" title="When service changes">
-      <p>Apply a shock. Follow the changes from the operating plan to each branch.</p>
-    </Intro>
+    <Intro title="Sustainability stress test" />
     <div className="finance-stress-layout">
       <section className="finance-levers" aria-label="Scenario switches">
         {shockOptions.map(({ id, label }) => {
@@ -91,10 +89,9 @@ export function Stress() {
             useOnRamp.getState().emit('finance.shock.inspected', 'finance', { id })
           }}>{active.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select>
         </div>}
-        <p className="obs-source">Switches apply or clear shocks. Use Review to inspect active shocks without changing them.</p>
       </section>
       <figure className="finance-signal" aria-label="How a shock reaches each modeled environment">
-        <figcaption className="mono"><span>Operations relay <Prov kind="illustrative" /></span><FlapBoard text={active.length ? 'Service change' : 'Service steady'} /></figcaption>
+        <figcaption className="mono"><span>Scenario effects <Prov kind="illustrative" /></span><FlapBoard text={active.length ? 'Shocks active' : 'Baseline'} /></figcaption>
         <div className="finance-relay">
           <svg viewBox="0 0 232 320" aria-hidden="true">
             <path d="M24 160H64" stroke="var(--sage)" strokeWidth="8" />
@@ -133,7 +130,7 @@ export function Stress() {
         <p className="mono">Change if applied</p><ul>{recoveryDeltas.map(({ label, delta, format }) => <li key={label}>
           <FigureValue value={delta} format={format} kind="illustrative" /> {label}
         </li>)}{preview?.builders === now.builders && <li>Builders stay at <FigureValue value={now.builders} kind="illustrative" /></li>}</ul></div>}
-      {status === 2 && <p>The original shock still applies. The diagram includes the remaining effects.</p>}
-    </ServiceNotice> : latest?.type === 'finance.shock.cleared' ? <ServiceNotice kind="restored">All interruptions are cleared. The relay shows the operating plan without shocks.</ServiceNotice> : null}
+      {status === 2 && <p>The shock remains active after mitigation.</p>}
+    </ServiceNotice> : latest?.type === 'finance.shock.cleared' ? <ServiceNotice kind="restored">All shocks cleared.</ServiceNotice> : null}
   </section>
 }
